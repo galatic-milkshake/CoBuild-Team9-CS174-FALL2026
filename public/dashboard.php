@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/user_repository.php';
+require_once __DIR__ . '/../app/repositories/profile_repository.php';
+require_once __DIR__ . '/../app/services/profile_service.php';
 
 $userId = require_login();
 $user = find_user_by_id($pdo, $userId);
@@ -32,6 +34,8 @@ $flashMessages = consume_flash_messages();
         <?php endforeach; ?>
 
         <p>Signed in as <?= e($user['email']) ?>.</p>
+
+        <?php require __DIR__ . '/../app/views/partials/dashboard_profile.php'; ?>
 
         <form action="actions/logout.php" method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
