@@ -1,2 +1,27 @@
 <?php
+declare(strict_types=1);
+
 // Provides the shared HTML head and opening page layout.
+//
+// Usage from a page in public/:
+//   $pageTitle = 'Edit profile';                 // optional
+//   require __DIR__ . '/../app/views/partials/header.php';
+//   ... page content ...
+//   require __DIR__ . '/../app/views/partials/footer.php';
+$documentTitle = isset($pageTitle) && $pageTitle !== ''
+    ? $pageTitle . ' | CoBuild'
+    : 'CoBuild';
+?>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= e($documentTitle) ?></title>
+    <link rel="stylesheet" href="<?= e(app_url('assets/css/style.css')) ?>">
+</head>
+<body>
+    <a class="skip-link" href="#main-content">Skip to main content</a>
+    <?php require __DIR__ . '/navbar.php'; ?>
+    <main id="main-content" class="container page">
+        <?php require __DIR__ . '/flash.php'; ?>

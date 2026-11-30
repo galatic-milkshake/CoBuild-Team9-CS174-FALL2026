@@ -28,7 +28,8 @@ cobuild/
 │   │   └── message_repository.php    # Database queries for conversations and messages
 │   ├── services/
 │   │   ├── compatibility_service.php # Generates explanations of complementary strengths
-│   │   └── connection_service.php    # Validates connection permissions and status changes
+│   │   ├── connection_service.php    # Validates connection permissions and status changes
+│   │   └── profile_service.php       # Validates profile input and contact-visibility rules
 │   └── views/
 │       └── partials/
 │           ├── header.php            # Shared HTML head and opening page layout

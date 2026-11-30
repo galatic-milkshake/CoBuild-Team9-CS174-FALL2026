@@ -5,7 +5,7 @@
 1. Copy `app/config/config.example.php` to `app/config/config.local.php`.
 2. Fill in local database values in `config.local.php`.
 3. Never commit `config.local.php` or real credentials.
-4. Import the approved `database/schema.sql` into the development database.
+4. Import the approved `database/schema.sql` into the development database, then `database/seed.sql` for demo accounts. Every demo account (listed at the top of `seed.sql`) uses the password `CoBuild-demo-2026`.
 5. Start the application from the repository root:
 
    ```bash
@@ -45,6 +45,44 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 | CORE-03 | Submit text containing HTML characters | Rendered output is escaped and does not execute as HTML or JavaScript. |
 | CORE-04 | Trigger a redirect helper | The browser receives an internal application redirect. |
 | CORE-05 | Set and consume a flash message | The message appears once and is removed after it is consumed. |
+
+## Profile Tests
+
+Log in as a demo account from `seed.sql` unless the test says otherwise. Demo user IDs: 1 Maya (contact `public`), 2 Daniel (`connections`), 3 Priya (`public`), 4 Jordan (`private`), 5 Sam (`connections`).
+
+| ID | Test | Expected result |
+| --- | --- | --- |
+| PROF-01 | Open `profile.php`, `edit-profile.php`, or POST to `actions/save-profile.php` while logged out | Redirected to the login page. |
+| PROF-02 | Log in as a new account with no profile and open **My profile** | Redirected to **Create your profile** with an info message. Contact visibility defaults to "Only my accepted connections". |
+| PROF-03 | Fill in the form with valid data, tick some skills and interests, and save | "Your profile has been saved." appears and the profile page shows every value. Blank optional fields are stored as `NULL`. |
+| PROF-04 | Clear **Display name** and save | Error "Display name is required."; the form keeps the other values typed; the database is unchanged. |
+| PROF-05 | Change a select or radio value with browser dev tools (e.g. `collaboration_type=hacker`) and save | Error message; nothing saved. |
+| PROF-06 | Enter `javascript:alert(1)` or `ftp://example.com` as the contact link; enter `not-an-email` as the contact email | Each is rejected with a clear error. |
+| PROF-07 | Change a skill checkbox value to `99999` or `abc` with dev tools and save | "The selected skills … are not valid."; nothing saved. |
+| PROF-08 | Tick 11 interests, or enter a headline longer than 160 characters | Rejected with a limit message. A 100-character name with accented letters is accepted. |
+| PROF-09 | Submit the save form with the CSRF token removed; open `actions/save-profile.php` with GET | 403 and 405 respectively; nothing saved. |
+| PROF-10 | Add a hidden field `user_id=1` to the form (logged in as someone else) and save | Only the logged-in user's profile changes; Maya's profile is untouched. |
+| PROF-11 | Save `<script>alert("x")</script>` as the display name | Shown as text on the profile page, in the browser tab title, and in the edit form; no script runs. |
+| PROF-12 | As Daniel, open `profile.php?id=1` (Maya, `public`) | Contact email and link are shown; no **Edit profile** button. |
+| PROF-13 | As Maya, open `profile.php?id=2` (Daniel, `connections`, not connected) | Contact hidden: "Contact details are shared with accepted connections only." |
+| PROF-14 | As Maya, open `profile.php?id=4` (Jordan, `private`); then log in as Jordan and open **My profile** | Hidden from Maya; Jordan sees their own contact details and "Visible to: Only me". |
+| PROF-15 | Open `profile.php?id=abc`, `?id=99999`, `?id=0`, `?id=-1`, `?id[]=1` | "Profile not found" page with HTTP 404. |
+| PROF-16 | Set a user's `is_active` to 0 and open their profile | 404; disabled users' profiles are hidden. |
+| PROF-17 | After the connections module is merged, accept a connection between Maya and Daniel; as Maya open `profile.php?id=2` | Daniel's contact email is now shown. |
+| PROF-18 | Untick all skills and interests and save | The profile shows "None listed."; the old rows are deleted. |
+| PROF-19 | Log in as a new account with no profile and open the dashboard | The **Your profile** section says the profile is not created yet and links to **Create your profile**. |
+| PROF-20 | Log in as Maya and open the dashboard | The section shows "Maya Chen", her headline, "2 skills offered", "2 skills wanted", "2 interests", the contact visibility, and **View profile** / **Edit profile** links. |
+
+## Layout Tests
+
+| ID | Test | Expected result |
+| --- | --- | --- |
+| LAYOUT-01 | Open any page that uses the shared layout | Stylesheet loads; header, navbar, and footer appear. |
+| LAYOUT-02 | Compare the navbar logged in and logged out | Logged in: Dashboard, Discover, Connections, My profile, Log out. Logged out: Log in, Register. |
+| LAYOUT-03 | Open **My profile**, then someone else's profile | "My profile" is highlighted only on your own profile. |
+| LAYOUT-04 | Save a profile, then reload the page | The success message appears once and disappears on reload. |
+| LAYOUT-05 | Narrow the browser to phone width (about 400 px) | Navbar wraps, two-column sections stack, and nothing scrolls sideways. |
+| LAYOUT-06 | Press Tab once on a fresh page | A "Skip to main content" link appears. |
 
 ## Security Checks
 
