@@ -1,5 +1,6 @@
 -- CoBuild database schema.
 -- Authentication data is kept separate from profile and collaboration data.
+-- Profile tables are provided by Lin's profile module and are intentionally not duplicated here.
 
 CREATE TABLE IF NOT EXISTS users (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
@@ -15,117 +16,13 @@ CREATE TABLE IF NOT EXISTS users (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS profiles (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    user_id INT UNSIGNED NOT NULL,
-    display_name VARCHAR(120) NOT NULL,
-    background TEXT NULL,
-    mission TEXT NULL,
-    vision TEXT NULL,
-    availability VARCHAR(120) NULL,
-    weekly_time_commitment_hours TINYINT UNSIGNED NULL,
-    location VARCHAR(255) NULL,
-    working_preferences TEXT NULL,
-    contact_visibility ENUM('private', 'connections') NOT NULL DEFAULT 'connections',
-    linkedin_url VARCHAR(2048) NULL,
-    portfolio_url VARCHAR(2048) NULL,
-    website_url VARCHAR(2048) NULL,
-    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-        ON UPDATE CURRENT_TIMESTAMP,
-    CONSTRAINT uq_profiles_user UNIQUE (user_id),
-    CONSTRAINT fk_profiles_user
-        FOREIGN KEY (user_id) REFERENCES users (id)
-        ON DELETE CASCADE
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS skills (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
-    CONSTRAINT uq_skills_name UNIQUE (name)
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS profile_offered_skills (
-    profile_id INT UNSIGNED NOT NULL,
-    skill_id INT UNSIGNED NOT NULL,
-    PRIMARY KEY (profile_id, skill_id),
-    CONSTRAINT fk_offered_skills_profile
-        FOREIGN KEY (profile_id) REFERENCES profiles (id)
-        ON DELETE CASCADE,
-    CONSTRAINT fk_offered_skills_skill
-        FOREIGN KEY (skill_id) REFERENCES skills (id)
-        ON DELETE CASCADE
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS profile_desired_skills (
-    profile_id INT UNSIGNED NOT NULL,
-    skill_id INT UNSIGNED NOT NULL,
-    PRIMARY KEY (profile_id, skill_id),
-    CONSTRAINT fk_desired_skills_profile
-        FOREIGN KEY (profile_id) REFERENCES profiles (id)
-        ON DELETE CASCADE,
-    CONSTRAINT fk_desired_skills_skill
-        FOREIGN KEY (skill_id) REFERENCES skills (id)
-        ON DELETE CASCADE
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS interests (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
-    CONSTRAINT uq_interests_name UNIQUE (name)
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS profile_interests (
-    profile_id INT UNSIGNED NOT NULL,
-    interest_id INT UNSIGNED NOT NULL,
-    PRIMARY KEY (profile_id, interest_id),
-    CONSTRAINT fk_profile_interests_profile
-        FOREIGN KEY (profile_id) REFERENCES profiles (id)
-        ON DELETE CASCADE,
-    CONSTRAINT fk_profile_interests_interest
-        FOREIGN KEY (interest_id) REFERENCES interests (id)
-        ON DELETE CASCADE
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS collaboration_types (
-    id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(120) NOT NULL,
-    CONSTRAINT uq_collaboration_types_name UNIQUE (name)
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS profile_collaboration_types (
-    profile_id INT UNSIGNED NOT NULL,
-    collaboration_type_id INT UNSIGNED NOT NULL,
-    PRIMARY KEY (profile_id, collaboration_type_id),
-    CONSTRAINT fk_profile_collab_types_profile
-        FOREIGN KEY (profile_id) REFERENCES profiles (id)
-        ON DELETE CASCADE,
-    CONSTRAINT fk_profile_collab_types_type
-        FOREIGN KEY (collaboration_type_id) REFERENCES collaboration_types (id)
-        ON DELETE CASCADE
-) ENGINE=InnoDB
-  DEFAULT CHARSET=utf8mb4
-  COLLATE=utf8mb4_unicode_ci;
-
 CREATE TABLE IF NOT EXISTS saved_profiles (
     saver_user_id INT UNSIGNED NOT NULL,
     target_user_id INT UNSIGNED NOT NULL,
     created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (saver_user_id, target_user_id),
+    CONSTRAINT chk_saved_profiles_distinct_users
+        CHECK (saver_user_id <> target_user_id),
     CONSTRAINT fk_saved_profiles_saver
         FOREIGN KEY (saver_user_id) REFERENCES users (id)
         ON DELETE CASCADE,
@@ -151,6 +48,14 @@ CREATE TABLE IF NOT EXISTS connection_requests (
         ON UPDATE CURRENT_TIMESTAMP,
     responded_at DATETIME NULL,
     CONSTRAINT uq_connection_pair UNIQUE (user_low_id, user_high_id),
+    CONSTRAINT chk_connection_pair_order
+        CHECK (user_low_id < user_high_id),
+    CONSTRAINT chk_connection_request_pair_members
+        CHECK (
+            requester_user_id <> recipient_user_id
+            AND requester_user_id IN (user_low_id, user_high_id)
+            AND recipient_user_id IN (user_low_id, user_high_id)
+        ),
     CONSTRAINT fk_connections_low_user
         FOREIGN KEY (user_low_id) REFERENCES users (id)
         ON DELETE CASCADE,
@@ -178,6 +83,8 @@ CREATE TABLE IF NOT EXISTS conversations (
     updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
         ON UPDATE CURRENT_TIMESTAMP,
     CONSTRAINT uq_conversation_pair UNIQUE (user_low_id, user_high_id),
+    CONSTRAINT chk_conversation_pair_order
+        CHECK (user_low_id < user_high_id),
     CONSTRAINT fk_conversations_low_user
         FOREIGN KEY (user_low_id) REFERENCES users (id)
         ON DELETE CASCADE,

@@ -18,13 +18,9 @@ The `users` table stores authentication and account-status data. Profile informa
 
 ## Profiles and Lookup Data
 
-- `profiles` has exactly one row per user through a unique `user_id`.
-- `skills`, `interests`, and `collaboration_types` contain shared lookup values.
-- `profile_offered_skills` and `profile_desired_skills` connect profiles to skills in two separate directions.
-- `profile_interests` connects profiles to interests.
-- `profile_collaboration_types` connects profiles to one or more collaboration types.
+The profile schema is owned by Lin's `feature/lin-profile-layout` work and is the source of truth for profile pages, profile repositories, seed data, and discovery filters. This PR intentionally does not define duplicate profile tables. Lin's profile schema must be merged before importing the complete MVP schema.
 
-The profile record contains background, mission, vision, availability, weekly time commitment, location, working preferences, contact visibility, and optional external links. Application validation should limit weekly hours to a sensible range such as 0–168.
+The profile contract must cover the required MVP fields, including background, mission, vision, availability, time commitment, campus/city, working preferences, contact information, contact visibility, skills, interests, and collaboration types.
 
 ## Saved Profiles
 
@@ -36,11 +32,11 @@ The profile record contains background, mission, vision, availability, weekly ti
 | `target_user_id` | User whose profile was saved |
 | `created_at` | Bookmark creation time |
 
-The composite primary key prevents duplicate saves. The application must reject attempts to save the current user's own profile.
+The composite primary key prevents duplicate saves. The database also enforces distinct saver and target IDs, while the application must reject attempts to save the current user's own profile.
 
 ## Connection Requests
 
-`connection_requests` stores one connection lifecycle per user pair. The application must store the lower user ID in `user_low_id` and the higher user ID in `user_high_id`. The unique pair constraint therefore prevents duplicate requests in either direction.
+`connection_requests` stores one connection lifecycle per user pair. The application must store the lower user ID in `user_low_id` and the higher user ID in `user_high_id`. The unique pair constraint and database checks prevent duplicate or malformed pairs in either direction.
 
 Supported statuses:
 
