@@ -1,8 +1,10 @@
 # Database Design
 
+This document defines the shared database contract for the MVP. Feature branches should use these table names and relationship rules unless the team agrees on a documented change first.
+
 ## Users
 
-The `users` table stores only authentication and account-status data. Profile information such as skills, interests, mission, and location belongs in separate profile tables.
+The `users` table stores authentication and account-status data. Profile information belongs in `profiles` and its association tables.
 
 | Column | Type | Rules | Purpose |
 | --- | --- | --- | --- |
@@ -14,14 +16,52 @@ The `users` table stores only authentication and account-status data. Profile in
 | `created_at` | `TIMESTAMP` | Required, current timestamp | Account creation time |
 | `updated_at` | `TIMESTAMP` | Required, automatically updated | Last account record update |
 
-### Authentication Rules
+## Profiles and Lookup Data
+
+The profile tables (`profiles`, `skills`, `interests`, `profile_skills` and `profile_interests`) are owned by Lin and documented in [Profiles](#profiles) below. They are the source of truth for profile pages, profile repositories, seed data and discovery filters.
+
+## Saved Profiles
+
+`saved_profiles` stores one bookmark per saver/target pair:
+
+| Column | Purpose |
+| --- | --- |
+| `saver_user_id` | User who saved the profile |
+| `target_user_id` | User whose profile was saved |
+| `created_at` | Bookmark creation time |
+
+The composite primary key prevents duplicate saves. The database also enforces distinct saver and target IDs, while the application must reject attempts to save the current user's own profile.
+
+## Connection Requests
+
+`connection_requests` stores one connection lifecycle per user pair. The application must store the lower user ID in `user_low_id` and the higher user ID in `user_high_id`. The unique pair constraint and database checks prevent duplicate or malformed pairs in either direction.
+
+Supported statuses:
+
+- `pending`
+- `accepted`
+- `declined`
+- `canceled`
+
+`requester_user_id` and `recipient_user_id` preserve the direction of the current request. The connection service must validate legal transitions, prevent self-connections, and ensure only the recipient can accept or decline a pending request.
+
+## Conversations and Messages
+
+The MVP supports one-to-one conversations. `conversations` stores one row per normalized user pair using `user_low_id` and `user_high_id`. `messages` stores message content and the sending user.
+
+- Only accepted connections may create or access a conversation.
+- The sender must be one of the conversation participants.
+- The conversation service must verify membership before reading or writing messages.
+- Messages are loaded on page refresh first; polling can be added later.
+
+## Authentication Rules
 
 - Use `password_hash()` when creating a user password.
 - Use `password_verify()` during login.
+- Reject passwords containing null bytes or more than 72 bytes before hashing.
 - Never store or display a plain-text password.
 - Use prepared statements for all user queries.
-- Treat email uniqueness as a database constraint and also validate it before inserting.
-- Create profile records separately and reference `users.id` with a foreign key.
+- Keep `config.local.php` outside commits and deployment artifacts that are publicly served.
 
 ## Profiles
 
@@ -97,3 +137,20 @@ function are_connected(PDO $pdo, int $userA, int $userB): bool
 ```
 
 It must return `true` only for an **accepted** connection, in either direction. Until the function exists, contact details set to `connections` stay hidden from everyone except the owner.
+
+With the `connection_requests` table, sort the two IDs in PHP and bind each placeholder once. Native prepared statements, which `create_pdo()` turns on, reject a named placeholder that is used twice.
+
+```php
+$statement = $pdo->prepare(
+    "SELECT 1 FROM connection_requests
+     WHERE user_low_id = :low AND user_high_id = :high AND status = 'accepted'
+     LIMIT 1"
+);
+$statement->execute(['low' => min($userA, $userB), 'high' => max($userA, $userB)]);
+
+return $statement->fetchColumn() !== false;
+```
+
+## Foreign Keys and Deletion
+
+Association rows and user-owned records use cascading deletes where appropriate. Feature services must still enforce authorization before mutations; foreign keys do not replace application-level access checks.
