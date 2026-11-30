@@ -14,33 +14,21 @@ if ($user === null || !(bool) $user['is_active']) {
     redirect_to('login.php');
 }
 
-$flashMessages = consume_flash_messages();
+$pageTitle = 'Dashboard';
+require __DIR__ . '/../app/views/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard | CoBuild</title>
-</head>
-<body>
-    <main>
+<div class="page-header">
+    <div>
         <h1>Dashboard</h1>
+        <p class="muted">Manage your profile and get ready to meet your next collaborator.</p>
+    </div>
+</div>
 
-        <?php foreach ($flashMessages as $type => $messages): ?>
-            <?php foreach ($messages as $message): ?>
-                <p role="alert" data-message-type="<?= e($type) ?>"><?= e($message) ?></p>
-            <?php endforeach; ?>
-        <?php endforeach; ?>
+<section class="card dashboard-welcome" aria-labelledby="account-heading">
+    <h2 id="account-heading">Welcome back</h2>
+    <p>Signed in as <strong><?= e($user['email']) ?></strong>.</p>
+</section>
 
-        <p>Signed in as <?= e($user['email']) ?>.</p>
+<?php require __DIR__ . '/../app/views/partials/dashboard_profile.php'; ?>
 
-        <?php require __DIR__ . '/../app/views/partials/dashboard_profile.php'; ?>
-
-        <form action="actions/logout.php" method="post">
-            <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
-            <button type="submit">Log out</button>
-        </form>
-    </main>
-</body>
-</html>
+<?php require __DIR__ . '/../app/views/partials/footer.php'; ?>
