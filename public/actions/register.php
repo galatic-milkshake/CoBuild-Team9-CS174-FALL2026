@@ -40,7 +40,13 @@ if (find_user_by_email($pdo, $email) !== null) {
     redirect_to('register.php');
 }
 
-$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+try {
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+} catch (Throwable $exception) {
+    error_log('Password hashing failed: ' . (string) $exception);
+    set_flash_message('error', 'Unable to create the account. Please try again.');
+    redirect_to('register.php');
+}
 
 if ($passwordHash === false) {
     set_flash_message('error', 'Unable to create the account. Please try again.');

@@ -31,10 +31,24 @@ function validate_email_address($value, string $fieldName = 'Email'): array
     return [];
 }
 
-function validate_password($value, int $minimumLength = 8): array
+function validate_password($value, int $minimumLength = 8, int $maximumBytes = 72): array
 {
-    if (!is_string($value) || strlen($value) < $minimumLength) {
+    if (!is_string($value)) {
+        return ['Password is required.'];
+    }
+
+    if (strpos($value, "\0") !== false) {
+        return ['Password contains an invalid character.'];
+    }
+
+    $length = strlen($value);
+
+    if ($length < $minimumLength) {
         return ["Password must be at least {$minimumLength} characters long."];
+    }
+
+    if ($length > $maximumBytes) {
+        return ["Password must be {$maximumBytes} bytes or fewer."];
     }
 
     return [];

@@ -33,12 +33,14 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 | AUTH-11 | Submit a mutation without a CSRF token | The request is rejected with a safe error response. |
 | AUTH-12 | Submit a mutation with an invalid CSRF token | The request is rejected with a safe error response. |
 | AUTH-13 | Disable a user and attempt login | Login is rejected for the inactive account. |
+| AUTH-14 | Register with a password containing a null byte | Server-side validation rejects the password without calling `password_hash()`. |
+| AUTH-15 | Register with a password longer than 72 bytes | Server-side validation rejects the password instead of silently truncating it. |
 
 ## Shared Core Smoke Tests
 
 | ID | Test | Expected result |
 | --- | --- | --- |
-| CORE-01 | Start the app without `config.local.php` | The application fails clearly without exposing credentials. |
+| CORE-01 | Start the app without `config.local.php` | The response is plain `Service unavailable` with HTTP status `500`; no stack trace, file path, username, or connection details are exposed. |
 | CORE-02 | Connect with valid PDO settings | The application connects using exceptions, associative fetches, and native prepared statements. |
 | CORE-03 | Submit text containing HTML characters | Rendered output is escaped and does not execute as HTML or JavaScript. |
 | CORE-04 | Trigger a redirect helper | The browser receives an internal application redirect. |
@@ -52,6 +54,8 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 - [ ] All user-controlled output is escaped before rendering.
 - [ ] Protected pages verify the current session on the server.
 - [ ] Error responses do not expose stack traces, SQL, passwords, or connection details.
+- [ ] Missing configuration and database failures return HTTP `500` with a generic message.
+- [ ] Passwords containing null bytes or more than 72 bytes are rejected server-side.
 - [ ] Users cannot access another user's private data by changing an ID in the URL.
 
 ## Browser Debugging
