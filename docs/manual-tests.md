@@ -72,6 +72,13 @@ Log in as a demo account from `seed.sql` unless the test says otherwise. Demo us
 | PROF-18 | Untick all skills and interests and save | The profile shows "None listed."; the old rows are deleted. |
 | PROF-19 | Log in as a new account with no profile and open the dashboard | The **Your profile** section says the profile is not created yet and links to **Create your profile**. |
 | PROF-20 | Log in as Maya and open the dashboard | The section shows "Maya Chen", her headline, "2 skills offered", "2 skills wanted", "2 interests", the contact visibility, and **View profile** / **Edit profile** links. |
+| PHOTO-01 | Open any page that lists Maya before she uploads a photo | A coloured circle with "MC" is shown next to her name. |
+| PHOTO-02 | As Maya, upload a JPG, PNG and WebP photo in turn and save | Each is accepted. The photo appears on her profile, the dashboard, discover and saved cards, the connections list and the conversation header. |
+| PHOTO-03 | Upload a portrait phone photo taken sideways | It appears the right way up and square-cropped. |
+| PHOTO-04 | Upload a file larger than 2 MB, a PDF, and a `.php` file renamed to `.jpg` | Each is rejected with a clear error; the old photo stays. |
+| PHOTO-05 | Upload a photo and clear the display name in the same save | The name error is shown, plus "Please choose your photo again"; nothing is saved. |
+| PHOTO-06 | Tick **Remove my photo** and save | Initials come back and the old file is deleted from `public/uploads/avatars/`. |
+| PHOTO-07 | Open a stored photo URL directly and check its EXIF data | It is a 400×400 JPEG with no location data. |
 
 ## Connections and Messaging Tests
 
