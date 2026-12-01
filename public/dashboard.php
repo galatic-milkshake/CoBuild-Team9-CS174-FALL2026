@@ -36,6 +36,7 @@ $flashMessages = consume_flash_messages();
         <p>Signed in as <?= e($user['email']) ?>.</p>
 
         <?php require __DIR__ . '/../app/views/partials/dashboard_profile.php'; ?>
+        <?php require __DIR__ . '/../app/views/partials/dashboard_discovery.php'; ?>
 
         <form action="actions/logout.php" method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
