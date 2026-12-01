@@ -7,29 +7,22 @@ if (is_logged_in()) {
     redirect_to('dashboard.php');
 }
 
-$flashMessages = consume_flash_messages();
+$pageTitle = 'Log in';
+require __DIR__ . '/../app/views/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login | CoBuild</title>
-</head>
-<body>
-    <main>
-        <h1>Log in</h1>
+<div class="auth-layout">
+    <section class="card auth-card" aria-labelledby="login-heading">
+        <div class="page-header">
+            <div>
+                <h1 id="login-heading">Log in</h1>
+                <p class="muted">Return to your CoBuild workspace.</p>
+            </div>
+        </div>
 
-        <?php foreach ($flashMessages as $type => $messages): ?>
-            <?php foreach ($messages as $message): ?>
-                <p role="alert" data-message-type="<?= e($type) ?>"><?= e($message) ?></p>
-            <?php endforeach; ?>
-        <?php endforeach; ?>
-
-        <form action="actions/login.php" method="post">
+        <form class="form auth-form" action="<?= e(app_url('actions/login.php')) ?>" method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
-            <div>
+            <div class="field">
                 <label for="email">Email</label>
                 <input
                     id="email"
@@ -41,7 +34,7 @@ $flashMessages = consume_flash_messages();
                 >
             </div>
 
-            <div>
+            <div class="field">
                 <label for="password">Password</label>
                 <input
                     id="password"
@@ -52,10 +45,13 @@ $flashMessages = consume_flash_messages();
                 >
             </div>
 
-            <button type="submit">Log in</button>
+            <div class="form-actions">
+                <button class="button" type="submit">Log in</button>
+            </div>
         </form>
 
-        <p><a href="register.php">Create a new account</a></p>
-    </main>
-</body>
-</html>
+        <p class="auth-footer">New to CoBuild? <a href="<?= e(app_url('register.php')) ?>">Create an account.</a></p>
+    </section>
+</div>
+
+<?php require __DIR__ . '/../app/views/partials/footer.php'; ?>
