@@ -7,6 +7,8 @@ declare(strict_types=1);
 require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/profile_repository.php';
 require_once __DIR__ . '/../app/repositories/connection_repository.php';
+require_once __DIR__ . '/../app/repositories/message_repository.php';
+require_once __DIR__ . '/../app/services/connection_service.php';
 require_once __DIR__ . '/../app/services/profile_service.php';
 
 $viewerId = require_login();
@@ -47,6 +49,7 @@ if ($profile === null) {
 $skills = find_profile_skills($pdo, $profileUserId);
 $interests = find_profile_interests($pdo, $profileUserId);
 $showContact = can_view_contact_info($pdo, $profile, $viewerId);
+$connectionState = $isOwner ? 'self' : connection_state($pdo, $viewerId, $profileUserId);
 
 $summaryTags = array_filter([
     profile_option_label(PROFILE_COLLABORATION_TYPES, $profile['collaboration_type']),
@@ -82,6 +85,36 @@ require __DIR__ . '/../app/views/partials/header.php';
         </ul>
     <?php endif; ?>
 </section>
+
+<?php if (!$isOwner): ?>
+    <section class="card" aria-labelledby="connection-heading">
+        <h2 id="connection-heading">Connect with <?= e($profile['display_name']) ?></h2>
+
+        <?php if ($connectionState === 'accepted'): ?>
+            <p>You are connected. You can now message each other.</p>
+            <a class="button" href="<?= e(app_url('conversation.php?user_id=' . $profileUserId)) ?>">Start a conversation</a>
+        <?php elseif ($connectionState === 'outgoing_pending'): ?>
+            <p class="muted">Your connection request is waiting for a response.</p>
+            <a class="button button-secondary" href="<?= e(app_url('connections.php')) ?>">View connections</a>
+        <?php elseif ($connectionState === 'incoming_pending'): ?>
+            <p class="muted">This person has already sent you a request.</p>
+            <a class="button" href="<?= e(app_url('connections.php')) ?>">Review request</a>
+        <?php else: ?>
+            <form class="form" action="<?= e(app_url('actions/send-request.php')) ?>" method="post">
+                <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                <input type="hidden" name="recipient_id" value="<?= $profileUserId ?>">
+                <div class="field">
+                    <label for="connection-message">Message</label>
+                    <textarea id="connection-message" name="message" maxlength="1000" required></textarea>
+                    <span class="field-hint">Explain what you would like to collaborate on.</span>
+                </div>
+                <div class="form-actions">
+                    <button class="button" type="submit">Send connection request</button>
+                </div>
+            </form>
+        <?php endif; ?>
+    </section>
+<?php endif; ?>
 
 <?php
 $textSections = [
