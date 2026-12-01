@@ -65,7 +65,12 @@
 
                 const contentType = response.headers.get('content-type') || '';
                 if (!contentType.includes('application/json')) {
-                    window.location.assign(response.url || form.action);
+                    const responseUrl = new URL(response.url || form.action, window.location.href);
+                    if (responseUrl.pathname.endsWith('/login.php')) {
+                        throw new Error('Your session has expired. Please log in again.');
+                    }
+
+                    window.location.assign(responseUrl.href);
                     return;
                 }
 

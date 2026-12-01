@@ -35,6 +35,7 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 | AUTH-13 | Disable a user and attempt login | Login is rejected for the inactive account. |
 | AUTH-14 | Register with a password containing a null byte | Server-side validation rejects the password without calling `password_hash()`. |
 | AUTH-15 | Register with a password longer than 72 bytes | Server-side validation rejects the password instead of silently truncating it. |
+| AUTH-16 | Use an HTTP development URL with `secure_cookies` enabled, log in, and submit a profile mutation | The session cookie is usable for the current HTTP request; the user is not unexpectedly redirected to login. |
 
 ## Shared Core Smoke Tests
 
@@ -119,6 +120,7 @@ Log in as two different active demo accounts from `seed.sql` when a test needs b
 | UI-05 | Disable JavaScript and submit Save/Unsave normally | The form still submits through the server and the redirect/flash-message flow works. |
 | UI-06 | Submit Save/Unsave twice quickly | Only one request is sent while the first request is pending; the button is disabled and announces an updating state. |
 | UI-07 | Use browser developer tools to make the save endpoint return an error | The card remains usable, an error message is shown, and the button is re-enabled. |
+| UI-08 | Expire the session, then use Save/Unsave with JavaScript enabled | An inline session-expired message appears; the page does not silently navigate to a login page. |
 
 ## Security Checks
 
