@@ -56,7 +56,7 @@ function create_or_reopen_connection_request(
 ): void {
     normalize_connection_pair($requesterUserId, $recipientUserId);
 
-    if (!active_user_exists($pdo, $recipientUserId)) {
+    if (!active_user_exists($pdo, $requesterUserId) || !active_user_exists($pdo, $recipientUserId)) {
         throw new DomainException('That user is not available for connection requests.');
     }
 

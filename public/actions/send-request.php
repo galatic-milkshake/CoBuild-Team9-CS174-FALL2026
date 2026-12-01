@@ -4,7 +4,6 @@ declare(strict_types=1);
 // Handles sending a personalized connection request.
 require_once __DIR__ . '/../../app/bootstrap.php';
 require_once __DIR__ . '/../../app/repositories/connection_repository.php';
-require_once __DIR__ . '/../../app/repositories/message_repository.php';
 require_once __DIR__ . '/../../app/services/connection_service.php';
 
 if (!request_method_is('POST')) {

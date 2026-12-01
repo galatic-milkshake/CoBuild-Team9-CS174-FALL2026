@@ -36,7 +36,6 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 <?= e($request['requester_name']) ?>
                             </a>
                         </h3>
-                        <p class="muted"><?= e($request['requester_email']) ?></p>
                         <p class="request-message"><?= e($request['message']) ?></p>
                     </div>
                     <div class="form-actions">
@@ -73,7 +72,6 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 <?= e($request['recipient_name']) ?>
                             </a>
                         </h3>
-                        <p class="muted"><?= e($request['recipient_email']) ?></p>
                         <p class="request-message"><?= e($request['message']) ?></p>
                     </div>
                     <form class="inline-form" action="<?= e(app_url('actions/respond-request.php')) ?>" method="post">
@@ -103,7 +101,6 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 <?= e($connection['other_user_name']) ?>
                             </a>
                         </h3>
-                        <p class="muted"><?= e($connection['other_user_email']) ?></p>
                     </div>
                     <a class="button" href="<?= e(app_url('conversation.php?user_id=' . (int) $connection['other_user_id'])) ?>">Message</a>
                 </li>

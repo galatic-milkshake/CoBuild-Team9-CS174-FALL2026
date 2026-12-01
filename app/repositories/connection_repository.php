@@ -33,10 +33,8 @@ function connection_request_select(): string
                    cr.requester_user_id, cr.recipient_user_id,
                    cr.status, cr.message, cr.created_at,
                    cr.updated_at, cr.responded_at,
-                   requester.email AS requester_email,
-                   recipient.email AS recipient_email,
-                   COALESCE(requester_profile.display_name, requester.email) AS requester_name,
-                   COALESCE(recipient_profile.display_name, recipient.email) AS recipient_name
+                   COALESCE(requester_profile.display_name, \'CoBuild member\') AS requester_name,
+                   COALESCE(recipient_profile.display_name, \'CoBuild member\') AS recipient_name
             FROM connection_requests cr
             INNER JOIN users requester ON requester.id = cr.requester_user_id
             INNER JOIN users recipient ON recipient.id = cr.recipient_user_id
@@ -51,6 +49,8 @@ function find_connection_request_between(PDO $pdo, int $firstUserId, int $second
         connection_request_select() . '
          WHERE cr.user_low_id = :user_low_id
            AND cr.user_high_id = :user_high_id
+           AND requester.is_active = 1
+           AND recipient.is_active = 1
          LIMIT 1'
     );
     $statement->execute([
@@ -67,6 +67,8 @@ function find_connection_request_by_id(PDO $pdo, int $requestId): ?array
     $statement = $pdo->prepare(
         connection_request_select() . '
          WHERE cr.id = :request_id
+           AND requester.is_active = 1
+           AND recipient.is_active = 1
          LIMIT 1'
     );
     $statement->execute(['request_id' => $requestId]);
@@ -81,6 +83,8 @@ function list_incoming_connection_requests(PDO $pdo, int $userId): array
         connection_request_select() . '
          WHERE cr.recipient_user_id = :user_id
            AND cr.status = \'pending\'
+           AND requester.is_active = 1
+           AND recipient.is_active = 1
          ORDER BY cr.created_at DESC, cr.id DESC'
     );
     $statement->execute(['user_id' => $userId]);
@@ -94,6 +98,8 @@ function list_outgoing_connection_requests(PDO $pdo, int $userId): array
         connection_request_select() . '
          WHERE cr.requester_user_id = :user_id
            AND cr.status = \'pending\'
+           AND requester.is_active = 1
+           AND recipient.is_active = 1
          ORDER BY cr.created_at DESC, cr.id DESC'
     );
     $statement->execute(['user_id' => $userId]);
@@ -112,14 +118,9 @@ function list_accepted_connections(PDO $pdo, int $userId): array
                 END AS other_user_id,
                 CASE
                     WHEN cr.requester_user_id = :user_id_for_name_case
-                    THEN COALESCE(recipient_profile.display_name, recipient.email)
-                    ELSE COALESCE(requester_profile.display_name, requester.email)
-                END AS other_user_name,
-                CASE
-                    WHEN cr.requester_user_id = :user_id_for_email_case
-                    THEN recipient.email
-                    ELSE requester.email
-                END AS other_user_email
+                    THEN COALESCE(recipient_profile.display_name, \'CoBuild member\')
+                    ELSE COALESCE(requester_profile.display_name, \'CoBuild member\')
+                END AS other_user_name
          FROM connection_requests cr
          INNER JOIN users requester ON requester.id = cr.requester_user_id
          INNER JOIN users recipient ON recipient.id = cr.recipient_user_id
@@ -135,7 +136,6 @@ function list_accepted_connections(PDO $pdo, int $userId): array
     $statement->execute([
         'user_id_for_case' => $userId,
         'user_id_for_name_case' => $userId,
-        'user_id_for_email_case' => $userId,
         'user_id_for_requester' => $userId,
         'user_id_for_recipient' => $userId,
     ]);
@@ -232,10 +232,14 @@ function are_connected(PDO $pdo, int $firstUserId, int $secondUserId): bool
     [$userLowId, $userHighId] = normalize_connection_pair($firstUserId, $secondUserId);
     $statement = $pdo->prepare(
         "SELECT 1
-         FROM connection_requests
-         WHERE user_low_id = :user_low_id
-           AND user_high_id = :user_high_id
-           AND status = 'accepted'
+         FROM connection_requests cr
+         INNER JOIN users low_user ON low_user.id = cr.user_low_id
+         INNER JOIN users high_user ON high_user.id = cr.user_high_id
+         WHERE cr.user_low_id = :user_low_id
+           AND cr.user_high_id = :user_high_id
+           AND cr.status = 'accepted'
+           AND low_user.is_active = 1
+           AND high_user.is_active = 1
          LIMIT 1"
     );
     $statement->execute([

@@ -31,14 +31,9 @@ function find_conversation_for_user(PDO $pdo, int $conversationId, int $userId):
                 END AS other_user_id,
                 CASE
                     WHEN c.user_low_id = :user_id_for_name_case
-                    THEN COALESCE(high_profile.display_name, high_user.email)
-                    ELSE COALESCE(low_profile.display_name, low_user.email)
-                END AS other_user_name,
-                CASE
-                    WHEN c.user_low_id = :user_id_for_email_case
-                    THEN high_user.email
-                    ELSE low_user.email
-                END AS other_user_email
+                    THEN COALESCE(high_profile.display_name, \'CoBuild member\')
+                    ELSE COALESCE(low_profile.display_name, \'CoBuild member\')
+                END AS other_user_name
          FROM conversations c
          INNER JOIN users low_user ON low_user.id = c.user_low_id
          INNER JOIN users high_user ON high_user.id = c.user_high_id
@@ -54,7 +49,6 @@ function find_conversation_for_user(PDO $pdo, int $conversationId, int $userId):
     $statement->execute([
         'user_id_for_case' => $userId,
         'user_id_for_name_case' => $userId,
-        'user_id_for_email_case' => $userId,
         'conversation_id' => $conversationId,
         'user_id_for_low' => $userId,
         'user_id_for_high' => $userId,
@@ -75,14 +69,9 @@ function list_conversations_for_user(PDO $pdo, int $userId): array
                 END AS other_user_id,
                 CASE
                     WHEN c.user_low_id = :user_id_for_name_case
-                    THEN COALESCE(high_profile.display_name, high_user.email)
-                    ELSE COALESCE(low_profile.display_name, low_user.email)
+                    THEN COALESCE(high_profile.display_name, \'CoBuild member\')
+                    ELSE COALESCE(low_profile.display_name, \'CoBuild member\')
                 END AS other_user_name,
-                CASE
-                    WHEN c.user_low_id = :user_id_for_email_case
-                    THEN high_user.email
-                    ELSE low_user.email
-                END AS other_user_email,
                 latest.body AS latest_message,
                 latest.created_at AS latest_message_at
          FROM conversations c
@@ -107,7 +96,6 @@ function list_conversations_for_user(PDO $pdo, int $userId): array
     $statement->execute([
         'user_id_for_case' => $userId,
         'user_id_for_name_case' => $userId,
-        'user_id_for_email_case' => $userId,
         'user_id_for_low' => $userId,
         'user_id_for_high' => $userId,
     ]);

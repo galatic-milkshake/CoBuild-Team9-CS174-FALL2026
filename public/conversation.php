@@ -57,7 +57,6 @@ require __DIR__ . '/../app/views/partials/header.php';
 <div class="page-header">
     <div>
         <h1>Conversation with <?= e($conversation['other_user_name']) ?></h1>
-        <p class="muted"><?= e($conversation['other_user_email']) ?></p>
     </div>
     <a class="button button-secondary" href="<?= e(app_url('connections.php')) ?>">Back to connections</a>
 </div>
