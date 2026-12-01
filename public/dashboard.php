@@ -30,5 +30,6 @@ require __DIR__ . '/../app/views/partials/header.php';
 </section>
 
 <?php require __DIR__ . '/../app/views/partials/dashboard_profile.php'; ?>
+<?php require __DIR__ . '/../app/views/partials/dashboard_discovery.php'; ?>
 
 <?php require __DIR__ . '/../app/views/partials/footer.php'; ?>

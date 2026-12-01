@@ -1,2 +1,51 @@
 <?php
-// Handles saving or removing a bookmarked profile.
+declare(strict_types=1);
+
+require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/../../app/repositories/saved_profile_repository.php';
+require_once __DIR__ . '/../../app/services/discovery_service.php';
+
+if (!request_method_is('POST')) {
+    header('Allow: POST');
+    abort_request(405, 'Method not allowed.');
+}
+
+$userId = require_discovery_viewer($pdo);
+require_valid_csrf_token();
+
+$target = $_POST['target_id'] ?? null;
+$targetId = is_string($target) ? filter_var($target, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1, 'max_range' => 4294967295],
+]) : false;
+$action = $_POST['action'] ?? null;
+
+if ($targetId === false || $targetId === $userId || !in_array($action, ['save', 'unsave'], true)) {
+    abort_request(422, 'Choose a valid profile and action.');
+}
+
+$returnPath = 'saved.php';
+if (($_POST['return_page'] ?? null) === 'discover') {
+    [$filters, $page] = validate_discovery_filters($_POST, discovery_filter_options($pdo));
+    $query = $page === 1 ? $filters : $filters + ['page' => $page];
+    $returnPath = $query === [] ? 'discover.php' : 'discover.php?' . http_build_query($query);
+}
+
+if ($action === 'save' && find_profile($pdo, $targetId) === null) {
+    abort_request(404, 'This profile is unavailable.');
+}
+
+try {
+    if ($action === 'save') {
+        save_discovery_profile($pdo, $userId, $targetId);
+        set_flash_message('success', 'Profile saved.');
+    } else {
+        unsave_discovery_profile($pdo, $userId, $targetId);
+        set_flash_message('success', 'Profile removed from saved profiles.');
+    }
+} catch (PDOException $exception) {
+    error_log('Saved profile update failed: ' . $exception->getMessage());
+    set_flash_message('error', 'Could not update saved profiles. Please try again.');
+}
+
+http_response_code(303);
+redirect_to($returnPath);

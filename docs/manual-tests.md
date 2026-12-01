@@ -124,3 +124,27 @@ Log in as two different active demo accounts from `seed.sql` when a test needs b
 - Use the **Network** tab to verify request methods, status codes, payloads, and responses.
 - Use the **Application** tab to inspect session cookies without exposing their values in screenshots.
 - Check the database after each mutation to confirm that the expected record changed.
+
+## Zack Zhao — Discovery, compatibility, and saved profiles
+
+Start with the schema and demo seed in the README. Use separate browser sessions
+for the two accounts, or sign out between checks. Run `php tests/discovery.php`
+from the repository root for filter validation and matching tests.
+
+| Case | Steps | Expected |
+| --- | --- | --- |
+| Normal discovery | Sign in as Maya. Open Discover through the dashboard. | Active profiles with completed profiles appear. Maya and private contact fields are absent. |
+| Filters | Try an offered skill, interest, collaboration type, location (both campus and city), and a weekly commitment individually. Then combine two filters. | Each card satisfies all selected filters, and the form retains the selections. Skill matches come from offered skills only. |
+| Fetch and fallback | Apply filters with JavaScript on. Go back and forward. Repeat with JavaScript off. | The URL and results stay in sync. Both modes support filtering and clearing. |
+| Empty results | Search for a campus or city absent from the demo data. | A clear empty state appears with access to the filter form. |
+| Invalid values | Request `discover.php?skill[]=1`, use an unknown option ID, send a negative page, and try a city containing an apostrophe. | Malformed filters return 422. The apostrophe is treated literally, with ordinary results or an empty state. Repository review confirms all user-supplied search values are bound parameters. |
+| Match explanations | Compare the card reasons to the signed-in profile and at least one candidate. | Each offered/wanted direction is explained independently. Shared interests and compatible work conditions appear only when supported by stored profile data. No overall score appears. |
+| Save and remove | Save a result after applying a filter, revisit it under Saved profiles, then remove it. Resubmit the same save once before unsaving. | The original search stays applied after save. The saved list contains one entry. Removing it updates both pages. |
+| Permission checks | Open both pages signed out. In a test session, send a save without a CSRF token, try saving your own user ID, and try a target with no active profile. As a second signed-in user, submit an unsave for the first user's saved target. | Signed-out users go to login. Missing CSRF returns 403, saving oneself returns 422, and an unavailable target returns 404. The second user's request leaves the first user's bookmark intact. |
+| Connect handoff | With Thet Noe's connections module present, select Connect on a discovery card, enter a personalized message in the profile form, and submit. | The form targets the selected profile. The recipient sees the incoming request. Existing requests display their current state in the same section. |
+
+Compatibility compares free-text availability and working preferences only when
+their trimmed text matches, ignoring ASCII case. Weekly commitments match by
+the selected band. The Connect button links to the connection section on the
+candidate’s profile, where the connections module owns the form and request
+states. No database migration is needed.

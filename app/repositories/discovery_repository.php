@@ -1,2 +1,55 @@
 <?php
-// Contains database queries for searching and filtering profiles.
+declare(strict_types=1);
+
+const DISCOVERY_PROFILE_COLUMNS = 'p.user_id, p.display_name, p.headline,
+    p.collaboration_type, p.time_commitment, p.availability, p.work_mode,
+    p.working_preferences, p.campus, p.city';
+
+const DISCOVERY_PAGE_SIZE = 12;
+
+/** Search active profiles, excluding the viewer. Fetch one extra row for pagination. */
+function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters, int $page): array
+{
+    $conditions = ['p.user_id <> :viewer', 'u.is_active = 1'];
+    $params = ['viewer' => $viewerId, 'saver' => $viewerId];
+
+    $filterSql = [
+        'skill' => "EXISTS (SELECT 1 FROM profile_skills ps WHERE ps.user_id = p.user_id
+                            AND ps.skill_type = 'offered' AND ps.skill_id = :skill)",
+        'interest' => 'EXISTS (SELECT 1 FROM profile_interests pi WHERE pi.user_id = p.user_id
+                               AND pi.interest_id = :interest)',
+        'collaboration_type' => 'p.collaboration_type = :collaboration_type',
+        'time_commitment' => 'p.time_commitment = :time_commitment',
+        'location' => '(p.campus = :location OR p.city = :city)',
+    ];
+
+    foreach ($filterSql as $key => $condition) {
+        if (isset($filters[$key])) {
+            $conditions[] = $condition;
+            $params[$key] = $filters[$key];
+        }
+    }
+    if (isset($params['location'])) {
+        $params['city'] = $params['location'];
+    }
+
+    $where = implode(' AND ', $conditions);
+    $statement = $pdo->prepare(
+        'SELECT ' . DISCOVERY_PROFILE_COLUMNS . ', sp.target_user_id IS NOT NULL AS is_saved
+         FROM profiles p
+         INNER JOIN users u ON u.id = p.user_id
+         LEFT JOIN saved_profiles sp ON sp.target_user_id = p.user_id AND sp.saver_user_id = :saver
+         WHERE ' . $where . '
+         ORDER BY p.display_name, p.user_id
+         LIMIT :limit OFFSET :offset'
+    );
+
+    foreach ($params as $key => $value) {
+        $statement->bindValue(':' . $key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+    }
+    $statement->bindValue(':limit', DISCOVERY_PAGE_SIZE + 1, PDO::PARAM_INT);
+    $statement->bindValue(':offset', ($page - 1) * DISCOVERY_PAGE_SIZE, PDO::PARAM_INT);
+    $statement->execute();
+
+    return $statement->fetchAll();
+}
