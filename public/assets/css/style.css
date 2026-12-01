@@ -318,6 +318,91 @@ a:focus {
     align-items: center;
 }
 
+/* ---- Connections and messaging ---------------------------------------- */
+.request-list {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.request-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-bg);
+}
+
+.request-item h3,
+.request-item p {
+    margin-bottom: 0.25rem;
+}
+
+.request-item .form-actions {
+    flex-shrink: 0;
+}
+
+.request-message {
+    max-width: 60ch;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.conversation-card {
+    max-width: 760px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.message-list {
+    display: grid;
+    gap: 0.75rem;
+    max-height: 34rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+
+.message {
+    max-width: 80%;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+}
+
+.message-mine {
+    justify-self: end;
+    background: var(--color-primary-soft);
+    border-color: transparent;
+}
+
+.message-theirs {
+    justify-self: start;
+    background: var(--color-bg);
+}
+
+.message-body {
+    margin-bottom: 0.3rem;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+.message time {
+    color: var(--color-muted);
+    font-size: 0.8rem;
+}
+
+.conversation-form {
+    border-top: 1px solid var(--color-border);
+    padding-top: 1.25rem;
+}
+
 /* Checkbox chips used for skills and interests */
 .choice-grid {
     display: flex;
@@ -433,6 +518,21 @@ a:focus {
     .profile-grid,
     .detail-list {
         grid-template-columns: 1fr;
+    }
+
+    .request-item {
+        flex-direction: column;
+    }
+
+    .request-item .form-actions,
+    .request-item .form-actions .button,
+    .request-item > .button,
+    .request-item > .inline-form {
+        width: 100%;
+    }
+
+    .message {
+        max-width: 92%;
     }
 
     .detail-list dt {

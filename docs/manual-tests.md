@@ -73,6 +73,28 @@ Log in as a demo account from `seed.sql` unless the test says otherwise. Demo us
 | PROF-19 | Log in as a new account with no profile and open the dashboard | The **Your profile** section says the profile is not created yet and links to **Create your profile**. |
 | PROF-20 | Log in as Maya and open the dashboard | The section shows "Maya Chen", her headline, "2 skills offered", "2 skills wanted", "2 interests", the contact visibility, and **View profile** / **Edit profile** links. |
 
+## Connections and Messaging Tests
+
+Log in as two different active demo accounts from `seed.sql` when a test needs both sides of a connection.
+
+| ID | Test | Expected result |
+| --- | --- | --- |
+| CONN-01 | Open another member's profile and send a request with a message | The request is created as `pending` and appears in the recipient's incoming list. |
+| CONN-02 | Send a second request for the same pair, including from the opposite direction | The request is rejected without creating a duplicate row. |
+| CONN-03 | Accept an incoming request | The request becomes `accepted` and both users see the connection. |
+| CONN-04 | Decline an incoming request | The request becomes `declined` and no conversation is created. |
+| CONN-05 | Cancel an outgoing pending request | The request becomes `canceled` and is no longer shown as pending. |
+| CONN-06 | Submit an empty or overlong connection message | The request is rejected with a validation message. |
+| CONN-07 | Try to accept, decline, or cancel another user's request by changing the request ID | The action is rejected and the request remains unchanged. |
+| CONN-08 | Remove the CSRF token from a connection mutation | The request returns 403 and no state changes. |
+| MSG-01 | Open a conversation with an accepted connection | The conversation page loads and lists messages for the two participants. |
+| MSG-02 | Open a conversation as a non-participant or before the request is accepted | The conversation is unavailable and no messages are exposed. |
+| MSG-03 | Send a valid message in an accepted conversation | The message is stored and appears after redirecting back to the conversation. |
+| MSG-04 | Submit an empty or overlong message | The message is rejected and no row is inserted. |
+| MSG-05 | Call `api/messages.php` for an authorized conversation | JSON contains only that conversation's messages. |
+| MSG-06 | Call `api/messages.php` without authentication or for another conversation | The API returns 401 or 404 without message data. |
+| MSG-07 | Remove the CSRF token from the message form | The request returns 403 and no message is inserted. |
+
 ## Layout Tests
 
 | ID | Test | Expected result |
