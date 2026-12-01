@@ -200,8 +200,8 @@ function parse_option_ids($submitted, array $options, string $label): array
  * - The owner always sees their own details.
  * - 'public': any signed-in member.
  * - 'connections': only members with an accepted connection. This relies on
- *   are_connected() from the connections module; until it exists, the
- *   details stay hidden.
+ *   are_connected() from the connections module; if the module is unavailable,
+ *   the details stay hidden.
  * - 'private': nobody else.
  */
 function can_view_contact_info(PDO $pdo, array $profile, int $viewerId): bool
