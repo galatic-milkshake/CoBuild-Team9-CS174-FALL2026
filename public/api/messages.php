@@ -2,9 +2,9 @@
 declare(strict_types=1);
 
 // Returns authorized conversation messages as JSON.
-require_once __DIR__ . '/../../../app/bootstrap.php';
-require_once __DIR__ . '/../../../app/repositories/connection_repository.php';
-require_once __DIR__ . '/../../../app/repositories/message_repository.php';
+require_once __DIR__ . '/../../app/bootstrap.php';
+require_once __DIR__ . '/../../app/repositories/connection_repository.php';
+require_once __DIR__ . '/../../app/repositories/message_repository.php';
 
 function json_response(int $statusCode, array $payload): void
 {
