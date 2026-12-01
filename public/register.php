@@ -7,31 +7,25 @@ if (is_logged_in()) {
     redirect_to('dashboard.php');
 }
 
-$flashMessages = consume_flash_messages();
 $oldEmail = (string) ($_SESSION['old_register_email'] ?? '');
 unset($_SESSION['old_register_email']);
+
+$pageTitle = 'Create an account';
+require __DIR__ . '/../app/views/partials/header.php';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Register | CoBuild</title>
-</head>
-<body>
-    <main>
-        <h1>Create an account</h1>
+<div class="auth-layout">
+    <section class="card auth-card" aria-labelledby="register-heading">
+        <div class="page-header">
+            <div>
+                <h1 id="register-heading">Create an account</h1>
+                <p class="muted">Set up your CoBuild account and start finding collaborators.</p>
+            </div>
+        </div>
 
-        <?php foreach ($flashMessages as $type => $messages): ?>
-            <?php foreach ($messages as $message): ?>
-                <p role="alert" data-message-type="<?= e($type) ?>"><?= e($message) ?></p>
-            <?php endforeach; ?>
-        <?php endforeach; ?>
-
-        <form action="actions/register.php" method="post">
+        <form class="form auth-form" action="<?= e(app_url('actions/register.php')) ?>" method="post">
             <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
-            <div>
+            <div class="field">
                 <label for="email">Email</label>
                 <input
                     id="email"
@@ -44,34 +38,40 @@ unset($_SESSION['old_register_email']);
                 >
             </div>
 
-            <div>
+            <div class="field">
                 <label for="password">Password</label>
                 <input
                     id="password"
                     name="password"
                     type="password"
                     minlength="8"
+                    maxlength="72"
                     autocomplete="new-password"
                     required
                 >
+                <span class="field-hint">Use 8–72 characters.</span>
             </div>
 
-            <div>
+            <div class="field">
                 <label for="password-confirmation">Confirm password</label>
                 <input
                     id="password-confirmation"
                     name="password_confirmation"
                     type="password"
                     minlength="8"
+                    maxlength="72"
                     autocomplete="new-password"
                     required
                 >
             </div>
 
-            <button type="submit">Register</button>
+            <div class="form-actions">
+                <button class="button" type="submit">Create account</button>
+            </div>
         </form>
 
-        <p><a href="login.php">Already have an account? Log in.</a></p>
-    </main>
-</body>
-</html>
+        <p class="auth-footer">Already have an account? <a href="<?= e(app_url('login.php')) ?>">Log in.</a></p>
+    </section>
+</div>
+
+<?php require __DIR__ . '/../app/views/partials/footer.php'; ?>

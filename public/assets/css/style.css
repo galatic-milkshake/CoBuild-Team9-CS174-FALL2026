@@ -318,6 +318,106 @@ a:focus {
     align-items: center;
 }
 
+/* ---- Landing and authentication --------------------------------------- */
+.hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+    gap: 2rem;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    padding: 3rem;
+    border: 1px solid var(--color-border);
+    border-radius: calc(var(--radius) * 1.5);
+    background: linear-gradient(135deg, var(--color-primary-soft), var(--color-surface) 65%);
+}
+
+.eyebrow {
+    margin-bottom: 0.5rem;
+    color: var(--color-primary-dark);
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hero h1 {
+    max-width: 12ch;
+    font-size: clamp(2.25rem, 6vw, 4rem);
+    letter-spacing: -0.04em;
+}
+
+.hero-lead {
+    max-width: 55ch;
+    color: var(--color-muted);
+    font-size: 1.1rem;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.hero-panel.card {
+    margin-bottom: 0;
+}
+
+.hero-panel h2 {
+    font-size: 1.35rem;
+}
+
+.feature-list {
+    margin: 1rem 0 0;
+    padding-left: 1.2rem;
+}
+
+.feature-list li + li {
+    margin-top: 0.6rem;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+}
+
+.feature-grid .card {
+    margin-bottom: 0;
+}
+
+.auth-layout {
+    max-width: 540px;
+    margin: 1rem auto 0;
+}
+
+.auth-card {
+    margin-bottom: 0;
+}
+
+.auth-card .page-header {
+    margin-bottom: 1.5rem;
+}
+
+.auth-form {
+    margin: 0;
+}
+
+.auth-footer {
+    margin: 1.5rem 0 0;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.dashboard-welcome {
+    background: var(--color-primary-soft);
+    border-color: transparent;
+}
+
+.dashboard-welcome p {
+    margin-bottom: 0;
+}
+
 /* ---- Connections and messaging ---------------------------------------- */
 .request-list {
     display: grid;
@@ -517,6 +617,20 @@ a:focus {
     .field-row,
     .profile-grid,
     .detail-list {
+        grid-template-columns: 1fr;
+    }
+
+    .hero {
+        grid-template-columns: 1fr;
+        padding: 1.5rem;
+    }
+
+    .hero-actions,
+    .hero-actions .button {
+        width: 100%;
+    }
+
+    .feature-grid {
         grid-template-columns: 1fr;
     }
 
