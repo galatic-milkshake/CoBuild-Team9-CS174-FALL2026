@@ -87,6 +87,8 @@ Log in as two different active demo accounts from `seed.sql` when a test needs b
 | CONN-06 | Submit an empty or overlong connection message | The request is rejected with a validation message. |
 | CONN-07 | Try to accept, decline, or cancel another user's request by changing the request ID | The action is rejected and the request remains unchanged. |
 | CONN-08 | Remove the CSRF token from a connection mutation | The request returns 403 and no state changes. |
+| CONN-09 | After CONN-04, open the decliner's profile as the original sender; then POST to `actions/send-request.php` directly | The profile says the earlier request was declined and shows no request form. The direct POST is rejected and the request stays `declined`. |
+| CONN-10 | After CONN-04, the person who declined opens the sender's profile and sends a request | Allowed: the request becomes `pending` with the roles swapped, and appears in the original sender's incoming list. |
 | MSG-01 | Open a conversation with an accepted connection | The conversation page loads and lists messages for the two participants. |
 | MSG-02 | Open a conversation as a non-participant or before the request is accepted | The conversation is unavailable and no messages are exposed. |
 | MSG-03 | Send a valid message in an accepted conversation | The message is stored and appears after redirecting back to the conversation. |

@@ -45,6 +45,8 @@ Supported statuses:
 
 `requester_user_id` and `recipient_user_id` preserve the direction of the current request. The connection service must validate legal transitions, prevent self-connections, and ensure only the recipient can accept or decline a pending request.
 
+After a request is `declined`, the original requester cannot send another one to the same person. The person who declined may still start a new request later; the row is then reopened as `pending` with the roles swapped. A `canceled` request can be sent again by either person.
+
 ## Conversations and Messages
 
 The MVP supports one-to-one conversations. `conversations` stores one row per normalized user pair using `user_low_id` and `user_high_id`. `messages` stores message content and the sending user.
