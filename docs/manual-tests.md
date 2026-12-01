@@ -108,6 +108,18 @@ Log in as two different active demo accounts from `seed.sql` when a test needs b
 | LAYOUT-05 | Narrow the browser to phone width (about 400 px) | Navbar wraps, two-column sections stack, and nothing scrolls sideways. |
 | LAYOUT-06 | Press Tab once on a fresh page | A "Skip to main content" link appears. |
 
+## Interactive UI Tests
+
+| ID | Test | Expected result |
+| --- | --- | --- |
+| UI-01 | At a phone width, activate **Menu**, then activate it again | The navigation opens and closes without leaving the page; `aria-expanded` changes between `false` and `true`. |
+| UI-02 | Open the mobile menu and press `Escape` | The menu closes and keyboard focus returns to the **Menu** button. |
+| UI-03 | On Discover, save a profile with JavaScript enabled | The save request completes without a full-page reload, the button changes to **Unsave**, and a success message appears. |
+| UI-04 | On Saved profiles, unsave a profile with JavaScript enabled | The request completes without a full-page reload and the profile card is removed; an empty-state message appears when it was the last card. |
+| UI-05 | Disable JavaScript and submit Save/Unsave normally | The form still submits through the server and the redirect/flash-message flow works. |
+| UI-06 | Submit Save/Unsave twice quickly | Only one request is sent while the first request is pending; the button is disabled and announces an updating state. |
+| UI-07 | Use browser developer tools to make the save endpoint return an error | The card remains usable, an error message is shown, and the button is re-enabled. |
+
 ## Security Checks
 
 - [ ] No passwords or database credentials appear in source files, commits, logs, or screenshots.

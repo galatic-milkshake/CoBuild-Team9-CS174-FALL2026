@@ -6,6 +6,10 @@ require_once __DIR__ . '/../../app/repositories/saved_profile_repository.php';
 require_once __DIR__ . '/../../app/services/discovery_service.php';
 
 if (!request_method_is('POST')) {
+    if (request_wants_json()) {
+        respond_with_json(405, ['ok' => false, 'message' => 'Method not allowed.']);
+    }
+
     header('Allow: POST');
     abort_request(405, 'Method not allowed.');
 }
@@ -20,6 +24,10 @@ $targetId = is_string($target) ? filter_var($target, FILTER_VALIDATE_INT, [
 $action = $_POST['action'] ?? null;
 
 if ($targetId === false || $targetId === $userId || !in_array($action, ['save', 'unsave'], true)) {
+    if (request_wants_json()) {
+        respond_with_json(422, ['ok' => false, 'message' => 'Choose a valid profile and action.']);
+    }
+
     abort_request(422, 'Choose a valid profile and action.');
 }
 
@@ -31,20 +39,40 @@ if (($_POST['return_page'] ?? null) === 'discover') {
 }
 
 if ($action === 'save' && find_profile($pdo, $targetId) === null) {
+    if (request_wants_json()) {
+        respond_with_json(404, ['ok' => false, 'message' => 'This profile is unavailable.']);
+    }
+
     abort_request(404, 'This profile is unavailable.');
 }
 
 try {
     if ($action === 'save') {
         save_discovery_profile($pdo, $userId, $targetId);
-        set_flash_message('success', 'Profile saved.');
+        $saved = true;
+        $message = 'Profile saved.';
     } else {
         unsave_discovery_profile($pdo, $userId, $targetId);
-        set_flash_message('success', 'Profile removed from saved profiles.');
+        $saved = false;
+        $message = 'Profile removed from saved profiles.';
     }
 } catch (PDOException $exception) {
     error_log('Saved profile update failed: ' . $exception->getMessage());
+    if (request_wants_json()) {
+        respond_with_json(500, ['ok' => false, 'message' => 'Could not update saved profiles. Please try again.']);
+    }
+
     set_flash_message('error', 'Could not update saved profiles. Please try again.');
+    $saved = $action === 'save';
+    $message = 'Could not update saved profiles. Please try again.';
+}
+
+if (request_wants_json()) {
+    respond_with_json(200, [
+        'ok' => true,
+        'saved' => $saved,
+        'message' => $message,
+    ]);
 }
 
 http_response_code(303);
