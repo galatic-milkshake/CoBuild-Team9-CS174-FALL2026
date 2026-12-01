@@ -8,6 +8,7 @@ $navItems = $navIsLoggedIn
     ? [
         'dashboard.php' => 'Dashboard',
         'discover.php' => 'Discover',
+        'saved.php' => 'Saved',
         'connections.php' => 'Connections',
         'profile.php' => 'My profile',
     ]
