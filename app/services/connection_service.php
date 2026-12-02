@@ -45,7 +45,22 @@ function connection_state(PDO $pdo, int $viewerId, int $otherUserId): string
             : 'incoming_pending';
     }
 
+    // The viewer's own request was declined; they may not send another one.
+    if ($request['status'] === 'declined' && (int) $request['requester_user_id'] === $viewerId) {
+        return 'declined_by_them';
+    }
+
     return (string) $request['status'];
+}
+
+/**
+ * After a decline, only the person who declined may start a new request.
+ * Otherwise the person who was declined could keep re-sending requests.
+ */
+function is_blocked_by_decline(array $request, int $requesterUserId): bool
+{
+    return $request['status'] === 'declined'
+        && (int) $request['requester_user_id'] === $requesterUserId;
 }
 
 function create_or_reopen_connection_request(
@@ -76,6 +91,10 @@ function create_or_reopen_connection_request(
 
         if ($existing['status'] === 'accepted') {
             throw new DomainException('You are already connected with this user.');
+        }
+
+        if (is_blocked_by_decline($existing, $requesterUserId)) {
+            throw new DomainException('Your earlier request to this member was declined, so you cannot send another one.');
         }
     }
 

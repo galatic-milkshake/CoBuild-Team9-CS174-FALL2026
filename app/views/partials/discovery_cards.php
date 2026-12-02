@@ -18,7 +18,7 @@ declare(strict_types=1);
         ]);
         $saved = (bool) $card['is_saved'];
         ?>
-        <article class="card" aria-labelledby="candidate-<?= $id ?>">
+        <article class="card" aria-labelledby="candidate-<?= $id ?>" data-profile-card>
             <div class="identity">
                 <?= profile_avatar($card['photo_filename'], $name, 'md') ?>
                 <h2 id="candidate-<?= $id ?>"><?= e($name) ?></h2>
@@ -51,7 +51,12 @@ declare(strict_types=1);
                 <a class="button" href="<?= e(app_url($profilePath)) ?>">View profile</a>
                 <a class="button button-secondary" href="<?= e(app_url($profilePath . '#connection-heading')) ?>"
                     aria-label="<?= e('Connect with ' . $name) ?>">Connect</a>
-                <form class="inline-form" method="post" action="<?= e(app_url('actions/toggle-saved.php')) ?>">
+                <form
+                    class="inline-form save-profile-form"
+                    method="post"
+                    action="<?= e(app_url('actions/toggle-saved.php')) ?>"
+                    data-async-form="save-profile"
+                >
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="target_id" value="<?= $id ?>">
                     <input type="hidden" name="action" value="<?= $saved ? 'unsave' : 'save' ?>">
@@ -63,6 +68,7 @@ declare(strict_types=1);
                         aria-label="<?= e(($saved ? 'Unsave ' : 'Save ') . $name) ?>">
                         <?= $saved ? 'Unsave' : 'Save' ?>
                     </button>
+                    <span class="async-status" data-async-status role="status" aria-live="polite"></span>
                 </form>
             </div>
         </article>

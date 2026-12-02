@@ -99,6 +99,8 @@ require __DIR__ . '/../app/views/partials/header.php';
         <?php elseif ($connectionState === 'outgoing_pending'): ?>
             <p class="muted">Your connection request is waiting for a response.</p>
             <a class="button button-secondary" href="<?= e(app_url('connections.php')) ?>">View connections</a>
+        <?php elseif ($connectionState === 'declined_by_them'): ?>
+            <p class="muted">Your earlier connection request was declined, so you can't send another one.</p>
         <?php elseif ($connectionState === 'incoming_pending'): ?>
             <p class="muted">This person has already sent you a request.</p>
             <a class="button" href="<?= e(app_url('connections.php')) ?>">Review request</a>
