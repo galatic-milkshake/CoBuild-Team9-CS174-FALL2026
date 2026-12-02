@@ -27,6 +27,13 @@ function require_login(): int
     $userId = current_user_id();
 
     if ($userId === null) {
+        if (request_wants_json()) {
+            respond_with_json(401, [
+                'ok' => false,
+                'message' => 'Your session has expired. Please log in again.',
+            ]);
+        }
+
         set_flash_message('error', 'Please log in to continue.');
         redirect_to('login.php');
     }

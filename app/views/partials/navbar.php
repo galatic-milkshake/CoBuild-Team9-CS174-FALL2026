@@ -31,7 +31,15 @@ if (
 <header class="site-header">
     <nav class="container navbar" aria-label="Main navigation">
         <a class="brand" href="<?= e(app_url($navIsLoggedIn ? 'dashboard.php' : '')) ?>">CoBuild</a>
-        <ul class="nav-links">
+        <button
+            class="nav-toggle"
+            type="button"
+            aria-expanded="false"
+            aria-controls="primary-navigation"
+        >
+            <span class="nav-toggle-label">Menu</span>
+        </button>
+        <ul id="primary-navigation" class="nav-links">
             <?php foreach ($navItems as $navPath => $navLabel): ?>
                 <li>
                     <a

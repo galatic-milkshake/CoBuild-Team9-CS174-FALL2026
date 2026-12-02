@@ -12,6 +12,14 @@ function require_discovery_viewer(PDO $pdo): int
     $user = find_user_by_id($pdo, $id);
     if ($user === null || !(bool) $user['is_active']) {
         logout_user();
+
+        if (request_wants_json()) {
+            respond_with_json(401, [
+                'ok' => false,
+                'message' => 'Your session has expired. Please log in again.',
+            ]);
+        }
+
         redirect_to('login.php');
     }
     return $id;

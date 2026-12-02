@@ -22,6 +22,17 @@ try {
 
     $sessionName = (string) ($config['app']['session_name'] ?? 'cobuild_session');
     $secureCookies = (bool) ($config['app']['secure_cookies'] ?? false);
+    $httpsHeader = strtolower((string) ($_SERVER['HTTPS'] ?? ''));
+    $requestScheme = strtolower((string) ($_SERVER['REQUEST_SCHEME'] ?? ''));
+    $forwardedProto = strtolower(trim(explode(',', (string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? ''), 2)[0]));
+    $isHttpsRequest = in_array($httpsHeader, ['on', '1'], true)
+        || $requestScheme === 'https'
+        || (string) ($_SERVER['SERVER_PORT'] ?? '') === '443'
+        || $forwardedProto === 'https';
+
+    // A Secure cookie is ignored by browsers on HTTP, which makes every POST
+    // appear logged out during local or non-TLS server testing.
+    $secureCookies = $secureCookies && $isHttpsRequest;
 
     if (session_status() === PHP_SESSION_NONE) {
         session_name($sessionName);

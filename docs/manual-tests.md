@@ -35,6 +35,7 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 | AUTH-13 | Disable a user and attempt login | Login is rejected for the inactive account. |
 | AUTH-14 | Register with a password containing a null byte | Server-side validation rejects the password without calling `password_hash()`. |
 | AUTH-15 | Register with a password longer than 72 bytes | Server-side validation rejects the password instead of silently truncating it. |
+| AUTH-16 | Use an HTTP development URL with `secure_cookies` enabled, log in, and submit a profile mutation | The session cookie is usable for the current HTTP request; the user is not unexpectedly redirected to login. |
 
 ## Shared Core Smoke Tests
 
@@ -107,6 +108,21 @@ Log in as two different active demo accounts from `seed.sql` when a test needs b
 | LAYOUT-04 | Save a profile, then reload the page | The success message appears once and disappears on reload. |
 | LAYOUT-05 | Narrow the browser to phone width (about 400 px) | Navbar wraps, two-column sections stack, and nothing scrolls sideways. |
 | LAYOUT-06 | Press Tab once on a fresh page | A "Skip to main content" link appears. |
+
+## Interactive UI Tests
+
+| ID | Test | Expected result |
+| --- | --- | --- |
+| UI-01 | At a phone width, activate **Menu**, then activate it again | The navigation opens and closes without leaving the page; `aria-expanded` changes between `false` and `true`. |
+| UI-02 | Open the mobile menu and press `Escape` | The menu closes and keyboard focus returns to the **Menu** button. |
+| UI-03 | On Discover, save a profile with JavaScript enabled | The save request completes without a full-page reload, the button changes to **Unsave**, and a success message appears. |
+| UI-04 | On Saved profiles, unsave a profile with JavaScript enabled | The request completes without a full-page reload and the profile card is removed; an empty-state message appears when it was the last card. |
+| UI-05 | Disable JavaScript and submit Save/Unsave normally | The form still submits through the server and the redirect/flash-message flow works. |
+| UI-06 | Submit Save/Unsave twice quickly | Only one request is sent while the first request is pending; the button is disabled and announces an updating state. |
+| UI-07 | Use browser developer tools to make the save endpoint return an error | The card remains usable, an error message is shown, and the button is re-enabled. |
+| UI-08 | Expire the session, then use Save/Unsave with JavaScript enabled | An inline session-expired message appears; the page does not silently navigate to a login page. |
+| UI-09 | Sign in as Maya. In Discover, save Daniel, reload to confirm **Unsave**, then unsave him. Filter by Santa Clara and repeat on the newly displayed card with the Network tab open. | Each click sends one POST to the app’s `actions/toggle-saved.php`. Its fields include `target_id`, `action`, and `csrf_token`. The endpoint returns 200 JSON, the page stays on Discover, and Saved profiles reflects the change after reload. |
+| UI-10 | While signed in, remove the hidden CSRF token from one Save form in your local test browser, then submit it. | The POST returns 403, the card shows an inline error, and Saved profiles has no new entry. Reload Discover and retry with the fresh form to save successfully. |
 
 ## Security Checks
 
