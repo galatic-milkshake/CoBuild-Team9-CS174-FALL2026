@@ -19,10 +19,7 @@ declare(strict_types=1);
         $saved = (bool) $card['is_saved'];
         ?>
         <article class="card" aria-labelledby="candidate-<?= $id ?>" data-profile-card>
-            <div class="identity">
-                <?= profile_avatar($card['photo_filename'], $name, 'md') ?>
-                <h2 id="candidate-<?= $id ?>"><?= e($name) ?></h2>
-            </div>
+            <h2 id="candidate-<?= $id ?>"><?= e($name) ?></h2>
             <?php if ($card['headline']): ?>
                 <p><?= e($card['headline']) ?></p>
             <?php endif; ?>

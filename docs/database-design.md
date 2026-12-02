@@ -77,7 +77,6 @@ One row per user. The row is created the first time the user saves the edit-prof
 | --- | --- | --- | --- |
 | `user_id` | `INT UNSIGNED` | Primary key, FK → `users.id`, cascade delete | Owner of the profile |
 | `display_name` | `VARCHAR(100)` | Required | Name shown across the site (`users` has no name column) |
-| `photo_filename` | `VARCHAR(64)` | Nullable; generated name like `3f9c…e1.jpg` | Profile photo in `public/uploads/avatars/`. `NULL` shows initials instead |
 | `headline` | `VARCHAR(160)` | Nullable | One-line summary for discovery cards |
 | `background` | `TEXT` | Nullable | Education and experience |
 | `mission` | `TEXT` | Nullable | What the user wants to build |
@@ -123,15 +122,6 @@ Primary key `(user_id, interest_id)`, FKs to `profiles` and `interests`, and an 
   - `contact_visibility = 'connections'` and the viewer has an **accepted** connection with the owner.
 - All other profile fields are visible to any logged-in user.
 - Profiles of inactive users (`users.is_active = 0`) are not shown.
-
-### Profile Photos
-
-- Uploaded on the edit-profile form: JPG, PNG or WebP, at most 2 MB and 16 megapixels.
-- `profile_photo_service.php` decodes every upload with GD and saves a new 400×400 JPEG with a random 32-character name. This rejects files that are not real images and strips EXIF data, including phone GPS locations. Users never choose the file name or extension.
-- The database stores only the file name. Code builds paths and URLs from it only after checking it matches the generated pattern.
-- Replacing or removing a photo deletes the old file.
-- People without a photo get coloured initials. Show avatars with `profile_avatar($photoFilename, $displayName, 'sm'|'md'|'lg')`; it returns safe HTML for either case.
-- Existing databases need [`migrations/001_add_profile_photo.sql`](../database/migrations/001_add_profile_photo.sql) run once. On the server, `public/uploads/` must be writable by PHP.
 
 ### Decisions
 

@@ -34,9 +34,7 @@ function connection_request_select(): string
                    cr.status, cr.message, cr.created_at,
                    cr.updated_at, cr.responded_at,
                    COALESCE(requester_profile.display_name, \'CoBuild member\') AS requester_name,
-                   COALESCE(recipient_profile.display_name, \'CoBuild member\') AS recipient_name,
-                   requester_profile.photo_filename AS requester_photo,
-                   recipient_profile.photo_filename AS recipient_photo
+                   COALESCE(recipient_profile.display_name, \'CoBuild member\') AS recipient_name
             FROM connection_requests cr
             INNER JOIN users requester ON requester.id = cr.requester_user_id
             INNER JOIN users recipient ON recipient.id = cr.recipient_user_id
@@ -122,12 +120,7 @@ function list_accepted_connections(PDO $pdo, int $userId): array
                     WHEN cr.requester_user_id = :user_id_for_name_case
                     THEN COALESCE(recipient_profile.display_name, \'CoBuild member\')
                     ELSE COALESCE(requester_profile.display_name, \'CoBuild member\')
-                END AS other_user_name,
-                CASE
-                    WHEN cr.requester_user_id = :user_id_for_photo_case
-                    THEN recipient_profile.photo_filename
-                    ELSE requester_profile.photo_filename
-                END AS other_user_photo
+                END AS other_user_name
          FROM connection_requests cr
          INNER JOIN users requester ON requester.id = cr.requester_user_id
          INNER JOIN users recipient ON recipient.id = cr.recipient_user_id
@@ -143,7 +136,6 @@ function list_accepted_connections(PDO $pdo, int $userId): array
     $statement->execute([
         'user_id_for_case' => $userId,
         'user_id_for_name_case' => $userId,
-        'user_id_for_photo_case' => $userId,
         'user_id_for_requester' => $userId,
         'user_id_for_recipient' => $userId,
     ]);

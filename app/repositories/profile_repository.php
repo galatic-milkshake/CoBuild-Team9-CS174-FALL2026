@@ -31,7 +31,7 @@ const PROFILE_EDITABLE_COLUMNS = [
 function find_profile(PDO $pdo, int $userId): ?array
 {
     $statement = $pdo->prepare(
-        'SELECT p.user_id, p.display_name, p.photo_filename, p.headline, p.background, p.mission,
+        'SELECT p.user_id, p.display_name, p.headline, p.background, p.mission,
                 p.vision, p.collaboration_type, p.time_commitment, p.availability,
                 p.work_mode, p.working_preferences, p.campus, p.city,
                 p.contact_email, p.contact_link, p.contact_visibility,
@@ -198,33 +198,4 @@ function save_profile(
 
         throw $exception;
     }
-}
-
-/**
- * Sets (or clears, with null) the user's photo and returns the previous
- * file name, so the caller can delete the old file.
- * The profile row must already exist.
- */
-function set_profile_photo(PDO $pdo, int $userId, ?string $photoFilename): ?string
-{
-    $pdo->beginTransaction();
-
-    try {
-        $current = $pdo->prepare('SELECT photo_filename FROM profiles WHERE user_id = :user_id FOR UPDATE');
-        $current->execute(['user_id' => $userId]);
-        $previous = $current->fetchColumn();
-
-        $pdo->prepare('UPDATE profiles SET photo_filename = :photo_filename WHERE user_id = :user_id')
-            ->execute(['photo_filename' => $photoFilename, 'user_id' => $userId]);
-
-        $pdo->commit();
-    } catch (Throwable $exception) {
-        if ($pdo->inTransaction()) {
-            $pdo->rollBack();
-        }
-
-        throw $exception;
-    }
-
-    return is_string($previous) ? $previous : null;
 }
