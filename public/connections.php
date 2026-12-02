@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/connection_repository.php';
 require_once __DIR__ . '/../app/repositories/message_repository.php';
 require_once __DIR__ . '/../app/services/connection_service.php';
+require_once __DIR__ . '/../app/services/profile_photo_service.php';
 
 $userId = require_login();
 $incomingRequests = list_incoming_connection_requests($pdo, $userId);
@@ -31,7 +32,8 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php foreach ($incomingRequests as $request): ?>
                 <li class="request-item">
                     <div>
-                        <h3>
+                        <h3 class="identity">
+                            <?= profile_avatar($request['requester_photo'], $request['requester_name'], 'sm') ?>
                             <a href="<?= e(app_url('profile.php?id=' . (int) $request['requester_user_id'])) ?>">
                                 <?= e($request['requester_name']) ?>
                             </a>
@@ -67,7 +69,8 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php foreach ($outgoingRequests as $request): ?>
                 <li class="request-item">
                     <div>
-                        <h3>
+                        <h3 class="identity">
+                            <?= profile_avatar($request['recipient_photo'], $request['recipient_name'], 'sm') ?>
                             <a href="<?= e(app_url('profile.php?id=' . (int) $request['recipient_user_id'])) ?>">
                                 <?= e($request['recipient_name']) ?>
                             </a>
@@ -96,7 +99,8 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php foreach ($acceptedConnections as $connection): ?>
                 <li class="request-item">
                     <div>
-                        <h3>
+                        <h3 class="identity">
+                            <?= profile_avatar($connection['other_user_photo'], $connection['other_user_name'], 'sm') ?>
                             <a href="<?= e(app_url('profile.php?id=' . (int) $connection['other_user_id'])) ?>">
                                 <?= e($connection['other_user_name']) ?>
                             </a>

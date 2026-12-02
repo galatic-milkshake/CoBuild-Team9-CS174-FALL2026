@@ -33,7 +33,12 @@ function find_conversation_for_user(PDO $pdo, int $conversationId, int $userId):
                     WHEN c.user_low_id = :user_id_for_name_case
                     THEN COALESCE(high_profile.display_name, \'CoBuild member\')
                     ELSE COALESCE(low_profile.display_name, \'CoBuild member\')
-                END AS other_user_name
+                END AS other_user_name,
+                CASE
+                    WHEN c.user_low_id = :user_id_for_photo_case
+                    THEN high_profile.photo_filename
+                    ELSE low_profile.photo_filename
+                END AS other_user_photo
          FROM conversations c
          INNER JOIN users low_user ON low_user.id = c.user_low_id
          INNER JOIN users high_user ON high_user.id = c.user_high_id
@@ -49,6 +54,7 @@ function find_conversation_for_user(PDO $pdo, int $conversationId, int $userId):
     $statement->execute([
         'user_id_for_case' => $userId,
         'user_id_for_name_case' => $userId,
+        'user_id_for_photo_case' => $userId,
         'conversation_id' => $conversationId,
         'user_id_for_low' => $userId,
         'user_id_for_high' => $userId,

@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/connection_repository.php';
 require_once __DIR__ . '/../app/repositories/message_repository.php';
 require_once __DIR__ . '/../app/services/connection_service.php';
+require_once __DIR__ . '/../app/services/profile_photo_service.php';
 
 $userId = require_login();
 $requestedUserValue = $_GET['user_id'] ?? '';
@@ -72,7 +73,8 @@ require __DIR__ . '/../app/views/partials/header.php';
 ?>
 
 <div class="page-header">
-    <div>
+    <div class="identity">
+        <?= profile_avatar($conversation['other_user_photo'], (string) $conversation['other_user_name'], 'md') ?>
         <h1>Conversation with <?= e($conversation['other_user_name']) ?></h1>
     </div>
 

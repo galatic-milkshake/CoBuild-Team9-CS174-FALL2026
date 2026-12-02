@@ -73,8 +73,27 @@ require __DIR__ . '/../app/views/partials/header.php';
     </div>
 </div>
 
-<form class="form" action="<?= e(app_url('actions/save-profile.php')) ?>" method="post">
+<form class="form" action="<?= e(app_url('actions/save-profile.php')) ?>" method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+
+    <fieldset>
+        <legend>Profile photo</legend>
+
+        <?php $currentPhoto = $existingProfile['photo_filename'] ?? null; ?>
+        <div class="photo-field">
+            <?= profile_avatar($currentPhoto, (string) ($existingProfile['display_name'] ?? $value('display_name')), 'lg') ?>
+            <div class="field">
+                <label for="photo"><?= $currentPhoto === null ? 'Add a photo' : 'Change photo' ?></label>
+                <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,image/webp">
+                <span class="field-hint">JPG, PNG or WebP, up to 2 MB. It is cropped to a square and shown next to your name.</span>
+                <?php if ($currentPhoto !== null): ?>
+                    <label class="choice-inline" for="remove_photo">
+                        <input type="checkbox" id="remove_photo" name="remove_photo" value="1"> Remove my photo
+                    </label>
+                <?php endif; ?>
+            </div>
+        </div>
+    </fieldset>
 
     <fieldset>
         <legend>About you</legend>

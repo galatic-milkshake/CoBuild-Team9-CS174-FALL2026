@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
 CREATE TABLE IF NOT EXISTS profiles (
     user_id INT UNSIGNED PRIMARY KEY,
     display_name VARCHAR(100) NOT NULL,
+    photo_filename VARCHAR(64) NULL COMMENT 'Generated file name in public/uploads/avatars',
     headline VARCHAR(160) NULL,
     background TEXT NULL,
     mission TEXT NULL,

@@ -16,12 +16,15 @@ $dashboardProfile = find_profile($pdo, $userId);
         $dashboardSkills = find_profile_skills($pdo, $userId);
         $dashboardInterestCount = count(find_profile_interests($pdo, $userId));
         ?>
-        <p>
-            <strong><?= e($dashboardProfile['display_name']) ?></strong>
-            <?php if ($dashboardProfile['headline'] !== null): ?>
-                <br><span class="muted"><?= e($dashboardProfile['headline']) ?></span>
-            <?php endif; ?>
-        </p>
+        <div class="identity">
+            <?= profile_avatar($dashboardProfile['photo_filename'], $dashboardProfile['display_name'], 'md') ?>
+            <p>
+                <strong><?= e($dashboardProfile['display_name']) ?></strong>
+                <?php if ($dashboardProfile['headline'] !== null): ?>
+                    <br><span class="muted"><?= e($dashboardProfile['headline']) ?></span>
+                <?php endif; ?>
+            </p>
+        </div>
         <ul class="tag-list">
             <li class="tag"><?= count($dashboardSkills['offered']) ?> skills offered</li>
             <li class="tag"><?= count($dashboardSkills['wanted']) ?> skills wanted</li>
