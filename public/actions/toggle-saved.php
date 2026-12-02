@@ -56,23 +56,22 @@ try {
         $saved = false;
         $message = 'Profile removed from saved profiles.';
     }
+
+    if (request_wants_json()) {
+        respond_with_json(200, [
+            'ok' => true,
+            'saved' => $saved,
+            'message' => $message,
+        ]);
+    }
+    set_flash_message('success', $message);
 } catch (PDOException $exception) {
     error_log('Saved profile update failed: ' . $exception->getMessage());
-    if (request_wants_json()) {
-        respond_with_json(500, ['ok' => false, 'message' => 'Could not update saved profiles. Please try again.']);
-    }
-
-    set_flash_message('error', 'Could not update saved profiles. Please try again.');
-    $saved = $action === 'save';
     $message = 'Could not update saved profiles. Please try again.';
-}
-
-if (request_wants_json()) {
-    respond_with_json(200, [
-        'ok' => true,
-        'saved' => $saved,
-        'message' => $message,
-    ]);
+    if (request_wants_json()) {
+        respond_with_json(500, ['ok' => false, 'message' => $message]);
+    }
+    set_flash_message('error', $message);
 }
 
 http_response_code(303);
