@@ -3,8 +3,6 @@ declare(strict_types=1);
 
 // Validates profile form input and decides who may see contact details.
 
-require_once __DIR__ . '/profile_photo_service.php';
-
 const PROFILE_COLLABORATION_TYPES = [
     'cofounder' => 'Co-founder',
     'project_partner' => 'Project partner',

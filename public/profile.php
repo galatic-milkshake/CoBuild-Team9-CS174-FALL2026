@@ -63,17 +63,14 @@ require __DIR__ . '/../app/views/partials/header.php';
 ?>
 <section class="card">
     <div class="page-header">
-        <div class="identity">
-            <?= profile_avatar($profile['photo_filename'], $profile['display_name'], 'lg') ?>
-            <div>
-                <h1 class="profile-name"><?= e($profile['display_name']) ?></h1>
-                <?php if ($profile['headline'] !== null): ?>
-                    <p class="profile-headline"><?= e($profile['headline']) ?></p>
-                <?php endif; ?>
-                <?php if ($location !== ''): ?>
-                    <p class="muted"><?= e($location) ?></p>
-                <?php endif; ?>
-            </div>
+        <div>
+            <h1 class="profile-name"><?= e($profile['display_name']) ?></h1>
+            <?php if ($profile['headline'] !== null): ?>
+                <p class="profile-headline"><?= e($profile['headline']) ?></p>
+            <?php endif; ?>
+            <?php if ($location !== ''): ?>
+                <p class="muted"><?= e($location) ?></p>
+            <?php endif; ?>
         </div>
         <?php if ($isOwner): ?>
             <a class="button" href="<?= e(app_url('edit-profile.php')) ?>">Edit profile</a>

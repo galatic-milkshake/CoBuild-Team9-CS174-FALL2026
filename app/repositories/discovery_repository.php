@@ -1,7 +1,7 @@
 <?php
 declare(strict_types=1);
 
-const DISCOVERY_PROFILE_COLUMNS = 'p.user_id, p.display_name, p.photo_filename, p.headline,
+const DISCOVERY_PROFILE_COLUMNS = 'p.user_id, p.display_name, p.headline,
     p.collaboration_type, p.time_commitment, p.availability, p.work_mode,
     p.working_preferences, p.campus, p.city';
 
