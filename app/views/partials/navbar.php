@@ -28,16 +28,18 @@ if (
     $navCurrentPage = '';
 }
 ?>
-<header class="site-header">
+<header class="site-header" data-site-header>
     <nav class="container navbar" aria-label="Main navigation">
         <a class="brand" href="<?= e(app_url($navIsLoggedIn ? 'dashboard.php' : '')) ?>">CoBuild</a>
         <button
             class="nav-toggle"
             type="button"
+            aria-label="Toggle navigation menu"
             aria-expanded="false"
             aria-controls="primary-navigation"
         >
             <span class="nav-toggle-label">Menu</span>
+            <span class="nav-toggle-icon" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
         <ul id="primary-navigation" class="nav-links">
             <?php foreach ($navItems as $navPath => $navLabel): ?>

@@ -1,6 +1,14 @@
 (() => {
+    const siteHeader = document.querySelector('[data-site-header]');
     const navToggle = document.querySelector('.nav-toggle');
     const navLinks = document.querySelector('#primary-navigation');
+
+    const updateHeaderState = () => {
+        siteHeader?.classList.toggle('is-scrolled', window.scrollY > 12);
+    };
+
+    updateHeaderState();
+    window.addEventListener('scroll', updateHeaderState, { passive: true });
 
     if (navToggle && navLinks) {
         const closeMenu = () => {
