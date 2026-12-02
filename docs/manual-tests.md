@@ -121,6 +121,8 @@ Log in as two different active demo accounts from `seed.sql` when a test needs b
 | UI-06 | Submit Save/Unsave twice quickly | Only one request is sent while the first request is pending; the button is disabled and announces an updating state. |
 | UI-07 | Use browser developer tools to make the save endpoint return an error | The card remains usable, an error message is shown, and the button is re-enabled. |
 | UI-08 | Expire the session, then use Save/Unsave with JavaScript enabled | An inline session-expired message appears; the page does not silently navigate to a login page. |
+| UI-09 | Sign in as Maya. In Discover, save Daniel, reload to confirm **Unsave**, then unsave him. Filter by Santa Clara and repeat on the newly displayed card with the Network tab open. | Each click sends one POST to the app’s `actions/toggle-saved.php`. Its fields include `target_id`, `action`, and `csrf_token`. The endpoint returns 200 JSON, the page stays on Discover, and Saved profiles reflects the change after reload. |
+| UI-10 | While signed in, remove the hidden CSRF token from one Save form in your local test browser, then submit it. | The POST returns 403, the card shows an inline error, and Saved profiles has no new entry. Reload Discover and retry with the fresh form to save successfully. |
 
 ## Security Checks
 

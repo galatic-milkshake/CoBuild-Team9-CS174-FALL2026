@@ -26,9 +26,11 @@
         });
     }
 
-    document.querySelectorAll('form[data-async-form="save-profile"]').forEach((form) => {
-        form.addEventListener('submit', async (event) => {
-            if (!window.fetch) {
+    // Filtered results replace the cards, so listen on a stable ancestor.
+    if (window.fetch) {
+        document.addEventListener('submit', async (event) => {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || !form.matches('[data-async-form="save-profile"]')) {
                 return;
             }
 
@@ -56,7 +58,8 @@
             }
 
             try {
-                const response = await fetch(form.action, {
+                // The hidden save/unsave input named "action" shadows form.action.
+                const response = await fetch(form.getAttribute('action'), {
                     method: form.method || 'POST',
                     body: new FormData(form),
                     credentials: 'same-origin',
@@ -65,13 +68,20 @@
 
                 const contentType = response.headers.get('content-type') || '';
                 if (!contentType.includes('application/json')) {
-                    const responseUrl = new URL(response.url || form.action, window.location.href);
-                    if (responseUrl.pathname.endsWith('/login.php')) {
+                    const destination = new URL(response.url);
+                    if (response.status === 401 || destination.pathname.endsWith('/login.php')) {
                         throw new Error('Your session has expired. Please log in again.');
                     }
-
-                    window.location.assign(responseUrl.href);
-                    return;
+                    if (response.status === 403) {
+                        throw new Error('Could not verify this form. Refresh the page and try again.');
+                    }
+                    // A server using the HTML response can redirect back to this list.
+                    if (response.ok && response.redirected && destination.origin === location.origin
+                        && destination.pathname === location.pathname) {
+                        window.location.assign(destination.href);
+                        return;
+                    }
+                    throw new Error('Could not confirm the update. Refresh the page to check your saved profiles.');
                 }
 
                 const result = await response.json();
@@ -129,5 +139,5 @@
                 }
             }
         });
-    });
+    }
 })();
