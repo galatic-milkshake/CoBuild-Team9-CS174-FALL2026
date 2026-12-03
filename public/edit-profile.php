@@ -109,6 +109,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                         type="radio"
                         name="contact_visibility"
                         value="<?= e($visibility) ?>"
+                        required
                         <?= $value('contact_visibility') === $visibility ? 'checked' : '' ?>
                     >
                     <?= e($visibilityLabel) ?>
@@ -119,7 +120,9 @@ require __DIR__ . '/../app/views/partials/header.php';
 
     <div class="form-actions">
         <button type="submit" class="button">Save profile</button>
-        <a class="button button-secondary" href="<?= e(app_url($existingProfile === null ? 'dashboard.php' : 'profile.php')) ?>">Cancel</a>
+        <?php if ($existingProfile !== null): ?>
+            <a class="button button-secondary" href="<?= e(app_url('profile.php')) ?>">Cancel</a>
+        <?php endif; ?>
     </div>
 </form>
 <?php require __DIR__ . '/../app/views/partials/footer.php'; ?>

@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/repositories/saved_profile_repository.php';
 require_once __DIR__ . '/../app/services/discovery_service.php';
 
 $userId = require_discovery_viewer($pdo);
+require_completed_profile($pdo, $userId);
 $cards = discovery_card_data($pdo, $userId, list_saved_profiles($pdo, $userId));
 
 $returnPage = 'saved';
