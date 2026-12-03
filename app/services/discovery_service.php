@@ -68,7 +68,399 @@ function validate_discovery_filters(array $input, array $options): array
     return [$filters, $page, $errors];
 }
 
-function discovery_card_data(PDO $pdo, int $viewerId, array $candidates): array
+/**
+ * Return the requested number of 10-profile batches for each interest section.
+ * Invalid values are ignored so a malformed URL cannot change the query shape.
+ *
+ * @return array<int, int>
+ */
+function validate_discovery_more(array $input): array
+{
+    $rawMore = $input['more'] ?? [];
+    if (!is_array($rawMore)) {
+        return [];
+    }
+
+    $pages = [];
+    foreach ($rawMore as $section => $page) {
+        if (!is_scalar($section) || !is_scalar($page) || !ctype_digit((string) $section)) {
+            continue;
+        }
+
+        $pageNumber = filter_var($page, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 100]]);
+        if ($pageNumber !== false) {
+            $pages[(int) $section] = $pageNumber;
+        }
+    }
+
+    return $pages;
+}
+
+function discovery_normalize_text(?string $value): string
+{
+    $normalized = preg_replace('/[^\p{L}\p{N}]+/u', ' ', trim((string) $value)) ?? trim((string) $value);
+    $normalized = preg_replace('/\s+/u', ' ', trim($normalized)) ?? trim($normalized);
+
+    return function_exists('mb_strtolower') ? mb_strtolower($normalized) : strtolower($normalized);
+}
+
+/** @return string[] */
+function discovery_text_tokens(?string $value): array
+{
+    $normalized = discovery_normalize_text($value);
+    if ($normalized === '') {
+        return [];
+    }
+
+    $stopWords = ['a', 'an', 'and', 'for', 'in', 'of', 'on', 'the', 'to', 'with'];
+    $tokens = preg_split('/\s+/u', $normalized, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+    return array_values(array_unique(array_filter(
+        $tokens,
+        static fn (string $token): bool => profile_text_length($token) >= 2
+            && !in_array($token, $stopWords, true)
+    )));
+}
+
+/**
+ * Compare two user-entered interest names without requiring exact spelling.
+ * Higher values are better and zero means that the interests are unrelated.
+ */
+function discovery_interest_match_score(?string $viewerInterest, ?string $candidateInterest): int
+{
+    $viewerText = discovery_normalize_text($viewerInterest);
+    $candidateText = discovery_normalize_text($candidateInterest);
+    if ($viewerText === '' || $candidateText === '') {
+        return 0;
+    }
+    if ($viewerText === $candidateText) {
+        return 3;
+    }
+
+    $shorterLength = min(profile_text_length($viewerText), profile_text_length($candidateText));
+    if ($shorterLength >= 4 && (str_contains($viewerText, $candidateText) || str_contains($candidateText, $viewerText))) {
+        return 2;
+    }
+
+    $sharedTokens = array_intersect(
+        discovery_text_tokens($viewerText),
+        discovery_text_tokens($candidateText)
+    );
+    if ($sharedTokens !== []) {
+        return 2;
+    }
+
+    if ($shorterLength >= 5) {
+        similar_text($viewerText, $candidateText, $similarity);
+        if ($similarity >= 65) {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/** @return string[] */
+function discovery_shared_tags(array $viewerTags, array $candidateTags): array
+{
+    $viewerByKey = [];
+    foreach ($viewerTags as $tag) {
+        if (!is_string($tag)) {
+            continue;
+        }
+        $key = discovery_normalize_text($tag);
+        if ($key !== '') {
+            $viewerByKey[$key] = trim($tag);
+        }
+    }
+
+    $shared = [];
+    foreach ($candidateTags as $tag) {
+        if (!is_string($tag)) {
+            continue;
+        }
+        $key = discovery_normalize_text($tag);
+        if ($key !== '' && isset($viewerByKey[$key])) {
+            $shared[$key] = $viewerByKey[$key];
+        }
+    }
+
+    return array_values($shared);
+}
+
+function discovery_work_mode_match_score(?string $viewerMode, ?string $candidateMode): int
+{
+    $viewerMode = trim((string) $viewerMode);
+    $candidateMode = trim((string) $candidateMode);
+    if ($viewerMode === '' || $candidateMode === '') {
+        return 0;
+    }
+    if ($viewerMode === $candidateMode) {
+        return 2;
+    }
+    if (in_array('hybrid', [$viewerMode, $candidateMode], true)) {
+        return 1;
+    }
+
+    return 0;
+}
+
+function discovery_location_match_score(array $viewer, array $candidate): int
+{
+    $viewerCampus = discovery_normalize_text($viewer['campus'] ?? null);
+    $candidateCampus = discovery_normalize_text($candidate['campus'] ?? null);
+    if ($viewerCampus !== '' && $viewerCampus === $candidateCampus) {
+        return 2;
+    }
+
+    $viewerCity = discovery_normalize_text($viewer['city'] ?? null);
+    $candidateCity = discovery_normalize_text($candidate['city'] ?? null);
+    if ($viewerCity !== '' && $viewerCity === $candidateCity) {
+        return 1;
+    }
+
+    return 0;
+}
+
+function discovery_skill_fit_score(array $viewerCard, array $candidateCard): int
+{
+    $viewerOffered = array_map('intval', $viewerCard['offered_skills'] ?? []);
+    $viewerWanted = array_map('intval', $viewerCard['wanted_skills'] ?? []);
+    $candidateOffered = array_map('intval', $candidateCard['offered_skills'] ?? []);
+    $candidateWanted = array_map('intval', $candidateCard['wanted_skills'] ?? []);
+
+    return count(array_intersect($candidateOffered, $viewerWanted))
+        + count(array_intersect($viewerOffered, $candidateWanted));
+}
+
+function discovery_collaboration_match_score(?string $viewerType, ?string $candidateType): int
+{
+    $viewerType = trim((string) $viewerType);
+    $candidateType = trim((string) $candidateType);
+    if ($viewerType === '' || $candidateType === '') {
+        return 0;
+    }
+    if (in_array([$viewerType, $candidateType], [['mentor', 'mentee'], ['mentee', 'mentor']], true)) {
+        return 2;
+    }
+    if ($viewerType === $candidateType && !in_array($viewerType, ['mentor', 'mentee'], true)) {
+        return 1;
+    }
+
+    return 0;
+}
+
+function discovery_time_commitment_match_score(?string $viewerTime, ?string $candidateTime): int
+{
+    return $viewerTime !== null && $viewerTime !== '' && $viewerTime === $candidateTime ? 1 : 0;
+}
+
+/**
+ * Pick the strongest card-to-card match for one viewer interest.
+ * A tag or related interest is required; work mode, location, skills, and
+ * collaboration context then refine the ranking.
+ */
+function discovery_interest_match(
+    array $viewerCard,
+    array $candidateCards,
+    array $viewerProfile,
+    array $candidate
+): ?array {
+    $best = null;
+
+    foreach ($candidateCards as $candidateCard) {
+        $sharedTags = discovery_shared_tags($viewerCard['tags'] ?? [], $candidateCard['tags'] ?? []);
+        $interestScore = discovery_interest_match_score(
+            $viewerCard['interest'] ?? null,
+            $candidateCard['interest'] ?? null
+        );
+
+        // A person must be relevant to this Interest Map card before their
+        // work mode or location can improve their position.
+        if ($sharedTags === [] && $interestScore === 0) {
+            continue;
+        }
+
+        $workModeScore = discovery_work_mode_match_score(
+            $viewerCard['work_mode'] ?? $viewerProfile['work_mode'] ?? null,
+            $candidateCard['work_mode'] ?? $candidate['work_mode'] ?? null
+        );
+        $locationScore = discovery_location_match_score($viewerProfile, $candidate);
+        $skillScore = discovery_skill_fit_score($viewerCard, $candidateCard);
+        $collaborationScore = discovery_collaboration_match_score(
+            $viewerCard['collaboration_type'] ?? null,
+            $candidateCard['collaboration_type'] ?? null
+        );
+        $timeScore = discovery_time_commitment_match_score(
+            $viewerCard['time_commitment'] ?? null,
+            $candidateCard['time_commitment'] ?? null
+        );
+
+        $rank = [
+            $sharedTags === [] ? 0 : 1,
+            count($sharedTags),
+            $interestScore,
+            $workModeScore,
+            $locationScore,
+            $skillScore,
+            $collaborationScore,
+            $timeScore,
+        ];
+
+        if ($best === null || discovery_rank_compare($rank, $best['rank']) > 0) {
+            $signals = [];
+            if ($sharedTags !== []) {
+                $signals[] = 'Shared tag: ' . implode(', ', $sharedTags);
+            }
+            if ($interestScore > 0 && !empty($candidateCard['interest'])) {
+                $signals[] = 'Related interest: ' . $candidateCard['interest'];
+            }
+            if ($workModeScore > 0) {
+                $modeLabel = profile_option_label(PROFILE_WORK_MODES, $candidateCard['work_mode'] ?? $candidate['work_mode'] ?? null);
+                $signals[] = ($workModeScore === 2 ? 'Same work mode: ' : 'Compatible work mode: ') . $modeLabel;
+            }
+            if ($locationScore === 2 && trim((string) ($candidate['campus'] ?? '')) !== '') {
+                $signals[] = 'Same campus: ' . trim((string) $candidate['campus']);
+            } elseif ($locationScore === 1 && trim((string) ($candidate['city'] ?? '')) !== '') {
+                $signals[] = 'Same city: ' . trim((string) $candidate['city']);
+            }
+            if ($skillScore > 0) {
+                $signals[] = 'Skill fit: ' . $skillScore . ' complementary ' . ($skillScore === 1 ? 'skill' : 'skills');
+            }
+            if ($collaborationScore > 0) {
+                $signals[] = $collaborationScore === 2
+                    ? 'Complementary collaboration roles'
+                    : 'Same collaboration goal';
+            }
+            if ($timeScore > 0) {
+                $signals[] = 'Same time commitment: '
+                    . profile_option_label(PROFILE_TIME_COMMITMENTS, $candidateCard['time_commitment'] ?? null);
+            }
+
+            $best = [
+                'rank' => $rank,
+                'shared_tags' => $sharedTags,
+                'interest' => (string) ($candidateCard['interest'] ?? ''),
+                'signals' => $signals,
+            ];
+        }
+    }
+
+    return $best;
+}
+
+function discovery_rank_compare(array $left, array $right): int
+{
+    foreach ($left as $index => $value) {
+        if ($value === $right[$index]) {
+            continue;
+        }
+
+        return $value > $right[$index] ? 1 : -1;
+    }
+
+    return 0;
+}
+
+/**
+ * Build one ranked result section for every Interest Map card owned by the viewer.
+ * Each section reveals ten profiles at a time.
+ *
+ * @param array<int, int> $morePages
+ * @return array<int, array<string, mixed>>
+ */
+function personalized_discovery_sections(
+    PDO $pdo,
+    int $viewerId,
+    array $candidates,
+    array $morePages = []
+): array {
+    $viewerProfile = find_profile($pdo, $viewerId);
+    $viewerCards = find_profile_interest_cards($pdo, $viewerId);
+    if ($viewerProfile === null || $viewerCards === []) {
+        return [];
+    }
+
+    $matchesBySection = array_fill(0, count($viewerCards), []);
+    $candidateCardsById = [];
+    $relatedCandidates = [];
+
+    foreach ($candidates as $candidate) {
+        $candidateId = (int) $candidate['user_id'];
+        $candidateCards = find_profile_interest_cards($pdo, $candidateId);
+        $candidateCardsById[$candidateId] = $candidateCards;
+
+        foreach ($viewerCards as $sectionIndex => $viewerCard) {
+            $match = discovery_interest_match($viewerCard, $candidateCards, $viewerProfile, $candidate);
+            if ($match === null) {
+                continue;
+            }
+
+            $matchesBySection[$sectionIndex][$candidateId] = $match;
+            $relatedCandidates[$candidateId] = $candidate;
+        }
+    }
+
+    $enrichedCandidates = discovery_card_data(
+        $pdo,
+        $viewerId,
+        array_values($relatedCandidates),
+        $candidateCardsById
+    );
+    $enrichedById = [];
+    foreach ($enrichedCandidates as $candidate) {
+        $enrichedById[(int) $candidate['user_id']] = $candidate;
+    }
+
+    $sections = [];
+    foreach ($viewerCards as $sectionIndex => $viewerCard) {
+        $sectionMatches = $matchesBySection[$sectionIndex];
+        $rankedCandidates = [];
+        foreach ($sectionMatches as $candidateId => $match) {
+            if (!isset($enrichedById[$candidateId])) {
+                continue;
+            }
+            $candidate = $enrichedById[$candidateId];
+            $candidate['discovery_match'] = $match;
+            $rankedCandidates[] = $candidate;
+        }
+
+        usort($rankedCandidates, static function (array $left, array $right): int {
+            $rankComparison = discovery_rank_compare(
+                $right['discovery_match']['rank'],
+                $left['discovery_match']['rank']
+            );
+            if ($rankComparison !== 0) {
+                return $rankComparison;
+            }
+
+            $nameComparison = strcasecmp((string) $left['display_name'], (string) $right['display_name']);
+            return $nameComparison !== 0
+                ? $nameComparison
+                : ((int) $left['user_id'] <=> (int) $right['user_id']);
+        });
+
+        $page = $morePages[$sectionIndex] ?? 1;
+        $visibleCount = DISCOVERY_PAGE_SIZE * $page;
+        $sections[] = [
+            'interest' => (string) ($viewerCard['interest'] ?? ''),
+            'tags' => is_array($viewerCard['tags'] ?? null) ? $viewerCard['tags'] : [],
+            'cards' => array_slice($rankedCandidates, 0, $visibleCount),
+            'page' => $page,
+            'has_more' => count($rankedCandidates) > $visibleCount,
+            'total' => count($rankedCandidates),
+        ];
+    }
+
+    return $sections;
+}
+
+function discovery_card_data(
+    PDO $pdo,
+    int $viewerId,
+    array $candidates,
+    array $interestCardsByUserId = []
+): array
 {
     if ($candidates === []) {
         return [];
@@ -82,7 +474,9 @@ function discovery_card_data(PDO $pdo, int $viewerId, array $candidates): array
         $id = (int) $candidate['user_id'];
         $skills = find_profile_skills($pdo, $id);
         $interests = find_profile_interests($pdo, $id);
-        $interestCards = find_profile_interest_cards($pdo, $id);
+        $interestCards = array_key_exists($id, $interestCardsByUserId)
+            ? $interestCardsByUserId[$id]
+            : find_profile_interest_cards($pdo, $id);
         foreach ($interestCards as &$interestCard) {
             $interestCard['offered_skill_names'] = array_values(array_filter(array_map(
                 static fn (int $skillId): ?string => $skillOptions[$skillId] ?? null,

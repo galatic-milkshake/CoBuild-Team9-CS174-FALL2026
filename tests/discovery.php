@@ -79,4 +79,56 @@ check_discovery(compatibility_reasons(
     []
 ) === [], 'Different preferences and two mentor roles should produce no reasons.');
 
+check_discovery(
+    discovery_normalize_text('  Machine-Learning  ') === 'machine learning',
+    'Interest and tag text should be normalized before matching.'
+);
+check_discovery(
+    discovery_interest_match_score('Machine Learning', 'machine-learning projects') === 2,
+    'Related interest names should match through normalized terms.'
+);
+check_discovery(
+    discovery_interest_match_score('Photography', 'Accounting') === 0,
+    'Unrelated interest names should not match.'
+);
+check_discovery(
+    discovery_shared_tags(['Web Design', 'Music'], ['web-design', 'Cooking']) === ['Web Design'],
+    'Tags should match case-insensitively after punctuation normalization.'
+);
+check_discovery(
+    discovery_work_mode_match_score('remote', 'remote') === 2
+        && discovery_work_mode_match_score('remote', 'hybrid') === 1,
+    'Exact work mode matches should rank ahead of hybrid compatibility.'
+);
+$priorityMatch = discovery_interest_match(
+    ['interest' => 'Machine Learning', 'tags' => ['AI'], 'work_mode' => 'remote'],
+    [
+        ['interest' => 'Machine Learning', 'tags' => [], 'work_mode' => 'remote'],
+        ['interest' => 'Cooking', 'tags' => ['AI'], 'work_mode' => 'in_person'],
+    ],
+    ['work_mode' => 'remote', 'campus' => 'SJSU', 'city' => 'San Jose'],
+    ['work_mode' => 'in_person', 'campus' => 'Other', 'city' => 'Other']
+);
+check_discovery(
+    $priorityMatch !== null && $priorityMatch['shared_tags'] === ['AI'],
+    'A shared tag should outrank an exact interest-name match.'
+);
+$fallbackMatch = discovery_interest_match(
+    ['interest' => 'Machine Learning', 'tags' => [], 'work_mode' => 'remote'],
+    [['interest' => '', 'tags' => [], 'work_mode' => 'remote']],
+    ['work_mode' => 'remote', 'campus' => 'SJSU', 'city' => 'San Jose'],
+    ['work_mode' => 'in_person', 'campus' => 'Other', 'city' => 'Other']
+);
+check_discovery(
+    $fallbackMatch === null,
+    'Work mode alone should not make an unrelated person an Interest Map match.'
+);
+check_discovery(
+    discovery_skill_fit_score(
+        ['offered_skills' => [1], 'wanted_skills' => [2]],
+        ['offered_skills' => [2], 'wanted_skills' => [1]]
+    ) === 2,
+    'Complementary offered and wanted skills should strengthen a relevant match.'
+);
+
 echo "Discovery tests passed.\n";

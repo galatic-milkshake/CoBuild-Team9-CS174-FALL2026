@@ -1299,3 +1299,79 @@ FROM (
 INNER JOIN users u ON u.email = x.email
 INNER JOIN profiles p ON p.user_id = u.id
 INNER JOIN interests i ON i.name = x.interest;
+
+-- ---------------------------------------------------------------------------
+-- Interest Map examples for testing personalized Discover matching.
+-- These rows are inserted only when the demo account does not already have
+-- the same card, so re-running this seed does not overwrite user edits.
+-- ---------------------------------------------------------------------------
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills,
+    wanted_skills, sort_order
+)
+SELECT u.id, x.interest_name, x.tags, x.collaboration_type, x.time_commitment,
+       x.availability, x.work_mode, x.working_preferences,
+       x.offered_skills, x.wanted_skills, x.sort_order
+FROM (
+    SELECT 'lucas.kim@demo.example.com' AS email, 'Fintech' AS interest_name,
+           '["fintech", "payments", "startups"]' AS tags,
+           'cofounder' AS collaboration_type, 'over_20' AS time_commitment,
+           'Weekday evenings' AS availability, 'remote' AS work_mode,
+           'Weekly video call and a shared task board.' AS working_preferences,
+           '[]' AS offered_skills, '[]' AS wanted_skills, 0 AS sort_order
+    UNION ALL
+    SELECT 'emily.ramirez@demo.example.com', 'Fintech',
+           '["fintech", "payments", "financial inclusion"]',
+           'project_partner', '5_to_10', 'Weekday evenings', 'hybrid',
+           'Likes clear weekly goals and async updates.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'ella.fischer@demo.example.com', 'Fintech',
+           '["fintech", "payments", "product design"]',
+           'project_partner', '5_to_10', 'Friday afternoons', 'hybrid',
+           'Prefers short check-ins and visual brainstorming.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'kai.mitchell@demo.example.com', 'Fintech',
+           '["fintech", "data", "startups"]',
+           'cofounder', '10_to_20', 'Most evenings after 6 pm', 'remote',
+           'Works best with focused blocks and written decisions.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'leah.abramov@demo.example.com', 'Fintech',
+           '["fintech", "payments", "data"]',
+           'project_partner', '5_to_10', 'Weekends', 'hybrid',
+           'Enjoys pairing on technical decisions.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'aiden.park@demo.example.com', 'Artificial Intelligence',
+           '["ai", "machine learning", "education"]',
+           'cofounder', '5_to_10', 'Weekends', 'hybrid',
+           'Likes to prototype together before implementation.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'ethan.nguyen@demo.example.com', 'Artificial Intelligence',
+           '["ai", "machine learning", "education"]',
+           'cofounder', 'over_20', 'Flexible, message me', 'in_person',
+           'Prefers weekly video calls and a shared task board.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'mia.wong@demo.example.com', 'Artificial Intelligence',
+           '["ai", "machine learning", "computer vision"]',
+           'mentor', 'under_5', 'Friday afternoons', 'remote',
+           'Clear weekly goals and focused feedback.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'ava.thompson@demo.example.com', 'Education',
+           '["education", "edtech", "learning"]',
+           'project_partner', '10_to_20', 'Monday mornings', 'remote',
+           'Likes short check-ins and a shared task board.', '[]', '[]', 0
+    UNION ALL
+    SELECT 'lily.nakamura@demo.example.com', 'Education',
+           '["education", "edtech", "learning"]',
+           'study_partner', '5_to_10', 'Weekends', 'hybrid',
+           'Prefers pair programming and written notes.', '[]', '[]', 0
+) AS x
+INNER JOIN users u ON u.email = x.email
+INNER JOIN profiles p ON p.user_id = u.id
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM profile_interest_cards existing
+    WHERE existing.user_id = u.id
+      AND existing.interest_name = x.interest_name
+      AND existing.sort_order = x.sort_order
+);

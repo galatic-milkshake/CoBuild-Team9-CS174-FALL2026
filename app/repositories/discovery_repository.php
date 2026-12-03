@@ -5,13 +5,33 @@ const DISCOVERY_PROFILE_COLUMNS = 'p.user_id, p.display_name, p.headline, p.miss
     p.collaboration_type, p.time_commitment, p.availability, p.work_mode,
     p.working_preferences, p.campus, p.city';
 
-const DISCOVERY_PAGE_SIZE = 12;
+const DISCOVERY_PAGE_SIZE = 10;
 
-/** Search active profiles, excluding the viewer. Fetch one extra row for pagination. */
-function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters, int $page): array
+/** Search active profiles, excluding the viewer. Ranking happens after Interest Map matching. */
+function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters): array
 {
-    $conditions = ['p.user_id <> :viewer', 'u.is_active = 1'];
-    $params = ['viewer' => $viewerId, 'saver' => $viewerId];
+    $conditions = [
+        'p.user_id <> :viewer',
+        'u.is_active = 1',
+        'NOT EXISTS (
+            SELECT 1
+            FROM connection_requests accepted_connection
+            WHERE accepted_connection.status = \'accepted\'
+              AND (
+                  (accepted_connection.requester_user_id = :connected_viewer_as_requester
+                   AND accepted_connection.recipient_user_id = p.user_id)
+                  OR
+                  (accepted_connection.recipient_user_id = :connected_viewer_as_recipient
+                   AND accepted_connection.requester_user_id = p.user_id)
+              )
+        )',
+    ];
+    $params = [
+        'viewer' => $viewerId,
+        'saver' => $viewerId,
+        'connected_viewer_as_requester' => $viewerId,
+        'connected_viewer_as_recipient' => $viewerId,
+    ];
 
     $filterSql = [
         'skill' => "EXISTS (SELECT 1 FROM profile_skills ps WHERE ps.user_id = p.user_id
@@ -40,15 +60,12 @@ function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters, int 
          INNER JOIN users u ON u.id = p.user_id
          LEFT JOIN saved_profiles sp ON sp.target_user_id = p.user_id AND sp.saver_user_id = :saver
          WHERE ' . $where . '
-         ORDER BY p.display_name, p.user_id
-         LIMIT :limit OFFSET :offset'
+         ORDER BY p.display_name, p.user_id'
     );
 
     foreach ($params as $key => $value) {
         $statement->bindValue(':' . $key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
     }
-    $statement->bindValue(':limit', DISCOVERY_PAGE_SIZE + 1, PDO::PARAM_INT);
-    $statement->bindValue(':offset', ($page - 1) * DISCOVERY_PAGE_SIZE, PDO::PARAM_INT);
     $statement->execute();
 
     return $statement->fetchAll();

@@ -9,15 +9,17 @@ declare(strict_types=1);
         $id = (int) $card['user_id'];
         $name = $card['display_name'];
         $profilePath = 'profile.php?id=' . $id;
-        $modalId = 'profile-detail-' . $id;
+        $modalId = 'profile-detail-' . $id . '-' . ($cardIdSuffix ?? 'default');
         $modalHeadingId = $modalId . '-heading';
+        $candidateHeadingId = 'candidate-' . $id . '-' . ($cardIdSuffix ?? 'default');
         $areaSchool = implode(' · ', array_filter([$card['campus'], $card['city']]));
         $timeCommitment = profile_option_label(PROFILE_TIME_COMMITMENTS, $card['time_commitment']);
         $interestCards = $card['interest_cards'] ?? [];
         $saved = (bool) $card['is_saved'];
+        $discoveryMatch = $card['discovery_match'] ?? null;
         ?>
-        <article class="card discovery-card" aria-labelledby="candidate-<?= $id ?>" data-profile-card>
-            <h2 id="candidate-<?= $id ?>"><?= e($name) ?></h2>
+        <article class="card discovery-card" aria-labelledby="<?= e($candidateHeadingId) ?>" data-profile-card>
+            <h2 id="<?= e($candidateHeadingId) ?>"><?= e($name) ?></h2>
 
             <dl class="discovery-summary">
                 <div>
@@ -42,6 +44,18 @@ declare(strict_types=1);
                     <dt>Time commitment</dt>
                     <dd><?= e($timeCommitment !== '' ? $timeCommitment : 'Not listed') ?></dd>
                 </div>
+                <?php if (is_array($discoveryMatch) && $discoveryMatch['signals'] !== []): ?>
+                    <div>
+                        <dt>Why this match</dt>
+                        <dd>
+                            <ul class="match-signal-list">
+                                <?php foreach ($discoveryMatch['signals'] as $signal): ?>
+                                    <li><?= e($signal) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </dd>
+                    </div>
+                <?php endif; ?>
             </dl>
 
             <div class="form-actions discovery-actions">
@@ -178,11 +192,16 @@ declare(strict_types=1);
                         <?php endif; ?>
                     </section>
 
-                    <?php if ($card['reasons'] !== []): ?>
+                    <?php
+                    $reasons = is_array($discoveryMatch['signals'] ?? null)
+                        ? array_merge($discoveryMatch['signals'], $card['reasons'])
+                        : $card['reasons'];
+                    ?>
+                    <?php if ($reasons !== []): ?>
                         <section class="profile-modal-reasons" aria-labelledby="<?= e($modalId) ?>-reasons-heading">
                             <h3 id="<?= e($modalId) ?>-reasons-heading">Why you may connect</h3>
                             <ul>
-                                <?php foreach ($card['reasons'] as $reason): ?>
+                                <?php foreach (array_values(array_unique($reasons)) as $reason): ?>
                                     <li><?= e($reason) ?></li>
                                 <?php endforeach; ?>
                             </ul>

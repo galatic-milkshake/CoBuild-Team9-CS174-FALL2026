@@ -40,7 +40,18 @@ CoBuild is a PHP/MySQL collaboration platform for students. Members create a sho
    mysql -u YOUR_USER -p YOUR_DATABASE < database/migrations/2026-12-03-interest-map-cards.sql
    ```
 
-5. Start a local server from the repository root:
+5. Optional: load the 50 demo users and Interest Map cards used to test Discover matching:
+
+   ```bash
+   mysql -u YOUR_USER -p YOUR_DATABASE < database/seed_demo_users.sql
+   ```
+
+   Demo password: `CoBuild-demo-2026`. For example, sign in as
+   `lucas.kim@demo.example.com` and open Discover. The seeded Fintech card
+   matches Emily, Ella, Kai, and Leah through shared tags such as `fintech`,
+   `payments`, and `startups`.
+
+6. Start a local server from the repository root:
 
    ```bash
    php -S 127.0.0.1:8080 -t public
@@ -121,31 +132,16 @@ git diff --check
 
 Manual smoke tests should cover registration, login/logout, profile editing, Interest Map save/reload, Discover filters, save/unsave, connection request/accept/decline, contact visibility, unauthorized conversation access, and message polling.
 
-## Discover matching: current limitation and proposed implementation
+## Discover matching
 
-The current Discover page filters candidates using the legacy aggregate tables `profile_skills`, `profile_interests`, and profile-level collaboration fields. It does not yet restrict results to people whose **Interest Map cards, interest names, or tags** match the signed-in member's cards. Interest Map data is currently loaded for the profile detail view only.
+Discover now creates one section for every Interest Map card owned by the signed-in member. Existing accepted connections are excluded. A candidate must share a tag or have a related interest before work mode or location can refine the match. Interest names are user-entered, so matching allows normalized terms, shared meaningful words, and a conservative fuzzy-text fallback instead of requiring exact spelling. Candidates are ranked by shared tags, related interest text, work mode, campus/city, complementary skills, collaboration roles, and time commitment, in that priority order.
 
-Recommended first version:
+Each interest starts as a compact clickable card; opening it reveals the top 10 matches in a horizontal scrolling row. Its **Find more** link reveals the next batch for that interest without changing the other sections. The existing skill, interest, collaboration type, time commitment, and location filters remain optional narrowing filters.
 
-1. Load the viewer's Interest Map cards and normalize interest/tag text with trimmed whitespace and case-folding.
-2. Load active candidate cards from `profile_interest_cards`, excluding the viewer and incomplete/disabled accounts.
-3. Pair cards and keep a candidate when at least one pair has an exact normalized interest match **or** at least one shared tag.
-4. Rank matches rather than treating every result equally. For example: same interest = 5 points, shared tag = 3 points, and shared offered/wanted skill = 1 point.
-5. Score candidates before applying pagination. Filtering after the existing `LIMIT/OFFSET` query could produce short pages and skip valid matches.
-6. Keep the existing manual filters as optional narrowing filters and show an empty state linking back to Interest Map when the viewer has no cards yet.
-
-The current tags are stored as JSON in `profile_interest_cards.tags`. A simple first implementation can fetch the candidate cards and score them in PHP. For a larger dataset, add normalized child tables such as `profile_interest_card_tags` and `profile_interest_card_skills`, indexed by card, tag, and skill, then perform the match with `EXISTS` queries in SQL.
-
-Before implementation, the team should decide:
-
-- **Any vs. all:** the recommended behavior is any shared interest or tag; requiring every card to match will hide too many useful collaborators.
-- **Interest matching:** exact normalized text first; fuzzy matching can create surprising results.
-- **Tag matching:** case-insensitive exact tags, not substring matching (`art` should not match `cart`).
-- **No Interest Map:** show no personalized matches with a clear prompt to add an Interest Map, or temporarily fall back to legacy Discover results.
+Tags remain stored as JSON in `profile_interest_cards.tags`. If the dataset grows substantially, add normalized child tables such as `profile_interest_card_tags` and `profile_interest_card_skills`, indexed by card, tag, and skill, then move the matching work into indexed `EXISTS` queries.
 
 ## Known limitations
 
-- Discover is not yet personalized by Interest Map card or tag; it uses legacy profile-level aggregates.
 - Tags are stored as JSON strings, which is convenient for the current scale but not ideal for indexed SQL matching.
 - Custom skills are added to the shared `skills` list; there is no moderation or per-user private skill vocabulary.
 - Messages use polling rather than WebSockets or server-sent events.

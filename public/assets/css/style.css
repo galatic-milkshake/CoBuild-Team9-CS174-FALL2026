@@ -653,6 +653,204 @@ textarea {
     height: 100%;
 }
 
+.discovery-filter-card {
+    margin: 1.25rem 0 2rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.discovery-filter-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: linear-gradient(135deg, #f5f5ff 0%, #fff 72%, #fff5ef 100%);
+    cursor: pointer;
+    list-style: none;
+}
+
+.discovery-filter-summary::-webkit-details-marker {
+    display: none;
+}
+
+.discovery-filter-summary::after {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    color: var(--color-primary);
+    content: '+';
+    font-size: 1.35rem;
+    line-height: 1.8rem;
+    text-align: center;
+}
+
+.discovery-filter-card[open] .discovery-filter-summary {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.discovery-filter-card[open] .discovery-filter-summary::after {
+    content: '−';
+}
+
+.discovery-filter-kicker {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-primary-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.discovery-filter-title {
+    display: block;
+    color: var(--color-text);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.discovery-filter-form {
+    padding: 1.25rem;
+}
+
+.discovery-interest-section {
+    margin-top: 1.25rem;
+    overflow: hidden;
+    border: 1px solid var(--color-border-strong);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+}
+
+.discovery-interest-section:first-of-type {
+    margin-top: 1.25rem;
+}
+
+.discovery-interest-section > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+    background: linear-gradient(135deg, #f5f5ff 0%, #fff 72%, #fff5ef 100%);
+    cursor: pointer;
+    list-style: none;
+}
+
+.discovery-interest-section[open] > summary {
+    border-bottom: 1px solid var(--color-border);
+}
+
+.discovery-interest-section > summary::-webkit-details-marker {
+    display: none;
+}
+
+.discovery-interest-section > summary::after {
+    flex: 0 0 auto;
+    width: 2rem;
+    height: 2rem;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 50%;
+    color: var(--color-primary);
+    content: '+';
+    font-size: 1.35rem;
+    line-height: 1.8rem;
+    text-align: center;
+}
+
+.discovery-interest-section[open] > summary::after {
+    content: '−';
+}
+
+.discovery-interest-summary-content {
+    min-width: 0;
+}
+
+.discovery-interest-kicker {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--color-primary-dark);
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.discovery-interest-title {
+    display: block;
+    margin-bottom: 0.7rem;
+    color: var(--color-text);
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+}
+
+.discovery-interest-summary .tag-list {
+    margin: 0;
+}
+
+.discovery-interest-content {
+    padding: 0 1.25rem 1.5rem;
+}
+
+.discovery-interest-section .profile-grid {
+    display: flex;
+    gap: 1rem;
+    margin: 1.25rem -0.25rem 0;
+    padding: 1.5rem 0.25rem 1.75rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    scrollbar-color: var(--color-primary) var(--color-surface-muted);
+}
+
+.discovery-interest-section .profile-grid > .card {
+    flex: 0 0 min(23rem, calc(100vw - 4rem));
+    scroll-snap-align: start;
+    transform: translate3d(var(--parallax-x, 0px), 0, 0) scale(var(--card-scale, 1));
+    transform-origin: center center;
+    transition: transform 180ms ease-out, border-color var(--transition), box-shadow var(--transition);
+    will-change: transform;
+    z-index: var(--card-z-index, 1);
+}
+
+.discovery-interest-section .profile-grid > .card:hover,
+.discovery-interest-section .profile-grid > .card:focus-within {
+    transform: translate3d(var(--parallax-x, 0px), -3px, 0) scale(var(--card-scale, 1));
+}
+
+.discovery-interest-section .profile-grid {
+    margin-top: 1.25rem;
+}
+
+.discovery-more-actions {
+    margin: 1.25rem 0 0;
+}
+
+.match-signal-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.match-signal-list li {
+    padding: 0.25rem 0.55rem;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary-dark);
+    font-size: 0.86rem;
+}
+
 .profile-intro-card {
     background: linear-gradient(135deg, #f5f5ff 0%, #fff 72%, #fff5ef 100%);
 }

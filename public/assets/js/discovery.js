@@ -4,6 +4,69 @@
         return;
     }
 
+    const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum);
+    const parallaxSchedulers = new Set();
+
+    window.addEventListener('resize', () => {
+        parallaxSchedulers.forEach((scheduleParallax) => scheduleParallax());
+    });
+
+    const initInterestCarousels = (root) => {
+        parallaxSchedulers.clear();
+        root.querySelectorAll('.discovery-interest-section .profile-grid').forEach((carousel) => {
+            const cards = [...carousel.querySelectorAll('.discovery-card')];
+            let frame;
+
+            const updateParallax = () => {
+                frame = undefined;
+                if (carousel.clientWidth === 0) {
+                    return;
+                }
+
+                const carouselRect = carousel.getBoundingClientRect();
+                const viewportCenter = carouselRect.left + (carouselRect.width / 2);
+                const halfViewport = Math.max(carouselRect.width / 2, 1);
+                const distances = cards.map((card) => {
+                    const cardRect = card.getBoundingClientRect();
+                    const parallaxOffset = Number.parseFloat(
+                        getComputedStyle(card).getPropertyValue('--parallax-x')
+                    ) || 0;
+                    const cardCenter = cardRect.left + (cardRect.width / 2) - parallaxOffset;
+                    return cardCenter - viewportCenter;
+                });
+                const centerCardIndex = distances.reduce(
+                    (closestIndex, distance, index) => Math.abs(distance) < Math.abs(distances[closestIndex])
+                        ? index
+                        : closestIndex,
+                    0
+                );
+
+                cards.forEach((card, index) => {
+                    const distance = clamp(distances[index] / halfViewport, -1, 1);
+                    const parallaxOffset = distance * -14;
+                    const isCenterCard = index === centerCardIndex;
+                    const scale = isCenterCard ? 1.05 : 1;
+                    card.style.setProperty('--parallax-x', `${parallaxOffset.toFixed(2)}px`);
+                    card.style.setProperty('--card-scale', scale.toFixed(3));
+                    card.style.setProperty('--card-z-index', isCenterCard ? '2' : '1');
+                });
+            };
+
+            const scheduleParallax = () => {
+                if (!frame) {
+                    frame = window.requestAnimationFrame(updateParallax);
+                }
+            };
+
+            carousel.addEventListener('scroll', scheduleParallax, { passive: true });
+            parallaxSchedulers.add(scheduleParallax);
+            carousel.closest('.discovery-interest-section')?.addEventListener('toggle', scheduleParallax);
+            updateParallax();
+        });
+    };
+
+    initInterestCarousels(content);
+
     let pending;
     content.addEventListener('submit', async (event) => {
         if (event.target.id !== 'discovery-filters') {
@@ -36,6 +99,7 @@
             }
 
             content.replaceChildren(...updated.childNodes);
+            initInterestCarousels(content);
             window.history.pushState(null, '', url);
             content.querySelector('#discovery-results').focus();
         } catch (error) {
