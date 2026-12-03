@@ -9,43 +9,44 @@ declare(strict_types=1);
         $id = (int) $card['user_id'];
         $name = $card['display_name'];
         $profilePath = 'profile.php?id=' . $id;
-        $details = array_filter([
-            profile_option_label(PROFILE_COLLABORATION_TYPES, $card['collaboration_type']),
-            profile_option_label(PROFILE_TIME_COMMITMENTS, $card['time_commitment']),
-            profile_option_label(PROFILE_WORK_MODES, $card['work_mode']),
-            $card['campus'],
-            $card['city'],
-        ]);
+        $modalId = 'profile-detail-' . $id;
+        $modalHeadingId = $modalId . '-heading';
+        $areaSchool = implode(' · ', array_filter([$card['campus'], $card['city']]));
+        $timeCommitment = profile_option_label(PROFILE_TIME_COMMITMENTS, $card['time_commitment']);
+        $interestCards = $card['interest_cards'] ?? [];
         $saved = (bool) $card['is_saved'];
         ?>
-        <article class="card" aria-labelledby="candidate-<?= $id ?>" data-profile-card>
+        <article class="card discovery-card" aria-labelledby="candidate-<?= $id ?>" data-profile-card>
             <h2 id="candidate-<?= $id ?>"><?= e($name) ?></h2>
-            <?php if ($card['headline']): ?>
-                <p><?= e($card['headline']) ?></p>
-            <?php endif; ?>
-            <?php if ($details !== []): ?>
-                <ul class="tag-list">
-                    <?php foreach ($details as $detail): ?>
-                        <li class="tag"><?= e($detail) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-            <?php if ($card['offered_skills'] !== []): ?>
-                <p><strong>Offers:</strong> <?= e(implode(', ', $card['offered_skills'])) ?></p>
-            <?php endif; ?>
-            <?php if ($card['interests'] !== []): ?>
-                <p><strong>Interests:</strong> <?= e(implode(', ', $card['interests'])) ?></p>
-            <?php endif; ?>
-            <?php if ($card['reasons'] !== []): ?>
-                <h3>Reasons to connect</h3>
-                <ul>
-                    <?php foreach ($card['reasons'] as $reason): ?>
-                        <li><?= e($reason) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-            <div class="form-actions">
-                <a class="button" href="<?= e(app_url($profilePath)) ?>">View profile</a>
+
+            <dl class="discovery-summary">
+                <div>
+                    <dt>Area / school</dt>
+                    <dd><?= e($areaSchool !== '' ? $areaSchool : 'Not listed') ?></dd>
+                </div>
+                <div>
+                    <dt>Interest</dt>
+                    <dd>
+                        <?php if ($card['interests'] !== []): ?>
+                            <ul class="tag-list" aria-label="Interests">
+                                <?php foreach ($card['interests'] as $interest): ?>
+                                    <li class="tag"><?= e($interest) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        <?php else: ?>
+                            <span class="muted">None listed</span>
+                        <?php endif; ?>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Time commitment</dt>
+                    <dd><?= e($timeCommitment !== '' ? $timeCommitment : 'Not listed') ?></dd>
+                </div>
+            </dl>
+
+            <div class="form-actions discovery-actions">
+                <a class="button" href="<?= e(app_url($profilePath)) ?>"
+                    data-profile-modal-trigger data-modal-target="#<?= e($modalId) ?>">View profile</a>
                 <a class="button button-secondary" href="<?= e(app_url($profilePath . '#connection-heading')) ?>"
                     aria-label="<?= e('Connect with ' . $name) ?>">Connect</a>
                 <form
@@ -68,6 +69,127 @@ declare(strict_types=1);
                     <span class="async-status" data-async-status role="status" aria-live="polite"></span>
                 </form>
             </div>
+
+            <dialog class="profile-modal" id="<?= e($modalId) ?>" aria-labelledby="<?= e($modalHeadingId) ?>">
+                <div class="profile-modal-content">
+                    <div class="profile-modal-header">
+                        <div>
+                            <p class="profile-modal-kicker">Profile details</p>
+                            <h2 id="<?= e($modalHeadingId) ?>"><?= e($name) ?></h2>
+                            <?php if ($card['headline']): ?>
+                                <p class="profile-headline"><?= e($card['headline']) ?></p>
+                            <?php endif; ?>
+                        </div>
+                        <button class="profile-modal-close" type="button" data-profile-modal-close
+                            aria-label="Close profile details">&times;</button>
+                    </div>
+
+                    <dl class="profile-modal-summary">
+                        <div>
+                            <dt>Area / school</dt>
+                            <dd><?= e($areaSchool !== '' ? $areaSchool : 'Not listed') ?></dd>
+                        </div>
+                        <div>
+                            <dt>Time commitment</dt>
+                            <dd><?= e($timeCommitment !== '' ? $timeCommitment : 'Not listed') ?></dd>
+                        </div>
+                        <div>
+                            <dt>Work mode</dt>
+                            <dd><?= e(profile_option_label(PROFILE_WORK_MODES, $card['work_mode']) ?: 'Not listed') ?></dd>
+                        </div>
+                    </dl>
+
+                    <section aria-labelledby="<?= e($modalId) ?>-interests-heading">
+                        <div class="section-heading">
+                            <div>
+                                <h3 id="<?= e($modalId) ?>-interests-heading">Interest map</h3>
+                                <p class="muted">One detail card for each listed interest.</p>
+                            </div>
+                            <?php if ($interestCards !== []): ?>
+                                <span class="interest-count"><?= count($interestCards) ?>
+                                    <?= count($interestCards) === 1 ? 'interest' : 'interests' ?></span>
+                            <?php endif; ?>
+                        </div>
+
+                        <?php if ($interestCards === []): ?>
+                            <p class="muted">No interests listed yet.</p>
+                        <?php else: ?>
+                            <div class="interest-card-grid">
+                                <?php $interestNumber = 0; ?>
+                                <?php foreach ($interestCards as $interestIndex => $interestCard): ?>
+                                    <?php $interestNumber++; ?>
+                                    <?php $interestHeadingId = $modalId . '-interest-' . $interestIndex; ?>
+                                    <article class="interest-card" aria-labelledby="<?= e($interestHeadingId) ?>">
+                                        <p class="interest-card-kicker">Interest <?= e(str_pad((string) $interestNumber, 2, '0', STR_PAD_LEFT)) ?></p>
+                                        <h4 id="<?= e($interestHeadingId) ?>"><?= e($interestCard['interest']) ?></h4>
+                                        <?php if ($interestCard['tags'] !== []): ?>
+                                            <ul class="tag-list" aria-label="Tags for this interest">
+                                                <?php foreach ($interestCard['tags'] as $tag): ?>
+                                                    <li class="tag"><?= e($tag) ?></li>
+                                                <?php endforeach; ?>
+                                            </ul>
+                                        <?php endif; ?>
+                                        <?php if ($card['mission'] || $card['headline']): ?>
+                                            <p><?= e($card['mission'] ?: $card['headline']) ?></p>
+                                        <?php endif; ?>
+                                        <dl class="interest-card-details">
+                                            <div>
+                                                <dt>How they want to collaborate</dt>
+                                                <dd><?= e(profile_option_label(PROFILE_COLLABORATION_TYPES, $interestCard['collaboration_type']) ?: 'Not specified') ?></dd>
+                                            </div>
+                                            <div>
+                                                <dt>Time commitment</dt>
+                                                <dd><?= e(profile_option_label(PROFILE_TIME_COMMITMENTS, $interestCard['time_commitment']) ?: 'Not specified') ?></dd>
+                                            </div>
+                                            <div>
+                                                <dt>Work mode</dt>
+                                                <dd><?= e(profile_option_label(PROFILE_WORK_MODES, $interestCard['work_mode']) ?: 'Not specified') ?></dd>
+                                            </div>
+                                        </dl>
+                                        <div class="interest-card-skills">
+                                            <div>
+                                                <h4>Skills offered</h4>
+                                                <?php if ($interestCard['offered_skill_names'] === []): ?>
+                                                    <p>None listed</p>
+                                                <?php else: ?>
+                                                    <ul class="skill-bullet-list">
+                                                        <?php foreach ($interestCard['offered_skill_names'] as $skillName): ?>
+                                                            <li><?= e($skillName) ?></li>
+                                                        <?php endforeach; ?>
+                                                    </ul>
+                                                <?php endif; ?>
+                                            </div>
+                                            <div>
+                                                <h4>Looking for</h4>
+                                                <?php if ($interestCard['wanted_skill_names'] === []): ?>
+                                                    <p>None listed</p>
+                                                <?php else: ?>
+                                                    <ul class="skill-bullet-list">
+                                                        <?php foreach ($interestCard['wanted_skill_names'] as $skillName): ?>
+                                                            <li><?= e($skillName) ?></li>
+                                                        <?php endforeach; ?>
+                                                    </ul>
+                                                <?php endif; ?>
+                                            </div>
+                                        </div>
+                                    </article>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                    </section>
+
+                    <?php if ($card['reasons'] !== []): ?>
+                        <section class="profile-modal-reasons" aria-labelledby="<?= e($modalId) ?>-reasons-heading">
+                            <h3 id="<?= e($modalId) ?>-reasons-heading">Why you may connect</h3>
+                            <ul>
+                                <?php foreach ($card['reasons'] as $reason): ?>
+                                    <li><?= e($reason) ?></li>
+                                <?php endforeach; ?>
+                            </ul>
+                        </section>
+                    <?php endif; ?>
+                </div>
+            </dialog>
         </article>
     <?php endforeach; ?>
 </div>

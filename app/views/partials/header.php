@@ -11,6 +11,8 @@ declare(strict_types=1);
 $documentTitle = isset($pageTitle) && $pageTitle !== ''
     ? $pageTitle . ' | CoBuild'
     : 'CoBuild';
+$stylePath = __DIR__ . '/../../../public/assets/css/style.css';
+$styleVersion = is_file($stylePath) ? (string) filemtime($stylePath) : '1';
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -21,7 +23,7 @@ $documentTitle = isset($pageTitle) && $pageTitle !== ''
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="<?= e(app_url('assets/css/style.css')) ?>">
+    <link rel="stylesheet" href="<?= e(app_url('assets/css/style.css?v=' . $styleVersion)) ?>">
 </head>
 <body>
     <a class="skip-link" href="#main-content">Skip to main content</a>

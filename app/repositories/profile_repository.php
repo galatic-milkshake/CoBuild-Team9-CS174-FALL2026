@@ -96,6 +96,105 @@ function find_profile_interests(PDO $pdo, int $userId): array
 }
 
 /**
+ * Returns editable Interest Map cards. Existing profiles without cards are
+ * represented from the legacy profile-level fields until their next save.
+ *
+ * @return array<int, array<string, mixed>>
+ */
+function find_profile_interest_cards(PDO $pdo, int $userId): array
+{
+    $cards = [];
+
+    try {
+        $statement = $pdo->prepare(
+            'SELECT id, interest_name, tags, collaboration_type, time_commitment,
+                    availability, work_mode, working_preferences,
+                    offered_skills, wanted_skills, sort_order
+             FROM profile_interest_cards
+             WHERE user_id = :user_id
+             ORDER BY sort_order, id'
+        );
+        $statement->execute(['user_id' => $userId]);
+
+        foreach ($statement->fetchAll() as $row) {
+            $cards[] = [
+                'id' => (int) $row['id'],
+                'interest' => (string) $row['interest_name'],
+                'tags' => decode_profile_string_list($row['tags']),
+                'collaboration_type' => $row['collaboration_type'],
+                'time_commitment' => $row['time_commitment'],
+                'availability' => $row['availability'],
+                'work_mode' => $row['work_mode'],
+                'working_preferences' => $row['working_preferences'],
+                'offered_skills' => decode_profile_id_list($row['offered_skills']),
+                'wanted_skills' => decode_profile_id_list($row['wanted_skills']),
+            ];
+        }
+    } catch (PDOException $exception) {
+        // The migration may not have run yet. Keep old profiles readable.
+        $cards = [];
+    }
+
+    if ($cards !== []) {
+        return $cards;
+    }
+
+    $profile = find_profile($pdo, $userId);
+    if ($profile === null) {
+        return [];
+    }
+
+    $legacySkills = find_profile_skills($pdo, $userId);
+    foreach (find_profile_interests($pdo, $userId) as $interestName) {
+        $cards[] = [
+            'id' => null,
+            'interest' => $interestName,
+            'tags' => [],
+            'collaboration_type' => $profile['collaboration_type'],
+            'time_commitment' => $profile['time_commitment'],
+            'availability' => $profile['availability'],
+            'work_mode' => $profile['work_mode'],
+            'working_preferences' => $profile['working_preferences'],
+            'offered_skills' => array_keys($legacySkills['offered']),
+            'wanted_skills' => array_keys($legacySkills['wanted']),
+        ];
+    }
+
+    return $cards;
+}
+
+/** @return string[] */
+function decode_profile_string_list(?string $encoded): array
+{
+    $decoded = $encoded !== null ? json_decode($encoded, true) : [];
+    if (!is_array($decoded)) {
+        return [];
+    }
+
+    return array_values(array_filter($decoded, static fn ($value): bool => is_string($value) && trim($value) !== ''));
+}
+
+/** @return int[] */
+function decode_profile_id_list(?string $encoded): array
+{
+    $decoded = $encoded !== null ? json_decode($encoded, true) : [];
+    if (!is_array($decoded)) {
+        return [];
+    }
+
+    $ids = [];
+    foreach ($decoded as $value) {
+        if (is_int($value) && $value > 0) {
+            $ids[$value] = $value;
+        } elseif (is_string($value) && ctype_digit($value) && (int) $value > 0) {
+            $ids[(int) $value] = (int) $value;
+        }
+    }
+
+    return array_values($ids);
+}
+
+/**
  * Returns every skill users can choose, as [id => name, ...].
  */
 function list_skills(PDO $pdo): array
@@ -106,6 +205,44 @@ function list_skills(PDO $pdo): array
 }
 
 /**
+ * Create any user-entered skills that are not already in the shared list.
+ *
+ * @param string[] $names
+ * @return array<string, int> Normalized skill name to database ID.
+ */
+function ensure_profile_skill_names(PDO $pdo, array $names): array
+{
+    $uniqueNames = [];
+    foreach ($names as $name) {
+        if (!is_string($name) || trim($name) === '') {
+            continue;
+        }
+        $normalized = preg_replace('/\s+/u', ' ', trim($name)) ?? trim($name);
+        $key = function_exists('mb_strtolower') ? mb_strtolower($normalized) : strtolower($normalized);
+        $uniqueNames[$key] = $normalized;
+    }
+
+    if ($uniqueNames === []) {
+        return [];
+    }
+
+    $insert = $pdo->prepare('INSERT IGNORE INTO skills (name) VALUES (:name)');
+    foreach ($uniqueNames as $name) {
+        $insert->execute(['name' => $name]);
+    }
+
+    $skillIdsByName = [];
+    foreach (list_skills($pdo) as $skillId => $skillName) {
+        $key = function_exists('mb_strtolower') ? mb_strtolower((string) $skillName) : strtolower((string) $skillName);
+        if (isset($uniqueNames[$key])) {
+            $skillIdsByName[$key] = (int) $skillId;
+        }
+    }
+
+    return $skillIdsByName;
+}
+
+/**
  * Returns every interest users can choose, as [id => name, ...].
  */
 function list_interests(PDO $pdo): array
@@ -113,6 +250,161 @@ function list_interests(PDO $pdo): array
     $rows = $pdo->query('SELECT id, name FROM interests ORDER BY name')->fetchAll();
 
     return array_column($rows, 'name', 'id');
+}
+
+/**
+ * Replace the user's Interest Map cards and return aggregate legacy IDs.
+ * This helper runs inside the caller's transaction.
+ *
+ * @param array<int, array<string, mixed>> $interestCards
+ * @return array{0: int[], 1: int[], 2: int[]}
+ */
+function replace_interest_card_rows(PDO $pdo, int $userId, array $interestCards): array
+{
+    $pdo->prepare('DELETE FROM profile_interest_cards WHERE user_id = :user_id')
+        ->execute(['user_id' => $userId]);
+
+    $insertCard = $pdo->prepare(
+        'INSERT INTO profile_interest_cards (
+            user_id, interest_name, tags, collaboration_type, time_commitment,
+            availability, work_mode, working_preferences, offered_skills,
+            wanted_skills, sort_order
+         ) VALUES (
+            :user_id, :interest_name, :tags, :collaboration_type, :time_commitment,
+            :availability, :work_mode, :working_preferences, :offered_skills,
+            :wanted_skills, :sort_order
+         )'
+    );
+    $interestStatement = $pdo->prepare(
+        'INSERT INTO interests (name) VALUES (:name)
+         ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)'
+    );
+
+    $offeredSkillIds = [];
+    $wantedSkillIds = [];
+    $interestIds = [];
+
+    foreach ($interestCards as $sortOrder => $card) {
+        $cardOfferedSkills = array_values(array_unique($card['offered_skills']));
+        $cardWantedSkills = array_values(array_unique($card['wanted_skills']));
+        $offeredSkillIds = array_merge($offeredSkillIds, $cardOfferedSkills);
+        $wantedSkillIds = array_merge($wantedSkillIds, $cardWantedSkills);
+
+        $insertCard->execute([
+            'user_id' => $userId,
+            'interest_name' => $card['interest'],
+            'tags' => json_encode($card['tags'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
+            'collaboration_type' => $card['collaboration_type'],
+            'time_commitment' => $card['time_commitment'],
+            'availability' => $card['availability'],
+            'work_mode' => $card['work_mode'],
+            'working_preferences' => $card['working_preferences'],
+            'offered_skills' => json_encode($cardOfferedSkills, JSON_THROW_ON_ERROR),
+            'wanted_skills' => json_encode($cardWantedSkills, JSON_THROW_ON_ERROR),
+            'sort_order' => $sortOrder,
+        ]);
+
+        $interestStatement->execute(['name' => $card['interest']]);
+        $interestIds[] = (int) $pdo->lastInsertId();
+    }
+
+    return [
+        array_values(array_unique($offeredSkillIds)),
+        array_values(array_unique($wantedSkillIds)),
+        array_values(array_unique($interestIds)),
+    ];
+}
+
+/**
+ * Keep the legacy aggregate tables synchronized for discovery and filters.
+ *
+ * @param int[] $offeredSkillIds
+ * @param int[] $wantedSkillIds
+ * @param int[] $interestIds
+ */
+function replace_profile_aggregates(
+    PDO $pdo,
+    int $userId,
+    array $offeredSkillIds,
+    array $wantedSkillIds,
+    array $interestIds
+): void {
+    $pdo->prepare('DELETE FROM profile_skills WHERE user_id = :user_id')
+        ->execute(['user_id' => $userId]);
+    $insertSkill = $pdo->prepare(
+        'INSERT INTO profile_skills (user_id, skill_id, skill_type)
+         VALUES (:user_id, :skill_id, :skill_type)'
+    );
+
+    foreach (['offered' => $offeredSkillIds, 'wanted' => $wantedSkillIds] as $skillType => $skillIds) {
+        foreach ($skillIds as $skillId) {
+            $insertSkill->execute([
+                'user_id' => $userId,
+                'skill_id' => $skillId,
+                'skill_type' => $skillType,
+            ]);
+        }
+    }
+
+    $pdo->prepare('DELETE FROM profile_interests WHERE user_id = :user_id')
+        ->execute(['user_id' => $userId]);
+    $insertInterest = $pdo->prepare(
+        'INSERT INTO profile_interests (user_id, interest_id)
+         VALUES (:user_id, :interest_id)'
+    );
+
+    foreach ($interestIds as $interestId) {
+        $insertInterest->execute([
+            'user_id' => $userId,
+            'interest_id' => $interestId,
+        ]);
+    }
+}
+
+/**
+ * Save only the Interest Map feature without changing About, Location or
+ * Contact details.
+ *
+ * @param array<int, array<string, mixed>> $interestCards
+ */
+function save_interest_cards(PDO $pdo, int $userId, array $interestCards): void
+{
+    $pdo->beginTransaction();
+
+    try {
+        [$offeredSkillIds, $wantedSkillIds, $interestIds] = replace_interest_card_rows(
+            $pdo,
+            $userId,
+            $interestCards
+        );
+
+        $firstCard = $interestCards[0] ?? [];
+        $pdo->prepare(
+            'UPDATE profiles
+             SET collaboration_type = :collaboration_type,
+                 time_commitment = :time_commitment,
+                 availability = :availability,
+                 work_mode = :work_mode,
+                 working_preferences = :working_preferences
+             WHERE user_id = :user_id'
+        )->execute([
+            'user_id' => $userId,
+            'collaboration_type' => $firstCard['collaboration_type'] ?? null,
+            'time_commitment' => $firstCard['time_commitment'] ?? null,
+            'availability' => $firstCard['availability'] ?? null,
+            'work_mode' => $firstCard['work_mode'] ?? null,
+            'working_preferences' => $firstCard['working_preferences'] ?? null,
+        ]);
+
+        replace_profile_aggregates($pdo, $userId, $offeredSkillIds, $wantedSkillIds, $interestIds);
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+
+        throw $exception;
+    }
 }
 
 /**
@@ -130,7 +422,8 @@ function save_profile(
     array $fields,
     array $offeredSkillIds,
     array $wantedSkillIds,
-    array $interestIds
+    array $interestIds,
+    ?array $interestCards = null
 ): void {
     $params = ['user_id' => $userId];
 
@@ -159,36 +452,18 @@ function save_profile(
 
         $pdo->prepare($sql)->execute($params);
 
-        $pdo->prepare('DELETE FROM profile_skills WHERE user_id = :user_id')
-            ->execute(['user_id' => $userId]);
-        $insertSkill = $pdo->prepare(
-            'INSERT INTO profile_skills (user_id, skill_id, skill_type)
-             VALUES (:user_id, :skill_id, :skill_type)'
-        );
-
-        foreach (['offered' => $offeredSkillIds, 'wanted' => $wantedSkillIds] as $skillType => $skillIds) {
-            foreach ($skillIds as $skillId) {
-                $insertSkill->execute([
-                    'user_id' => $userId,
-                    'skill_id' => $skillId,
-                    'skill_type' => $skillType,
-                ]);
-            }
+        if ($interestCards !== null) {
+            [$offeredSkillIds, $wantedSkillIds, $interestIds] = replace_interest_card_rows(
+                $pdo,
+                $userId,
+                $interestCards
+            );
         }
 
-        $pdo->prepare('DELETE FROM profile_interests WHERE user_id = :user_id')
-            ->execute(['user_id' => $userId]);
-        $insertInterest = $pdo->prepare(
-            'INSERT INTO profile_interests (user_id, interest_id)
-             VALUES (:user_id, :interest_id)'
-        );
-
-        foreach ($interestIds as $interestId) {
-            $insertInterest->execute([
-                'user_id' => $userId,
-                'interest_id' => $interestId,
-            ]);
-        }
+        $offeredSkillIds = array_values(array_unique($offeredSkillIds));
+        $wantedSkillIds = array_values(array_unique($wantedSkillIds));
+        $interestIds = array_values(array_unique($interestIds));
+        replace_profile_aggregates($pdo, $userId, $offeredSkillIds, $wantedSkillIds, $interestIds);
 
         $pdo->commit();
     } catch (Throwable $exception) {

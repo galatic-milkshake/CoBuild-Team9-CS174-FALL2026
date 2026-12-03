@@ -15,7 +15,11 @@ $scripts = array_values(array_unique(array_merge(
         </div>
     </footer>
     <?php foreach ($scripts as $pageScript): ?>
-        <script src="<?= e(app_url((string) $pageScript)) ?>" defer></script>
+        <?php
+        $scriptPath = __DIR__ . '/../../../public/' . (string) $pageScript;
+        $scriptVersion = is_file($scriptPath) ? (string) filemtime($scriptPath) : '1';
+        ?>
+        <script src="<?= e(app_url((string) $pageScript . '?v=' . $scriptVersion)) ?>" defer></script>
     <?php endforeach; ?>
 </body>
 </html>
