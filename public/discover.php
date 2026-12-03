@@ -83,45 +83,48 @@ require __DIR__ . '/../app/views/partials/header.php';
                 $cards = $section['cards'];
                 $cardIdSuffix = 'interest-' . $sectionIndex;
                 ?>
-                <details class="discovery-interest-section" <?= $section['page'] > 1 ? 'open' : '' ?>
-                    aria-labelledby="<?= e($sectionHeadingId) ?>">
-                    <summary class="discovery-interest-summary">
-                        <span class="discovery-interest-summary-content">
-                            <span class="discovery-interest-kicker">Interest</span>
-                            <span class="discovery-interest-title" id="<?= e($sectionHeadingId) ?>">
-                                <?= e($section['interest']) ?>
-                            </span>
-                            <?php if ($section['tags'] !== []): ?>
-                                <span class="tag-list" aria-label="Your tags for this interest">
-                                    <?php foreach ($section['tags'] as $tag): ?>
-                                        <span class="tag"><?= e($tag) ?></span>
-                                    <?php endforeach; ?>
+                <div class="discovery-interest-shell">
+                    <details class="discovery-interest-section" data-interest-section="<?= $sectionIndex ?>"
+                        <?= $section['page'] > 1 ? 'open' : '' ?> aria-labelledby="<?= e($sectionHeadingId) ?>">
+                        <summary class="discovery-interest-summary">
+                            <span class="discovery-interest-summary-content">
+                                <span class="discovery-interest-kicker">Interest</span>
+                                <span class="discovery-interest-title" id="<?= e($sectionHeadingId) ?>">
+                                    <?= e($section['interest']) ?>
                                 </span>
+                                <?php if ($section['tags'] !== []): ?>
+                                    <span class="tag-list" aria-label="Your tags for this interest">
+                                        <?php foreach ($section['tags'] as $tag): ?>
+                                            <span class="tag"><?= e($tag) ?></span>
+                                        <?php endforeach; ?>
+                                    </span>
+                                <?php endif; ?>
+                            </span>
+                        </summary>
+
+                        <div class="discovery-interest-content">
+                            <?php if ($cards === []): ?>
+                                <p class="muted">No related people found for this interest yet.</p>
+                            <?php else: ?>
+                                <?php require __DIR__ . '/../app/views/partials/discovery_cards.php'; ?>
                             <?php endif; ?>
-                        </span>
-                    </summary>
 
-                    <div class="discovery-interest-content">
-                        <?php if ($cards === []): ?>
-                            <p class="muted">No related people found for this interest yet.</p>
-                        <?php else: ?>
-                            <?php require __DIR__ . '/../app/views/partials/discovery_cards.php'; ?>
-                        <?php endif; ?>
-
-                        <?php if ($section['has_more']): ?>
-                            <?php
-                            $nextMorePages = $morePages;
-                            $nextMorePages[$sectionIndex] = $section['page'] + 1;
-                            $nextQuery = $filters + ['more' => $nextMorePages];
-                            ?>
-                            <p class="discovery-more-actions">
-                                <a class="button button-secondary" href="<?= e(app_url('discover.php?' . http_build_query($nextQuery))) ?>">
-                                    Find more for <?= e($section['interest']) ?>
-                                </a>
-                            </p>
-                        <?php endif; ?>
-                    </div>
-                </details>
+                            <?php if ($section['has_more']): ?>
+                                <?php
+                                $nextMorePages = $morePages;
+                                $nextMorePages[$sectionIndex] = $section['page'] + 1;
+                                $nextQuery = $filters + ['more' => $nextMorePages];
+                                ?>
+                                <p class="discovery-more-actions">
+                                    <a class="button button-secondary" data-find-more
+                                        href="<?= e(app_url('discover.php?' . http_build_query($nextQuery))) ?>">
+                                        Find more for <?= e($section['interest']) ?>
+                                    </a>
+                                </p>
+                            <?php endif; ?>
+                        </div>
+                    </details>
+                </div>
             <?php endforeach; ?>
         <?php endif; ?>
     </section>

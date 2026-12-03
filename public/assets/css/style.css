@@ -721,7 +721,7 @@ textarea {
 }
 
 .discovery-interest-section {
-    margin-top: 1.25rem;
+    margin-top: 0;
     overflow: hidden;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius);
@@ -730,6 +730,10 @@ textarea {
 }
 
 .discovery-interest-section:first-of-type {
+    margin-top: 0;
+}
+
+.discovery-interest-shell {
     margin-top: 1.25rem;
 }
 
@@ -798,6 +802,10 @@ textarea {
 
 .discovery-interest-content {
     padding: 0 1.25rem 1.5rem;
+}
+
+.discovery-interest-section[aria-busy="true"] {
+    opacity: 0.72;
 }
 
 .discovery-interest-section .profile-grid {
@@ -1178,6 +1186,28 @@ textarea {
     border-radius: var(--radius);
     background: linear-gradient(145deg, #fff 0%, var(--color-surface-muted) 100%);
     transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.interest-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.interest-card-header .interest-card-kicker {
+    margin-bottom: 0.45rem;
+}
+
+.interest-card-header h3 {
+    margin-bottom: 0.75rem;
+}
+
+.interest-card-edit {
+    flex: 0 0 auto;
+    min-height: 2.35rem;
+    padding: 0.45rem 0.75rem;
+    font-size: 0.82rem;
 }
 
 .interest-card:hover {
@@ -1714,6 +1744,10 @@ textarea {
         flex-direction: column;
     }
 
+    .discovery-interest-section > summary {
+        padding: 4.75rem 1.25rem 1.25rem;
+    }
+
     .field-label-row,
     .tag-input-row,
     .custom-skill-input-row {
@@ -1733,6 +1767,14 @@ textarea {
 
     .interest-card-skills {
         grid-template-columns: 1fr;
+    }
+
+    .interest-card-header {
+        flex-direction: column;
+    }
+
+    .interest-card-edit {
+        width: 100%;
     }
 
     .interest-card-collaboration {

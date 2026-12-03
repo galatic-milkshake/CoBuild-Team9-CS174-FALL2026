@@ -13,6 +13,19 @@ if (!request_method_is('POST')) {
 $userId = require_login();
 require_valid_csrf_token();
 
+$rawCardIndex = $_POST['card_index'] ?? '';
+$targetCardIndex = null;
+if ($rawCardIndex !== '') {
+    if (!is_string($rawCardIndex) || !ctype_digit($rawCardIndex)) {
+        abort_request(422, 'That Interest Map card is not valid.');
+    }
+    $targetCardIndex = (int) $rawCardIndex;
+}
+
+$interestMapReturnPath = $targetCardIndex === null
+    ? 'interest-map.php'
+    : 'interest-map.php?card=' . $targetCardIndex;
+
 $rawInterestCards = $_POST['interest_cards'] ?? [];
 [$normalizedInput, $customSkillNames, $customSkillErrors] = normalize_custom_interest_skills($rawInterestCards);
 
@@ -21,7 +34,16 @@ if ($customSkillErrors !== []) {
     foreach ($customSkillErrors as $error) {
         set_flash_message('error', $error);
     }
-    redirect_to('interest-map.php');
+    redirect_to($interestMapReturnPath);
+}
+
+$existingCards = null;
+if ($targetCardIndex !== null) {
+    $existingCards = find_profile_interest_cards($pdo, $userId);
+    if (!array_key_exists($targetCardIndex, $existingCards)) {
+        set_flash_message('error', 'That Interest Map card could not be found.');
+        redirect_to('interest-map.php');
+    }
 }
 
 try {
@@ -31,7 +53,7 @@ try {
     error_log('Preparing custom Interest Map skills failed: ' . $exception->getMessage());
     $_SESSION['interest_map_old_input'] = ['interest_cards' => $rawInterestCards];
     set_flash_message('error', 'Your custom skills could not be added. Please try again.');
-    redirect_to('interest-map.php');
+    redirect_to($interestMapReturnPath);
 }
 
 [$interestCards, $errors] = parse_interest_cards($normalizedInput, list_skills($pdo));
@@ -41,7 +63,23 @@ if ($errors !== []) {
     foreach ($errors as $error) {
         set_flash_message('error', $error);
     }
-    redirect_to('interest-map.php');
+    redirect_to($interestMapReturnPath);
+}
+
+if ($targetCardIndex !== null) {
+    if (count($interestCards) > 1) {
+        $_SESSION['interest_map_old_input'] = ['interest_cards' => $rawInterestCards];
+        set_flash_message('error', 'Only the selected Interest Map card may be edited here.');
+        redirect_to($interestMapReturnPath);
+    }
+
+    if ($interestCards === []) {
+        array_splice($existingCards, $targetCardIndex, 1);
+    } else {
+        $existingCards[$targetCardIndex] = $interestCards[0];
+    }
+    ksort($existingCards);
+    $interestCards = array_values($existingCards);
 }
 
 try {
@@ -50,8 +88,8 @@ try {
     error_log('Saving Interest Map failed: ' . $exception->getMessage());
     $_SESSION['interest_map_old_input'] = ['interest_cards' => $rawInterestCards];
     set_flash_message('error', 'Your Interest Map could not be saved. Please try again.');
-    redirect_to('interest-map.php');
+    redirect_to($interestMapReturnPath);
 }
 
 set_flash_message('success', 'Your Interest Map has been saved.');
-redirect_to('profile.php');
+redirect_to($targetCardIndex === null ? 'profile.php' : 'discover.php');

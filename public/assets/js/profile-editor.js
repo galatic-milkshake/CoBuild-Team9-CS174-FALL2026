@@ -2,9 +2,11 @@
     const editor = document.querySelector('[data-interest-editor]');
     const addInterestButton = document.querySelector('[data-add-interest]');
 
-    if (!editor || !addInterestButton) {
+    if (!editor) {
         return;
     }
+
+    const isSingleCard = editor.dataset.singleCard === 'true';
 
     const getCards = () => [...editor.querySelectorAll('[data-interest-card]')];
 
@@ -240,7 +242,7 @@
         }
     });
 
-    addInterestButton.addEventListener('click', () => {
+    addInterestButton?.addEventListener('click', () => {
         const template = getCards()[0];
         if (!template || getCards().length >= 10) {
             return;
@@ -255,5 +257,7 @@
         card.querySelector('input[type="text"]')?.focus();
     });
 
-    renumberCards();
+    if (!isSingleCard) {
+        renumberCards();
+    }
 })();

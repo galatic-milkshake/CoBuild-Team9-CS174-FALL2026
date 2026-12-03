@@ -5,15 +5,21 @@
     }
 
     const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum);
-    const parallaxSchedulers = new Set();
+    const parallaxSchedulers = new Map();
 
     window.addEventListener('resize', () => {
         parallaxSchedulers.forEach((scheduleParallax) => scheduleParallax());
     });
 
-    const initInterestCarousels = (root) => {
-        parallaxSchedulers.clear();
+    const initInterestCarousels = (root, reset = false) => {
+        if (reset) {
+            parallaxSchedulers.clear();
+        }
         root.querySelectorAll('.discovery-interest-section .profile-grid').forEach((carousel) => {
+            if (parallaxSchedulers.has(carousel)) {
+                return;
+            }
+
             const cards = [...carousel.querySelectorAll('.discovery-card')];
             let frame;
 
@@ -59,15 +65,68 @@
             };
 
             carousel.addEventListener('scroll', scheduleParallax, { passive: true });
-            parallaxSchedulers.add(scheduleParallax);
+            parallaxSchedulers.set(carousel, scheduleParallax);
             carousel.closest('.discovery-interest-section')?.addEventListener('toggle', scheduleParallax);
             updateParallax();
         });
     };
 
-    initInterestCarousels(content);
+    initInterestCarousels(content, true);
 
     let pending;
+    content.addEventListener('click', async (event) => {
+        const link = event.target.closest('[data-find-more]');
+        if (!link || !content.contains(link)) {
+            return;
+        }
+
+        event.preventDefault();
+        if (link.getAttribute('aria-busy') === 'true') {
+            return;
+        }
+
+        const section = link.closest('.discovery-interest-section');
+        if (!section) {
+            window.location.assign(link.href);
+            return;
+        }
+
+        const oldCarousel = section.querySelector('.profile-grid');
+        const originalLabel = link.textContent;
+        link.setAttribute('aria-busy', 'true');
+        link.textContent = 'Loading more…';
+        section.setAttribute('aria-busy', 'true');
+
+        try {
+            const response = await fetch(link.href, { headers: { 'X-Requested-With': 'fetch' } });
+            if (!response.ok) {
+                throw new Error('Could not load more discovery results.');
+            }
+
+            const documentResponse = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const updatedSection = [...documentResponse.querySelectorAll('[data-interest-section]')]
+                .find((candidate) => candidate.dataset.interestSection === section.dataset.interestSection);
+            if (!updatedSection) {
+                window.location.assign(link.href);
+                return;
+            }
+
+            if (oldCarousel) {
+                parallaxSchedulers.delete(oldCarousel);
+            }
+            section.replaceWith(updatedSection);
+            updatedSection.open = true;
+            initInterestCarousels(updatedSection);
+            window.history.pushState(null, '', link.href);
+        } catch (error) {
+            window.location.assign(link.href);
+        } finally {
+            link.removeAttribute('aria-busy');
+            link.textContent = originalLabel;
+            section.removeAttribute('aria-busy');
+        }
+    });
+
     content.addEventListener('submit', async (event) => {
         if (event.target.id !== 'discovery-filters') {
             return;
@@ -99,7 +158,7 @@
             }
 
             content.replaceChildren(...updated.childNodes);
-            initInterestCarousels(content);
+            initInterestCarousels(content, true);
             window.history.pushState(null, '', url);
             content.querySelector('#discovery-results').focus();
         } catch (error) {

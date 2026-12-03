@@ -71,7 +71,6 @@ require __DIR__ . '/../app/views/partials/header.php';
         <?php if ($isOwner): ?>
             <div class="form-actions">
                 <a class="button" href="<?= e(app_url('edit-profile.php')) ?>">Edit profile</a>
-                <a class="button button-secondary" href="<?= e(app_url('interest-map.php')) ?>">Edit Interest Map</a>
             </div>
         <?php endif; ?>
     </div>
@@ -155,8 +154,18 @@ $hasText = array_filter(array_map(static fn (string $field) => $profile[$field],
                 <?php $interestNumber++; ?>
                 <?php $interestHeadingId = 'interest-card-heading-' . $cardIndex; ?>
                 <article class="interest-card" aria-labelledby="<?= e($interestHeadingId) ?>">
-                    <p class="interest-card-kicker">Interest <?= e(str_pad((string) $interestNumber, 2, '0', STR_PAD_LEFT)) ?></p>
-                    <h3 id="<?= e($interestHeadingId) ?>"><?= e($interestCard['interest']) ?></h3>
+                    <div class="interest-card-header">
+                        <div>
+                            <p class="interest-card-kicker">Interest <?= e(str_pad((string) $interestNumber, 2, '0', STR_PAD_LEFT)) ?></p>
+                            <h3 id="<?= e($interestHeadingId) ?>"><?= e($interestCard['interest']) ?></h3>
+                        </div>
+                        <?php if ($isOwner): ?>
+                            <a class="button button-secondary interest-card-edit"
+                                href="<?= e(app_url('interest-map.php?card=' . $cardIndex)) ?>">
+                                Edit Interest Map
+                            </a>
+                        <?php endif; ?>
+                    </div>
                     <?php if ($interestCard['tags'] !== []): ?>
                         <ul class="tag-list" aria-label="Tags for this interest">
                             <?php foreach ($interestCard['tags'] as $tag): ?>

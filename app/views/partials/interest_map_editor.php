@@ -65,7 +65,8 @@ $renderCustomSkillEditor = static function (string $skillField, string $name): v
     <legend>Interest Map</legend>
     <p class="muted">Add the things you care about. Each interest can have its own tags, skills and collaboration style.</p>
 
-    <div class="interest-editor" data-interest-editor>
+    <div class="interest-editor" data-interest-editor
+        data-single-card="<?= ($editingSingleCard ?? false) ? 'true' : 'false' ?>">
         <?php foreach ($interestCards as $cardIndex => $card): ?>
             <?php
             $cardPrefix = 'interest_cards[' . $cardIndex . ']';
@@ -168,7 +169,9 @@ $renderCustomSkillEditor = static function (string $skillField, string $name): v
         <?php endforeach; ?>
     </div>
 
-    <button class="button button-secondary add-interest-button" type="button" data-add-interest>
-        Add interest
-    </button>
+    <?php if (!($editingSingleCard ?? false)): ?>
+        <button class="button button-secondary add-interest-button" type="button" data-add-interest>
+            Add interest
+        </button>
+    <?php endif; ?>
 </fieldset>
