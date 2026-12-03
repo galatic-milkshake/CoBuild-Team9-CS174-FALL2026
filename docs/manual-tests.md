@@ -20,7 +20,7 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 
 | ID | Test | Expected result |
 | --- | --- | --- |
-| AUTH-01 | Register with a valid email and password | A new account is created and the user receives a success response. |
+| AUTH-01 | Register with a valid email and password, then log in | A new account is created and the user is sent to the login page. After logging in, they land on **Create your profile** (not the dashboard). |
 | AUTH-02 | Register with an existing email | Registration is rejected without creating a duplicate user. |
 | AUTH-03 | Register with an invalid email | Server-side validation rejects the request. |
 | AUTH-04 | Register with a short password | Server-side validation rejects the request. |
@@ -71,7 +71,7 @@ Log in as a demo account from `seed.sql` unless the test says otherwise. Demo us
 | PROF-16 | Set a user's `is_active` to 0 and open their profile | 404; disabled users' profiles are hidden. |
 | PROF-17 | After the connections module is merged, accept a connection between Maya and Daniel; as Maya open `profile.php?id=2` | Daniel's contact email is now shown. |
 | PROF-18 | Untick all skills and interests and save | The profile shows "None listed."; the old rows are deleted. |
-| PROF-19 | Log in as a new account with no profile and open the dashboard | The **Your profile** section says the profile is not created yet and links to **Create your profile**. |
+| PROF-19 | Log in as an account with no profile, then open Dashboard, Discover, Saved, or Connections | Login lands on **Create your profile**, and each page redirects back there with "Please complete your profile to continue." There is no **Cancel** button, and the navbar shows only **Log out**. Saving with a blank display name is rejected; saving with no interests succeeds. |
 | PROF-20 | Log in as Maya and open the dashboard | The section shows "Maya Chen", her headline, "2 skills offered", "2 skills wanted", "2 interests", the contact visibility, and **View profile** / **Edit profile** links. |
 
 ## Connections and Messaging Tests

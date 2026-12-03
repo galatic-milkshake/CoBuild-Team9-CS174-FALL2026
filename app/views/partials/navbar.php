@@ -4,7 +4,18 @@ declare(strict_types=1);
 // Provides the shared navigation menu.
 // Add or remove links here when a module is added or cut.
 $navIsLoggedIn = is_logged_in();
-$navItems = $navIsLoggedIn
+
+// A signed-in user without a profile only sees Log out until the profile is saved.
+$navNeedsProfile = false;
+if ($navIsLoggedIn && isset($pdo) && $pdo instanceof PDO) {
+    require_once __DIR__ . '/../../repositories/profile_repository.php';
+    $navNeedsProfile = find_profile($pdo, (int) current_user_id()) === null;
+}
+
+$navHomePath = $navNeedsProfile ? 'edit-profile.php' : 'dashboard.php';
+$navItems = $navNeedsProfile
+    ? []
+    : ($navIsLoggedIn
     ? [
         'dashboard.php' => 'Dashboard',
         'discover.php' => 'Discover',
@@ -15,7 +26,7 @@ $navItems = $navIsLoggedIn
     : [
         'login.php' => 'Log in',
         'register.php' => 'Register',
-    ];
+    ]);
 $navCurrentPage = basename((string) ($_SERVER['SCRIPT_NAME'] ?? ''));
 
 // "My profile" is only the current page when viewing your own profile.
@@ -30,7 +41,7 @@ if (
 ?>
 <header class="site-header" data-site-header>
     <nav class="container navbar" aria-label="Main navigation">
-        <a class="brand" href="<?= e(app_url($navIsLoggedIn ? 'dashboard.php' : '')) ?>">CoBuild</a>
+        <a class="brand" href="<?= e(app_url($navIsLoggedIn ? $navHomePath : '')) ?>">CoBuild</a>
         <button
             class="nav-toggle"
             type="button"

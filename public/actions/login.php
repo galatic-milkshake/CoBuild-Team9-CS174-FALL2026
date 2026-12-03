@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/../../app/bootstrap.php';
 require_once __DIR__ . '/../../app/repositories/user_repository.php';
+require_once __DIR__ . '/../../app/repositories/profile_repository.php';
 
 if (!request_method_is('POST')) {
     abort_request(405, 'Method not allowed.');
@@ -40,6 +41,11 @@ try {
     update_last_login($pdo, $userId);
 } catch (PDOException $exception) {
     error_log('Updating last login failed: ' . $exception->getMessage());
+}
+
+if (find_profile($pdo, $userId) === null) {
+    set_flash_message('info', 'Please complete your profile to continue.');
+    redirect_to('edit-profile.php');
 }
 
 set_flash_message('success', 'Welcome back.');

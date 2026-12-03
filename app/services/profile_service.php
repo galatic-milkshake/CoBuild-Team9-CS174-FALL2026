@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 // Validates profile form input and decides who may see contact details.
+require_once __DIR__ . '/../repositories/profile_repository.php';
 
 const PROFILE_COLLABORATION_TYPES = [
     'cofounder' => 'Co-founder',
@@ -36,6 +37,22 @@ const PROFILE_MAX_INTEREST_CARDS = 10;
 const PROFILE_MAX_INTEREST_LENGTH = 50;
 const PROFILE_MAX_TAG_LENGTH = 40;
 const PROFILE_MAX_SKILL_LENGTH = 50;
+
+/**
+ * Sends a signed-in user without a profile to the profile form.
+ *
+ * New accounts must fill in the required profile fields before using the
+ * rest of the site. Interests stay optional.
+ */
+function require_completed_profile(PDO $pdo, int $userId): void
+{
+    if (find_profile($pdo, $userId) !== null) {
+        return;
+    }
+
+    set_flash_message('info', 'Please complete your profile to continue.');
+    redirect_to('edit-profile.php');
+}
 
 /**
  * Returns the display label for a stored option value, or '' when unset.

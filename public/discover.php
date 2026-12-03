@@ -6,6 +6,7 @@ require_once __DIR__ . '/../app/repositories/discovery_repository.php';
 require_once __DIR__ . '/../app/services/discovery_service.php';
 
 $userId = require_discovery_viewer($pdo);
+require_completed_profile($pdo, $userId);
 $options = discovery_filter_options($pdo);
 $morePages = validate_discovery_more($_GET);
 [$filters, , $errors] = validate_discovery_filters($_GET, $options);

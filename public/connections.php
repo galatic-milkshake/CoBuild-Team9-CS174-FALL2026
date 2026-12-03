@@ -6,8 +6,10 @@ require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/connection_repository.php';
 require_once __DIR__ . '/../app/repositories/message_repository.php';
 require_once __DIR__ . '/../app/services/connection_service.php';
+require_once __DIR__ . '/../app/services/profile_service.php';
 
 $userId = require_login();
+require_completed_profile($pdo, $userId);
 $incomingRequests = list_incoming_connection_requests($pdo, $userId);
 $outgoingRequests = list_outgoing_connection_requests($pdo, $userId);
 $acceptedConnections = list_accepted_connections($pdo, $userId);

@@ -14,6 +14,8 @@ if ($user === null || !(bool) $user['is_active']) {
     redirect_to('login.php');
 }
 
+require_completed_profile($pdo, $userId);
+
 $pageTitle = 'Dashboard';
 require __DIR__ . '/../app/views/partials/header.php';
 ?>
