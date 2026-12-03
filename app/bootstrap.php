@@ -51,12 +51,19 @@ try {
     require_once __DIR__ . '/core/auth.php';
     require_once __DIR__ . '/core/csrf.php';
     require_once __DIR__ . '/core/validation.php';
+    require_once __DIR__ . '/core/migrations.php';
 
     $pdo = create_pdo($config['database']);
+    $missingMigrations = missing_migrations($pdo);
 } catch (Throwable $exception) {
     error_log('Application bootstrap failed: ' . (string) $exception);
     http_response_code(500);
     header('Content-Type: text/plain; charset=UTF-8');
     echo 'Service unavailable';
     exit;
+}
+
+// Code deployed before its database migration: explain instead of crashing.
+if ($missingMigrations !== []) {
+    respond_migration_required($missingMigrations);
 }
