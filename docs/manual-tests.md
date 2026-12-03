@@ -46,6 +46,11 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 | CORE-03 | Submit text containing HTML characters | Rendered output is escaped and does not execute as HTML or JavaScript. |
 | CORE-04 | Trigger a redirect helper | The browser receives an internal application redirect. |
 | CORE-05 | Set and consume a flash message | The message appears once and is removed after it is consumed. |
+| CORE-06 | Create a database from `schema.sql` + `seed.sql` and open any page | Pages load normally; `SELECT * FROM schema_migrations` lists every file in `database/migrations/`. |
+| CORE-07 | Use a database without the `schema_migrations` table (created before migrations were tracked) and open any page | HTTP `503` page "CoBuild is being updated" naming `000_create_schema_migrations.sql`; no SQL error or stack trace. |
+| CORE-08 | Repeat CORE-07 with a JSON request (e.g. the Save button on Discover) | JSON `503` with `"ok": false` and an "is being updated" message. |
+| CORE-09 | Run the missing migration from CORE-07, then reload | Pages load normally. Running the same migration again fails with "Duplicate entry" and changes nothing. |
+| CORE-10 | Run `php tests/migrations.php` | "Migration checks passed". Adding a migration file without updating `schema.sql` or `REQUIRED_MIGRATIONS` makes it fail with a message saying what to add. |
 
 ## Profile Tests
 

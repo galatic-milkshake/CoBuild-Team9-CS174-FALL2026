@@ -290,3 +290,20 @@ INSERT IGNORE INTO interests (name) VALUES
     ('Social Impact'),
     ('Sports and Fitness'),
     ('Travel');
+
+-- ---------------------------------------------------------------------------
+-- Migration tracking
+-- ---------------------------------------------------------------------------
+-- Records which files in database/migrations/ a database already includes.
+-- This file always describes the newest schema, so a new database is marked
+-- with every migration. When you add a migration, add its name to this list.
+-- See database/migrations/README.md.
+CREATE TABLE IF NOT EXISTS schema_migrations (
+    version VARCHAR(100) PRIMARY KEY,
+    applied_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
+INSERT IGNORE INTO schema_migrations (version) VALUES
+    ('000_create_schema_migrations');

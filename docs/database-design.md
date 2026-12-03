@@ -2,6 +2,8 @@
 
 This document defines the shared database contract for the MVP. Feature branches should use these table names and relationship rules unless the team agrees on a documented change first.
 
+Every agreed change ships as a numbered file in `database/migrations/` and is recorded in the `schema_migrations` table. The app refuses to run against a database that is missing a migration it needs. See [database/migrations/README.md](../database/migrations/README.md) and the deploy checklist in [deployment.md](deployment.md).
+
 ## Users
 
 The `users` table stores authentication and account-status data. Profile information belongs in `profiles` and its association tables.
