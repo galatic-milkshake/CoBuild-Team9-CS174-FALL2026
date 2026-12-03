@@ -46,24 +46,20 @@ if ($profile === null) {
     exit;
 }
 
-$skills = find_profile_skills($pdo, $profileUserId);
-$interests = find_profile_interests($pdo, $profileUserId);
+$skillOptions = list_skills($pdo);
+$interestCards = find_profile_interest_cards($pdo, $profileUserId);
 $showContact = can_view_contact_info($pdo, $profile, $viewerId);
 $connectionState = $isOwner ? 'self' : connection_state($pdo, $viewerId, $profileUserId);
 
-$summaryTags = array_filter([
-    profile_option_label(PROFILE_COLLABORATION_TYPES, $profile['collaboration_type']),
-    profile_option_label(PROFILE_TIME_COMMITMENTS, $profile['time_commitment']),
-    profile_option_label(PROFILE_WORK_MODES, $profile['work_mode']),
-]);
 $location = implode(' · ', array_filter([$profile['campus'], $profile['city']]));
 
 $pageTitle = $profile['display_name'];
 require __DIR__ . '/../app/views/partials/header.php';
 ?>
-<section class="card">
+<section class="card profile-intro-card">
     <div class="page-header">
         <div>
+            <p class="profile-intro-kicker">Nice to meet you</p>
             <h1 class="profile-name"><?= e($profile['display_name']) ?></h1>
             <?php if ($profile['headline'] !== null): ?>
                 <p class="profile-headline"><?= e($profile['headline']) ?></p>
@@ -73,17 +69,12 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php endif; ?>
         </div>
         <?php if ($isOwner): ?>
-            <a class="button" href="<?= e(app_url('edit-profile.php')) ?>">Edit profile</a>
+            <div class="form-actions">
+                <a class="button" href="<?= e(app_url('edit-profile.php')) ?>">Edit profile</a>
+                <a class="button button-secondary" href="<?= e(app_url('interest-map.php')) ?>">Edit Interest Map</a>
+            </div>
         <?php endif; ?>
     </div>
-
-    <?php if ($summaryTags !== []): ?>
-        <ul class="tag-list" aria-label="Collaboration summary">
-            <?php foreach ($summaryTags as $tag): ?>
-                <li class="tag tag-primary"><?= e($tag) ?></li>
-            <?php endforeach; ?>
-        </ul>
-    <?php endif; ?>
 </section>
 
 <?php if (!$isOwner): ?>
@@ -127,71 +118,110 @@ $textSections = [
 $hasText = array_filter(array_map(static fn (string $field) => $profile[$field], array_keys($textSections)));
 ?>
 <?php if ($hasText !== []): ?>
-    <section class="card">
+    <details class="card profile-more">
+        <summary>More about <?= e($profile['display_name']) ?></summary>
+        <div class="profile-more-content">
         <?php foreach ($textSections as $field => $heading): ?>
             <?php if ($profile[$field] !== null): ?>
                 <h2><?= e($heading) ?></h2>
                 <p class="profile-text"><?= e($profile[$field]) ?></p>
             <?php endif; ?>
         <?php endforeach; ?>
-    </section>
+        </div>
+    </details>
 <?php endif; ?>
 
-<section class="card">
-    <div class="profile-grid">
+<section class="card profile-interest-map" aria-labelledby="interest-map-heading">
+    <div class="section-heading">
         <div>
-            <h2>Skills offered</h2>
-            <?php if ($skills['offered'] === []): ?>
-                <p class="muted">None listed.</p>
-            <?php else: ?>
-                <ul class="tag-list">
-                    <?php foreach ($skills['offered'] as $skillName): ?>
-                        <li class="tag"><?= e($skillName) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
+            <h2 id="interest-map-heading">Interest map</h2>
+            <p class="muted">Explore the focus areas behind <?= e($profile['display_name']) ?>’s profile.</p>
         </div>
-        <div>
-            <h2>Looking for</h2>
-            <?php if ($skills['wanted'] === []): ?>
-                <p class="muted">None listed.</p>
-            <?php else: ?>
-                <ul class="tag-list">
-                    <?php foreach ($skills['wanted'] as $skillName): ?>
-                        <li class="tag"><?= e($skillName) ?></li>
-                    <?php endforeach; ?>
-                </ul>
-            <?php endif; ?>
-        </div>
+        <?php if ($isOwner): ?>
+            <a class="button button-secondary interest-count-action" href="<?= e(app_url('interest-map.php')) ?>">
+                <span aria-hidden="true">+</span> Add Interest
+            </a>
+        <?php elseif ($interestCards !== []): ?>
+            <span class="interest-count"><?= count($interestCards) ?> <?= count($interestCards) === 1 ? 'interest' : 'interests' ?></span>
+        <?php endif; ?>
     </div>
 
-    <h2>Interests</h2>
-    <?php if ($interests === []): ?>
-        <p class="muted">None listed.</p>
+    <?php if ($interestCards === []): ?>
+        <p class="muted">No interests listed yet.</p>
     <?php else: ?>
-        <ul class="tag-list">
-            <?php foreach ($interests as $interestName): ?>
-                <li class="tag"><?= e($interestName) ?></li>
+        <div class="interest-card-grid">
+            <?php $interestNumber = 0; ?>
+            <?php foreach ($interestCards as $cardIndex => $interestCard): ?>
+                <?php $interestNumber++; ?>
+                <?php $interestHeadingId = 'interest-card-heading-' . $cardIndex; ?>
+                <article class="interest-card" aria-labelledby="<?= e($interestHeadingId) ?>">
+                    <p class="interest-card-kicker">Interest <?= e(str_pad((string) $interestNumber, 2, '0', STR_PAD_LEFT)) ?></p>
+                    <h3 id="<?= e($interestHeadingId) ?>"><?= e($interestCard['interest']) ?></h3>
+                    <?php if ($interestCard['tags'] !== []): ?>
+                        <ul class="tag-list" aria-label="Tags for this interest">
+                            <?php foreach ($interestCard['tags'] as $tag): ?>
+                                <li class="tag"><?= e($tag) ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
+                    <div class="interest-card-skills">
+                        <div>
+                            <h4>Skills offered</h4>
+                            <?php if ($interestCard['offered_skills'] === []): ?>
+                                <p class="muted">None listed.</p>
+                            <?php else: ?>
+                                <ul class="skill-bullet-list">
+                                    <?php foreach ($interestCard['offered_skills'] as $skillId): ?>
+                                        <?php if (isset($skillOptions[$skillId])): ?>
+                                            <li><?= e($skillOptions[$skillId]) ?></li>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        </div>
+                        <div>
+                            <h4>Looking for</h4>
+                            <?php if ($interestCard['wanted_skills'] === []): ?>
+                                <p class="muted">None listed.</p>
+                            <?php else: ?>
+                                <ul class="skill-bullet-list">
+                                    <?php foreach ($interestCard['wanted_skills'] as $skillId): ?>
+                                        <?php if (isset($skillOptions[$skillId])): ?>
+                                            <li><?= e($skillOptions[$skillId]) ?></li>
+                                        <?php endif; ?>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                    <dl class="interest-card-details interest-card-collaboration">
+                        <div>
+                            <dt>How they want to collaborate</dt>
+                            <dd><?= e(profile_option_label(PROFILE_COLLABORATION_TYPES, $interestCard['collaboration_type']) ?: 'Not specified') ?></dd>
+                        </div>
+                        <div>
+                            <dt>Time commitment</dt>
+                            <dd><?= e(profile_option_label(PROFILE_TIME_COMMITMENTS, $interestCard['time_commitment']) ?: 'Not specified') ?></dd>
+                        </div>
+                        <div>
+                            <dt>Work mode</dt>
+                            <dd><?= e(profile_option_label(PROFILE_WORK_MODES, $interestCard['work_mode']) ?: 'Not specified') ?></dd>
+                        </div>
+                        <?php if ($interestCard['availability'] !== null): ?>
+                            <div>
+                                <dt>Availability</dt>
+                                <dd><?= e($interestCard['availability']) ?></dd>
+                            </div>
+                        <?php endif; ?>
+                    </dl>
+                    <?php if ($interestCard['working_preferences'] !== null): ?>
+                        <p class="interest-card-preferences"><?= e($interestCard['working_preferences']) ?></p>
+                    <?php endif; ?>
+                </article>
             <?php endforeach; ?>
-        </ul>
+        </div>
     <?php endif; ?>
 </section>
-
-<?php if ($profile['availability'] !== null || $profile['working_preferences'] !== null): ?>
-    <section class="card">
-        <h2>Working style</h2>
-        <dl class="detail-list">
-            <?php if ($profile['availability'] !== null): ?>
-                <dt>Availability</dt>
-                <dd><?= e($profile['availability']) ?></dd>
-            <?php endif; ?>
-            <?php if ($profile['working_preferences'] !== null): ?>
-                <dt>Preferences</dt>
-                <dd class="profile-text"><?= e($profile['working_preferences']) ?></dd>
-            <?php endif; ?>
-        </dl>
-    </section>
-<?php endif; ?>
 
 <section class="card">
     <h2>Contact</h2>

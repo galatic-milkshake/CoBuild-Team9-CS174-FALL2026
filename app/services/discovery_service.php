@@ -76,12 +76,27 @@ function discovery_card_data(PDO $pdo, int $viewerId, array $candidates): array
     $viewer = find_profile($pdo, $viewerId);
     $viewerSkills = find_profile_skills($pdo, $viewerId);
     $viewerInterests = find_profile_interests($pdo, $viewerId);
+    $skillOptions = list_skills($pdo);
 
     foreach ($candidates as &$candidate) {
         $id = (int) $candidate['user_id'];
         $skills = find_profile_skills($pdo, $id);
         $interests = find_profile_interests($pdo, $id);
+        $interestCards = find_profile_interest_cards($pdo, $id);
+        foreach ($interestCards as &$interestCard) {
+            $interestCard['offered_skill_names'] = array_values(array_filter(array_map(
+                static fn (int $skillId): ?string => $skillOptions[$skillId] ?? null,
+                $interestCard['offered_skills']
+            )));
+            $interestCard['wanted_skill_names'] = array_values(array_filter(array_map(
+                static fn (int $skillId): ?string => $skillOptions[$skillId] ?? null,
+                $interestCard['wanted_skills']
+            )));
+        }
+        unset($interestCard);
+        $candidate['interest_cards'] = $interestCards;
         $candidate['offered_skills'] = $skills['offered'];
+        $candidate['wanted_skills'] = $skills['wanted'];
         $candidate['interests'] = $interests;
         $candidate['reasons'] = compatibility_reasons($viewer, $candidate, $viewerSkills, $skills, $viewerInterests, $interests);
     }

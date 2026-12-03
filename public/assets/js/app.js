@@ -34,6 +34,57 @@
         });
     }
 
+    let activeProfileModal = null;
+    let activeProfileModalTrigger = null;
+
+    const closeProfileModal = () => {
+        if (!activeProfileModal) {
+            return;
+        }
+
+        activeProfileModal.close();
+        activeProfileModal = null;
+        activeProfileModalTrigger?.focus();
+        activeProfileModalTrigger = null;
+    };
+
+    document.addEventListener('click', (event) => {
+        const targetElement = event.target instanceof Element ? event.target : null;
+        const trigger = targetElement?.closest('[data-profile-modal-trigger]');
+        if (trigger) {
+            const target = trigger.getAttribute('data-modal-target');
+            const dialog = target ? document.querySelector(target) : null;
+            if (typeof HTMLDialogElement === 'undefined'
+                || !(dialog instanceof HTMLDialogElement)
+                || typeof dialog.showModal !== 'function') {
+                return;
+            }
+
+            event.preventDefault();
+            activeProfileModal = dialog;
+            activeProfileModalTrigger = trigger;
+            dialog.showModal();
+            dialog.querySelector('[data-profile-modal-close]')?.focus();
+            return;
+        }
+
+        if (targetElement?.closest('[data-profile-modal-close]')) {
+            closeProfileModal();
+            return;
+        }
+
+        if (activeProfileModal && event.target === activeProfileModal) {
+            closeProfileModal();
+        }
+    });
+
+    document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && activeProfileModal) {
+            event.preventDefault();
+            closeProfileModal();
+        }
+    });
+
     // Filtered results replace the cards, so listen on a stable ancestor.
     if (window.fetch) {
         document.addEventListener('submit', async (event) => {
