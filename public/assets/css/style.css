@@ -1116,62 +1116,76 @@ button.suggestion-chip:focus-visible {
     height: 100%;
 }
 
-.discovery-filter-card {
-    margin: 1.25rem 0 2rem;
-    overflow: hidden;
+/* Filters: a gold-text button next to "Results" opens the filter panel below it. */
+.discovery-results-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem 1rem;
+    margin-bottom: 1rem;
+}
+
+.discovery-results-header h2 {
+    margin: 0;
+}
+
+.button-filter {
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border-color: #efdc95;
+    background: var(--color-surface);
+    box-shadow: none;
+    color: var(--color-link);
+}
+
+.button-filter:hover,
+.button-filter:focus,
+.button-filter[aria-expanded="true"] {
+    border-color: var(--color-link);
+    background: #fdf9ea;
+    box-shadow: none;
+    color: var(--color-link-hover);
+}
+
+/* White on the link gold keeps 4.9:1. */
+.filter-count {
+    min-width: 1.35rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--color-link);
+    color: #fff;
+    font-size: var(--text-label);
+    line-height: 1.4;
+    text-align: center;
+}
+
+.discovery-filter-panel {
+    margin: 0 0 1.75rem;
     border: 1px solid var(--color-border-strong);
     border-radius: var(--radius);
     background: var(--color-surface);
     box-shadow: var(--shadow-xs);
+    animation: filter-panel-in 220ms var(--ease-out);
 }
 
-.discovery-filter-summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1.25rem;
-    background: linear-gradient(135deg, #f5f5ff 0%, #fff 72%, #fff5ef 100%);
-    cursor: pointer;
-    list-style: none;
+@keyframes filter-panel-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to { opacity: 1; transform: none; }
 }
 
-.discovery-filter-summary::-webkit-details-marker {
-    display: none;
-}
-
-.discovery-filter-summary::after {
-    flex: 0 0 auto;
-    width: 2rem;
-    height: 2rem;
-    border: 1px solid var(--color-border-strong);
-    border-radius: 50%;
-    /* Plus drawn from two bars; the vertical bar folds away to leave a minus when open. */
-    background:
-        linear-gradient(var(--color-primary), var(--color-primary)) center / 0.75rem 1.5px no-repeat,
-        linear-gradient(var(--color-primary), var(--color-primary)) center / 1.5px 0.75rem no-repeat;
-    content: '';
-    transition: background-size 280ms var(--ease-out-expo), transform 280ms var(--ease-out-expo), border-color var(--transition);
-}
-
-.discovery-filter-card[open] .discovery-filter-summary {
-    border-bottom: 1px solid var(--color-border);
-}
-
-.discovery-filter-card[open] .discovery-filter-summary::after,
 .discovery-interest-section[open] > summary::after {
     background-size: 0.75rem 1.5px, 1.5px 0;
     transform: rotate(180deg);
 }
 
-.discovery-filter-summary:hover::after,
 .discovery-interest-section > summary:hover::after {
     border-color: var(--color-primary);
 }
 
 /* Panels open by growing to their content height, then fading the content in.
    Browsers without ::details-content drop these rules and open instantly. */
-.discovery-filter-card::details-content,
 .discovery-interest-section::details-content,
 .profile-more::details-content {
     block-size: 0;
@@ -1183,7 +1197,6 @@ button.suggestion-chip:focus-visible {
         content-visibility 220ms allow-discrete;
 }
 
-.discovery-filter-card[open]::details-content,
 .discovery-interest-section[open]::details-content,
 .profile-more[open]::details-content {
     block-size: auto;
@@ -1192,24 +1205,6 @@ button.suggestion-chip:focus-visible {
         block-size 380ms var(--ease-out-expo),
         opacity 280ms var(--ease-out) 80ms,
         content-visibility 380ms allow-discrete;
-}
-
-.discovery-filter-kicker {
-    display: block;
-    margin-bottom: 0.25rem;
-    color: var(--color-primary-dark);
-    font-size: var(--text-label);
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-}
-
-.discovery-filter-title {
-    display: block;
-    color: var(--color-text);
-    font-size: var(--text-panel);
-    font-weight: 700;
-    letter-spacing: -0.035em;
 }
 
 .discovery-filter-form {
@@ -1368,6 +1363,7 @@ button.suggestion-chip:focus-visible {
 }
 
 .discover-category-tile:hover,
+.discover-category-tile:focus,
 .discover-category-tile:focus-visible {
     color: var(--color-text);
     box-shadow: var(--shadow-xs);
@@ -2564,7 +2560,6 @@ button.suggestion-chip:focus-visible {
 
     /* `*` does not reach ::details-content, so panels need their own rule:
        content fades in place instead of the panel growing. */
-    .discovery-filter-card::details-content,
     .discovery-interest-section::details-content,
     .profile-more::details-content {
         transition: opacity 200ms var(--ease-out), content-visibility 200ms allow-discrete !important;

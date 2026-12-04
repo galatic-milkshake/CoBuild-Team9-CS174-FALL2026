@@ -65,47 +65,57 @@ require __DIR__ . '/../app/views/partials/header.php';
 <p><a href="<?= e(app_url('connections.php#saved-profiles')) ?>">View saved profiles</a></p>
 
 <div id="discovery-content">
-    <details class="discovery-filter-card" <?= $filters !== [] || $errors !== [] ? 'open' : '' ?>>
-        <summary class="discovery-filter-summary">
-            <span>
-                <span class="discovery-filter-kicker">Refine results</span>
-                <span class="discovery-filter-title">Filters</span>
-            </span>
-        </summary>
-        <form id="discovery-filters" class="form discovery-filter-form" method="get"
-            action="<?= e(app_url('discover.php')) ?>">
-            <?php if ($selectedCategory !== null): ?>
-                <input type="hidden" name="category" value="<?= e($selectedCategory) ?>">
-            <?php endif; ?>
-            <div class="field-row">
-                <?php foreach ($options as $key => [$label, $choices]): ?>
-                    <div class="field">
-                        <label for="filter-<?= e($key) ?>"><?= e($label) ?></label>
-                        <select id="filter-<?= e($key) ?>" name="<?= e($key) ?>">
-                            <option value="">Any</option>
-                            <?php foreach ($choices as $value => $name): ?>
-                                <option value="<?= e($value) ?>" <?= ($filters[$key] ?? null) === $value ? 'selected' : '' ?>>
-                                    <?= e($name) ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                    </div>
-                <?php endforeach; ?>
-                <div class="field">
-                    <label for="filter-location">Campus or city</label>
-                    <input id="filter-location" type="text" name="location" maxlength="100"
-                        value="<?= e($filters['location'] ?? '') ?>">
-                </div>
-            </div>
-            <div class="form-actions">
-                <button class="button" type="submit">Apply filters</button>
-                <a href="<?= e(app_url('discover.php')) ?>">Clear filters</a>
-            </div>
-        </form>
-    </details>
-
     <section id="discovery-results" aria-labelledby="discovery-results-heading" tabindex="-1">
-        <h2 id="discovery-results-heading">Results</h2>
+        <?php $filtersOpen = $filters !== [] || $errors !== []; ?>
+        <div class="discovery-results-header">
+            <h2 id="discovery-results-heading">Results</h2>
+            <button class="button button-filter" type="button" data-filter-toggle
+                aria-controls="discovery-filter-panel" aria-expanded="<?= $filtersOpen ? 'true' : 'false' ?>">
+                <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24">
+                    <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v6l-4 2v-8z"/>
+                </svg>
+                Filters
+                <?php if ($filters !== []): ?>
+                    <span class="filter-count" aria-label="<?= e(count($filters) . ' active') ?>"><?= count($filters) ?></span>
+                <?php endif; ?>
+            </button>
+        </div>
+
+        <div id="discovery-filter-panel" class="discovery-filter-panel" <?= $filtersOpen ? '' : 'hidden' ?>>
+            <form id="discovery-filters" class="form discovery-filter-form" method="get"
+                action="<?= e(app_url('discover.php')) ?>">
+                <?php if ($selectedCategory !== null): ?>
+                    <input type="hidden" name="category" value="<?= e($selectedCategory) ?>">
+                <?php endif; ?>
+                <div class="field-row">
+                    <?php foreach ($options as $key => [$label, $choices]): ?>
+                        <div class="field">
+                            <label for="filter-<?= e($key) ?>"><?= e($label) ?></label>
+                            <select id="filter-<?= e($key) ?>" name="<?= e($key) ?>">
+                                <option value="">Any</option>
+                                <?php foreach ($choices as $value => $name): ?>
+                                    <option value="<?= e($value) ?>" <?= ($filters[$key] ?? null) === $value ? 'selected' : '' ?>>
+                                        <?= e($name) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                    <?php endforeach; ?>
+                    <div class="field">
+                        <label for="filter-location">Campus or city</label>
+                        <input id="filter-location" type="text" name="location" maxlength="100"
+                            value="<?= e($filters['location'] ?? '') ?>">
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button class="button" type="submit">Apply filters</button>
+                    <a href="<?= e(app_url('discover.php')) ?>">Clear filters</a>
+                </div>
+            </form>
+        </div>
+        <?php // Without JavaScript the Filters button cannot open the panel, so show it. ?>
+        <noscript><style>#discovery-filter-panel[hidden] { display: block; }</style></noscript>
+
         <?php if ($errors !== []): ?>
             <ul role="alert">
                 <?php foreach ($errors as $error): ?>
@@ -193,7 +203,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                         . ($isSelected ? '#discover-categories' : '#discover-category-results');
                     ?>
                     <li>
-                        <a class="discover-category-tile discover-category-<?= e($categoryKey) ?>"
+                        <a class="discover-category-tile discover-category-<?= e($categoryKey) ?>" data-category-link
                             href="<?= e($categoryHref) ?>"
                             <?= $isSelected ? 'aria-current="true"' : '' ?>>
                             <span class="discover-category-name"><?= e($category['label']) ?></span>
@@ -216,7 +226,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                             <h3 class="discovery-interest-title" id="discover-category-results-heading">
                                 <?= e($categorySection['label']) ?>
                             </h3>
-                            <a class="discovery-category-close"
+                            <a class="discovery-category-close" data-category-link
                                 href="<?= e(app_url('discover.php' . ($filters === [] ? '' : '?' . http_build_query($filters))) . '#discover-categories') ?>"
                                 aria-label="<?= e('Close ' . $categorySection['label']) ?>" title="Close category">
                                 <span aria-hidden="true">&times;</span>
@@ -242,7 +252,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 ];
                                 ?>
                                 <p class="discovery-more-actions">
-                                    <a class="button button-secondary"
+                                    <a class="button button-secondary" data-category-link
                                         href="<?= e(app_url('discover.php?' . http_build_query($nextCategoryQuery)) . '#discover-category-results') ?>">
                                         Find more in <?= e($categorySection['label']) ?>
                                     </a>
