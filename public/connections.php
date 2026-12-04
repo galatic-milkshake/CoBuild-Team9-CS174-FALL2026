@@ -114,7 +114,7 @@ require __DIR__ . '/../app/views/partials/header.php';
     <?php endif; ?>
 </section>
 
-<section class="card" aria-labelledby="saved-heading">
+<section class="card connections-saved" id="saved-profiles" aria-labelledby="saved-heading">
     <h2 id="saved-heading">Saved profiles</h2>
     <?php if ($savedProfiles === []): ?>
         <p class="muted">You haven’t saved any profiles yet.</p>

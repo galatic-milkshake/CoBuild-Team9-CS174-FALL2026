@@ -14,7 +14,8 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
         $modalId = 'profile-detail-' . $id . '-' . ($cardIdSuffix ?? 'default');
         $modalHeadingId = $modalId . '-heading';
         $candidateHeadingId = 'candidate-' . $id . '-' . ($cardIdSuffix ?? 'default');
-        $areaSchool = implode(' · ', array_filter([$card['campus'], $card['city']]));
+        // Matches the "Area / school" label: city first, then campus.
+        $areaSchool = implode(' · ', array_filter([$card['city'], $card['campus']]));
         $timeCommitment = profile_option_label(PROFILE_TIME_COMMITMENTS, $card['time_commitment']);
         $interestCards = $card['interest_cards'] ?? [];
         $saved = (bool) $card['is_saved'];

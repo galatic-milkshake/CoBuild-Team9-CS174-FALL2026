@@ -20,6 +20,8 @@
     --color-link: #806703;
     --color-link-hover: #6a5503;
     --color-iris-dark: #4a40b8;
+    /* Bright mustard yellow used in the page glow, progress bar and logo hover. */
+    --color-yellow: #e0b419;
     --color-accent: #ff7a59;
     --color-accent-soft: #fff0eb;
     --color-success-bg: #ecfbf3;
@@ -34,8 +36,22 @@
     --shadow-xs: 0 2px 10px rgba(31, 31, 58, 0.04);
     --shadow: 0 18px 50px rgba(39, 39, 77, 0.08);
     --shadow-hover: 0 24px 62px rgba(39, 39, 77, 0.13);
-    --transition: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    /* Confident arrivals: panels opening, the profile modal, new results. */
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --transition: 220ms var(--ease-out);
+    /* Lets panels transition to and from height: auto where supported. */
+    interpolate-size: allow-keywords;
     --font: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    /* Type scale: one size per role. Map new text to a role instead of adding a value. */
+    --text-label: 0.75rem;      /* 12px uppercase eyebrows, kickers, dt labels, counts */
+    --text-small: 0.875rem;     /* 14px hints, tags, chips, meta, nav, footer */
+    --text-control: 0.9375rem;  /* 15px buttons, form labels */
+    --text-body: 1rem;          /* 16px reading text */
+    --text-lead: 1.0625rem;     /* 17px lead paragraphs, profile headline */
+    --text-title: 1.125rem;     /* 18px h3, h4, card and category names */
+    --text-panel: 1.35rem;      /* collapsible panel titles */
+    --text-section: clamp(1.5rem, 2.4vw, 1.85rem); /* h2: stays above panel titles on mobile */
     --content-width: 1080px;
 }
 
@@ -63,7 +79,7 @@ body {
         var(--color-bg);
     color: var(--color-text);
     font-family: var(--font);
-    font-size: 16px;
+    font-size: var(--text-body);
     line-height: 1.6;
 }
 
@@ -78,8 +94,8 @@ h3 {
 }
 
 h1 { font-size: clamp(2rem, 4vw, 3.35rem); }
-h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); }
-h3 { font-size: 1.1rem; }
+h2 { font-size: var(--text-section); }
+h3 { font-size: var(--text-title); }
 
 p {
     margin: 0 0 1rem;
@@ -193,9 +209,10 @@ textarea {
     font-size: 1.25em;
 }
 
+/* On hover "Build" turns the brand yellow; "Co" keeps its Iris Purple. */
 .brand:hover,
 .brand:focus-visible {
-    color: var(--color-primary);
+    color: var(--color-yellow);
     transform: translateY(-1px);
 }
 
@@ -220,7 +237,7 @@ textarea {
     border-radius: 999px;
     background: transparent;
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: var(--text-small);
     font-weight: 500;
     line-height: 1;
     text-decoration: none;
@@ -312,7 +329,7 @@ textarea {
     border-top: 1px solid var(--color-border);
     background: rgba(255, 255, 255, 0.66);
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: var(--text-small);
 }
 
 .site-footer p {
@@ -331,7 +348,7 @@ textarea {
     border: 1px solid currentColor;
     border-radius: var(--radius-sm);
     box-shadow: var(--shadow-xs);
-    animation: slide-in 300ms var(--transition) both;
+    animation: slide-in 300ms var(--ease-out) both;
 }
 
 .flash-success { border-color: #bdebd0; background: var(--color-success-bg); color: var(--color-success-text); }
@@ -380,7 +397,7 @@ textarea {
     border-radius: 999px;
     background: var(--color-iris);
     color: #fff;
-    font-size: 0.95rem;
+    font-size: var(--text-control);
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
@@ -451,7 +468,7 @@ textarea {
     display: block;
     margin-bottom: 0.45rem;
     color: var(--color-text);
-    font-size: 0.92rem;
+    font-size: var(--text-control);
     font-weight: 600;
 }
 
@@ -459,7 +476,7 @@ textarea {
     display: block;
     margin-top: 0.35rem;
     color: var(--color-muted);
-    font-size: 0.84rem;
+    font-size: var(--text-small);
 }
 
 .form input[type="text"],
@@ -524,7 +541,7 @@ textarea {
 .async-status {
     min-height: 1.4em;
     color: var(--color-muted);
-    font-size: 0.84rem;
+    font-size: var(--text-small);
 }
 
 .async-status-success { color: var(--color-success-text); }
@@ -564,7 +581,7 @@ textarea {
 .eyebrow {
     margin-bottom: 0.8rem;
     color: var(--color-primary);
-    font-size: 0.76rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.12em;
     text-transform: uppercase;
@@ -572,7 +589,7 @@ textarea {
 
 .hero h1 {
     max-width: 10ch;
-    font-size: clamp(3rem, 8vw, 6.4rem);
+    font-size: clamp(3rem, 8vw, 6rem);
     letter-spacing: -0.085em;
     line-height: 0.95;
 }
@@ -580,7 +597,7 @@ textarea {
 .hero-lead {
     max-width: 48ch;
     color: var(--color-muted);
-    font-size: 1.05rem;
+    font-size: var(--text-lead);
 }
 
 .hero-actions {
@@ -646,6 +663,76 @@ textarea {
     margin: 1.5rem 0 0;
     color: var(--color-muted);
     text-align: center;
+}
+
+/* ---- Tag and interest suggestions -------------------------------------- */
+.suggestion-tip {
+    margin: 0.75rem 0 1rem;
+    padding: 0.85rem 1rem;
+    border: 1px solid #f3e6b3;
+    border-radius: var(--radius-sm);
+    background: #fdf9ea;
+    color: var(--color-text);
+    font-size: var(--text-small);
+}
+
+.suggestion-tip p {
+    margin-bottom: 0.5rem;
+}
+
+.suggestion-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem;
+    margin-top: 0.6rem;
+}
+
+.suggestion-intro {
+    color: var(--color-muted);
+    font-size: var(--text-small);
+    font-weight: 600;
+}
+
+.suggestion-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.3rem 0.4rem 0.3rem 0.7rem;
+    border: 1px dashed #c9c4f0;
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-iris-dark);
+    font: inherit;
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background var(--transition), border-color var(--transition);
+}
+
+button.suggestion-chip:hover,
+button.suggestion-chip:focus-visible {
+    border-style: solid;
+    border-color: var(--color-iris);
+    background: var(--color-primary-soft);
+}
+
+.suggestion-chip-static {
+    cursor: default;
+}
+
+.suggestion-count {
+    min-width: 1.3rem;
+    padding: 0.05rem 0.4rem;
+    border-radius: 999px;
+    background: var(--color-primary-soft);
+    color: var(--color-iris-dark);
+    font-size: var(--text-label);
+    text-align: center;
+}
+
+.discovery-match-tip .button {
+    margin-top: 0.75rem;
 }
 
 /* ---- Dashboard ---------------------------------------------------------- */
@@ -726,7 +813,7 @@ textarea {
 
 .dashboard-stat-label {
     color: #fff;
-    font-size: 0.8rem;
+    font-size: var(--text-small);
 }
 
 .dashboard-layout {
@@ -760,7 +847,7 @@ textarea {
 
 .dashboard-item-kicker {
     color: var(--color-primary-dark);
-    font-size: 0.72rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -795,13 +882,13 @@ textarea {
 
 .dashboard-match h3 {
     margin-bottom: 0.2rem;
-    font-size: 1.05rem;
+    font-size: var(--text-title);
 }
 
 .dashboard-match-headline,
 .dashboard-match-reason {
     margin-bottom: 0.2rem;
-    font-size: 0.875rem;
+    font-size: var(--text-small);
 }
 
 .dashboard-match-headline {
@@ -882,7 +969,7 @@ textarea {
 .dashboard-check-hint {
     display: block;
     color: var(--color-muted);
-    font-size: 0.8rem;
+    font-size: var(--text-small);
 }
 
 .dashboard-side-links {
@@ -890,7 +977,7 @@ textarea {
     flex-wrap: wrap;
     gap: 1rem;
     margin: 0;
-    font-size: 0.875rem;
+    font-size: var(--text-small);
 }
 
 @media (max-width: 900px) {
@@ -952,26 +1039,59 @@ textarea {
     height: 2rem;
     border: 1px solid var(--color-border-strong);
     border-radius: 50%;
-    color: var(--color-primary);
-    content: '+';
-    font-size: 1.35rem;
-    line-height: 1.8rem;
-    text-align: center;
+    /* Plus drawn from two bars; the vertical bar folds away to leave a minus when open. */
+    background:
+        linear-gradient(var(--color-primary), var(--color-primary)) center / 0.75rem 1.5px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) center / 1.5px 0.75rem no-repeat;
+    content: '';
+    transition: background-size 280ms var(--ease-out-expo), transform 280ms var(--ease-out-expo), border-color var(--transition);
 }
 
 .discovery-filter-card[open] .discovery-filter-summary {
     border-bottom: 1px solid var(--color-border);
 }
 
-.discovery-filter-card[open] .discovery-filter-summary::after {
-    content: '−';
+.discovery-filter-card[open] .discovery-filter-summary::after,
+.discovery-interest-section[open] > summary::after {
+    background-size: 0.75rem 1.5px, 1.5px 0;
+    transform: rotate(180deg);
+}
+
+.discovery-filter-summary:hover::after,
+.discovery-interest-section > summary:hover::after {
+    border-color: var(--color-primary);
+}
+
+/* Panels open by growing to their content height, then fading the content in.
+   Browsers without ::details-content drop these rules and open instantly. */
+.discovery-filter-card::details-content,
+.discovery-interest-section::details-content,
+.profile-more::details-content {
+    block-size: 0;
+    opacity: 0;
+    overflow: clip;
+    transition:
+        block-size 220ms var(--ease-out),
+        opacity 140ms var(--ease-out),
+        content-visibility 220ms allow-discrete;
+}
+
+.discovery-filter-card[open]::details-content,
+.discovery-interest-section[open]::details-content,
+.profile-more[open]::details-content {
+    block-size: auto;
+    opacity: 1;
+    transition:
+        block-size 380ms var(--ease-out-expo),
+        opacity 280ms var(--ease-out) 80ms,
+        content-visibility 380ms allow-discrete;
 }
 
 .discovery-filter-kicker {
     display: block;
     margin-bottom: 0.25rem;
     color: var(--color-primary-dark);
-    font-size: 0.76rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -980,7 +1100,7 @@ textarea {
 .discovery-filter-title {
     display: block;
     color: var(--color-text);
-    font-size: 1.35rem;
+    font-size: var(--text-panel);
     font-weight: 700;
     letter-spacing: -0.035em;
 }
@@ -1031,15 +1151,12 @@ textarea {
     height: 2rem;
     border: 1px solid var(--color-border-strong);
     border-radius: 50%;
-    color: var(--color-primary);
-    content: '+';
-    font-size: 1.35rem;
-    line-height: 1.8rem;
-    text-align: center;
-}
-
-.discovery-interest-section[open] > summary::after {
-    content: '−';
+    /* Plus drawn from two bars; the vertical bar folds away to leave a minus when open. */
+    background:
+        linear-gradient(var(--color-primary), var(--color-primary)) center / 0.75rem 1.5px no-repeat,
+        linear-gradient(var(--color-primary), var(--color-primary)) center / 1.5px 0.75rem no-repeat;
+    content: '';
+    transition: background-size 280ms var(--ease-out-expo), transform 280ms var(--ease-out-expo), border-color var(--transition);
 }
 
 .discovery-interest-summary-content {
@@ -1050,7 +1167,7 @@ textarea {
     display: block;
     margin-bottom: 0.25rem;
     color: var(--color-primary-dark);
-    font-size: 0.76rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1060,7 +1177,7 @@ textarea {
     display: block;
     margin-bottom: 0.7rem;
     color: var(--color-text);
-    font-size: 1.35rem;
+    font-size: var(--text-panel);
     font-weight: 700;
     letter-spacing: -0.035em;
 }
@@ -1164,25 +1281,28 @@ textarea {
 .discover-category-impact { --category-color: #1b9aaa; }
 
 .discover-category-name {
-    font-size: 1.15rem;
+    font-size: var(--text-title);
     font-weight: 700;
     letter-spacing: -0.03em;
 }
 
 .discover-category-examples {
     color: var(--color-muted);
-    font-size: 0.875rem;
+    font-size: var(--text-small);
 }
 
 .discover-category-count {
     margin-top: auto;
     padding-top: 0.5rem;
     color: var(--color-primary-dark);
-    font-size: 0.8rem;
+    font-size: var(--text-small);
     font-weight: 600;
 }
 
-#discover-category-results {
+#discover-category-results,
+#saved-profiles,
+.discovery-interest-shell[id^="interest-section-"] {
+    /* Keep the section heading clear of the fixed navbar when linked to directly. */
     scroll-margin-top: 7.5rem;
 }
 
@@ -1243,7 +1363,7 @@ textarea {
     border-radius: 999px;
     background: var(--color-primary-soft);
     color: var(--color-primary-dark);
-    font-size: 0.86rem;
+    font-size: var(--text-small);
 }
 
 .profile-intro-card {
@@ -1253,7 +1373,7 @@ textarea {
 .profile-intro-kicker {
     margin-bottom: 0.55rem;
     color: var(--color-primary-dark);
-    font-size: 0.78rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1318,7 +1438,7 @@ textarea {
     background: transparent;
     color: var(--color-muted);
     box-shadow: none;
-    font-size: 0.84rem;
+    font-size: var(--text-small);
 }
 
 .button-quiet:hover,
@@ -1337,7 +1457,7 @@ textarea {
 
 .interest-editor-section h3 {
     margin-bottom: 1rem;
-    font-size: 1.1rem;
+    font-size: var(--text-title);
 }
 
 .field-label-row {
@@ -1517,7 +1637,7 @@ textarea {
 .interest-card-details dt {
     margin-bottom: 0.25rem;
     color: var(--color-muted);
-    font-size: 0.78rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1556,7 +1676,7 @@ textarea {
     border-radius: 999px;
     background: var(--color-primary-soft);
     color: var(--color-primary-dark);
-    font-size: 0.82rem;
+    font-size: var(--text-small);
     font-weight: 600;
 }
 
@@ -1576,25 +1696,78 @@ textarea {
 }
 
 .interest-card-header {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-    gap: 1rem;
+    /* Edit button shares the "Interest 01" row; the title spans the full width
+       below it, so the button never squeezes the title or touches the tags. */
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.interest-card-header > div:not(.interest-card-actions) {
+    display: contents;
 }
 
 .interest-card-header .interest-card-kicker {
-    margin-bottom: 0.45rem;
+    grid-column: 1;
+    grid-row: 1;
+    margin: 0;
+    white-space: nowrap;
 }
 
 .interest-card-header h3 {
-    margin-bottom: 0.75rem;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0.6rem 0 0;
 }
 
-.interest-card-edit {
-    flex: 0 0 auto;
-    min-height: 2.35rem;
-    padding: 0.45rem 0.75rem;
-    font-size: 0.82rem;
+.interest-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    grid-column: 2;
+    grid-row: 1;
+    gap: 0.4rem;
+}
+
+.interest-card-edit,
+.interest-card-delete {
+    min-height: 2.1rem;
+    padding: 0.35rem 0.75rem;
+    font-size: var(--text-small);
+}
+
+/* Red, quiet until hovered, so it does not compete with Edit. */
+/* Full-width call to action pinned to the bottom of each of your interest
+   cards, so the buttons line up across cards of different heights. */
+.interest-card {
+    display: flex;
+    flex-direction: column;
+}
+
+.interest-card-footer {
+    margin-top: auto;
+    padding-top: 1.25rem;
+}
+
+.interest-card-discover {
+    width: 100%;
+}
+
+.interest-card-delete {
+    border-color: #f3c4c0;
+    background: var(--color-surface);
+    box-shadow: none;
+    color: #b42318;
+}
+
+.interest-card-delete:hover,
+.interest-card-delete:focus {
+    border-color: #d0342c;
+    background: #d0342c;
+    box-shadow: 0 8px 18px rgba(208, 52, 44, 0.24);
+    color: #fff;
 }
 
 .interest-card:hover {
@@ -1610,7 +1783,7 @@ textarea {
 .interest-card-kicker {
     margin-bottom: 0.45rem;
     color: var(--color-primary-dark);
-    font-size: 0.76rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1623,14 +1796,14 @@ textarea {
 .interest-card h4 {
     margin: 0 0 0.75rem;
     color: var(--color-text);
-    font-size: 1.15rem;
+    font-size: var(--text-title);
     letter-spacing: -0.035em;
     line-height: 1.2;
 }
 
 .interest-card > p:not(.interest-card-kicker) {
     color: var(--color-muted);
-    font-size: 0.94rem;
+    font-size: var(--text-body);
 }
 
 .interest-card-details {
@@ -1653,7 +1826,7 @@ textarea {
 .interest-card-skills h4 {
     margin-bottom: 0.35rem;
     color: var(--color-muted);
-    font-size: 0.78rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1662,7 +1835,7 @@ textarea {
 .interest-card-skills p {
     margin: 0;
     color: var(--color-muted);
-    font-size: 0.9rem;
+    font-size: var(--text-small);
 }
 
 .skill-bullet-list {
@@ -1671,7 +1844,7 @@ textarea {
     margin: 0.35rem 0 0;
     padding-left: 1.15rem;
     color: var(--color-muted);
-    font-size: 0.9rem;
+    font-size: var(--text-small);
 }
 
 .skill-bullet-list li::marker {
@@ -1683,7 +1856,7 @@ textarea {
     padding-top: 1rem;
     border-top: 1px solid var(--color-border);
     color: var(--color-muted);
-    font-size: 0.94rem;
+    font-size: var(--text-body);
     white-space: pre-line;
 }
 
@@ -1696,12 +1869,12 @@ textarea {
 
 .interest-card-collaboration dt {
     margin-bottom: 0.15rem;
-    font-size: 0.7rem;
+    font-size: var(--text-label);
 }
 
 .interest-card-collaboration dd {
     color: var(--color-muted);
-    font-size: 0.88rem;
+    font-size: var(--text-small);
 }
 
 .profile-modal {
@@ -1715,11 +1888,53 @@ textarea {
     background: var(--color-surface);
     color: var(--color-text);
     box-shadow: 0 30px 90px rgba(24, 24, 56, 0.25);
+    /* The profile grows out of the card that opened it and returns there on close.
+       app.js sets --modal-from-x/y from the clicked card's position. */
+    opacity: 0;
+    transform: translate(var(--modal-from-x, 0px), var(--modal-from-y, 1.5rem)) scale(0.92);
+    transition:
+        opacity 160ms var(--ease-out),
+        transform 200ms var(--ease-out),
+        overlay 200ms allow-discrete,
+        display 200ms allow-discrete;
+}
+
+.profile-modal[open] {
+    opacity: 1;
+    transform: none;
+    transition:
+        opacity 240ms var(--ease-out),
+        transform 460ms var(--ease-out-expo),
+        overlay 460ms allow-discrete,
+        display 460ms allow-discrete;
+}
+
+@starting-style {
+    .profile-modal[open] {
+        opacity: 0;
+        transform: translate(var(--modal-from-x, 0px), var(--modal-from-y, 1.5rem)) scale(0.92);
+    }
 }
 
 .profile-modal::backdrop {
     background: rgba(17, 17, 17, 0.45);
     backdrop-filter: blur(5px);
+    opacity: 0;
+    transition:
+        opacity 200ms var(--ease-out),
+        overlay 200ms allow-discrete,
+        display 200ms allow-discrete;
+}
+
+.profile-modal[open]::backdrop {
+    opacity: 1;
+    transition-duration: 320ms;
+}
+
+@starting-style {
+    .profile-modal[open]::backdrop {
+        opacity: 0;
+    }
 }
 
 .profile-modal-content {
@@ -1748,7 +1963,7 @@ textarea {
 .profile-modal-kicker {
     margin-bottom: 0.45rem;
     color: var(--color-primary-dark);
-    font-size: 0.76rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-transform: uppercase;
@@ -1795,7 +2010,7 @@ textarea {
 .profile-modal-summary dt {
     margin-bottom: 0.25rem;
     color: var(--color-muted);
-    font-size: 0.78rem;
+    font-size: var(--text-label);
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -1830,7 +2045,7 @@ textarea {
 
 .profile-headline {
     color: var(--color-muted);
-    font-size: 1.05rem;
+    font-size: var(--text-lead);
 }
 
 .tag-list {
@@ -1849,7 +2064,7 @@ textarea {
     border-radius: 999px;
     background: var(--color-surface-muted);
     color: var(--color-muted);
-    font-size: 0.82rem;
+    font-size: var(--text-small);
 }
 
 .tag:nth-child(3n + 1) {
@@ -1982,7 +2197,7 @@ textarea {
 
 .message time {
     color: var(--color-muted);
-    font-size: 0.78rem;
+    font-size: var(--text-small);
 }
 
 .conversation-form {
@@ -2035,6 +2250,38 @@ textarea {
 @keyframes slide-in {
     from { opacity: 0; transform: translateY(-7px); }
     to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fade-in {
+    from { opacity: 0; }
+}
+
+@keyframes fade-out {
+    to { opacity: 0; }
+}
+
+@keyframes settle-in {
+    from { opacity: 0; transform: translateY(0.5rem); }
+}
+
+/* Filtered and "load more" results: discovery.js names the region being replaced
+   for the length of the swap. The old results leave quickly, the new ones settle in. */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+::view-transition-group(discovery-swap) {
+    animation-duration: 380ms;
+    animation-timing-function: var(--ease-out-expo);
+}
+
+::view-transition-old(discovery-swap) {
+    animation: fade-out 120ms var(--ease-out) both;
+}
+
+::view-transition-new(discovery-swap) {
+    animation: settle-in 380ms var(--ease-out-expo) 60ms both;
 }
 
 /* ---- Responsive --------------------------------------------------------- */
@@ -2158,14 +2405,6 @@ textarea {
         grid-template-columns: 1fr;
     }
 
-    .interest-card-header {
-        flex-direction: column;
-    }
-
-    .interest-card-edit {
-        width: 100%;
-    }
-
     .interest-card-collaboration {
         grid-template-columns: 1fr;
     }
@@ -2199,13 +2438,39 @@ textarea {
     }
 }
 
+/* Reduced motion: drop movement (lifts, slides, scaling, growing panels) but keep
+   fades and colour changes, so actions are still visibly acknowledged. */
 @media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
     *,
     *::before,
     *::after {
-        scroll-behavior: auto !important;
-        transition-duration: 0.01ms !important;
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
+        transition-property: color, background-color, border-color, opacity, box-shadow, background-size, outline-color !important;
+    }
+
+    .flash {
+        animation-name: fade-in;
+    }
+
+    .profile-modal,
+    .profile-modal[open] {
+        transform: none;
+    }
+
+    @starting-style {
+        .profile-modal[open] {
+            transform: none;
+        }
+    }
+
+    ::view-transition-group(discovery-swap) {
+        animation: none;
+    }
+
+    ::view-transition-new(discovery-swap) {
+        animation-name: fade-in;
     }
 }

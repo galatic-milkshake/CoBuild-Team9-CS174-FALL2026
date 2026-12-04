@@ -459,6 +459,55 @@ function personalized_discovery_sections(
 }
 
 /**
+ * The tags other active members use most, so new users can pick ones that
+ * already have matches. Each entry counts distinct people.
+ *
+ * @return array{tags: array<int, array{label: string, count: int}>}
+ */
+function discovery_popular_suggestions(PDO $pdo, int $viewerId, int $limit = 8): array
+{
+    $statement = $pdo->prepare(
+        'SELECT p.user_id
+         FROM profiles p
+         INNER JOIN users u ON u.id = p.user_id
+         WHERE u.is_active = 1 AND p.user_id <> :viewer'
+    );
+    $statement->execute(['viewer' => $viewerId]);
+
+    $counts = ['tags' => []];
+    $labels = ['tags' => []];
+
+    foreach ($statement->fetchAll(PDO::FETCH_COLUMN) as $userId) {
+        $seen = ['tags' => []];
+        foreach (find_profile_interest_cards($pdo, (int) $userId) as $card) {
+            $values = ['tags' => $card['tags'] ?? []];
+            foreach ($values as $kind => $list) {
+                foreach ($list as $value) {
+                    $key = is_string($value) ? discovery_normalize_text($value) : '';
+                    if ($key === '' || isset($seen[$kind][$key])) {
+                        continue;
+                    }
+                    $seen[$kind][$key] = true;
+                    $counts[$kind][$key] = ($counts[$kind][$key] ?? 0) + 1;
+                    $labels[$kind][$key] ??= trim($value);
+                }
+            }
+        }
+    }
+
+    $result = [];
+    foreach ($counts as $kind => $kindCounts) {
+        uksort($kindCounts, static fn (string $left, string $right): int => ($kindCounts[$right] <=> $kindCounts[$left]) ?: strcmp($left, $right));
+        $result[$kind] = [];
+        foreach (array_slice($kindCounts, 0, $limit, true) as $key => $count) {
+            $result[$kind][] = ['label' => $labels[$kind][$key], 'count' => $count];
+        }
+    }
+
+    return $result;
+}
+
+/**
  * Build the "Discover new interests" grid and, when a category is chosen,
  * the people whose Interest Map cards fall into it.
  *

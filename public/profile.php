@@ -160,10 +160,18 @@ $hasText = array_filter(array_map(static fn (string $field) => $profile[$field],
                             <h3 id="<?= e($interestHeadingId) ?>"><?= e($interestCard['interest']) ?></h3>
                         </div>
                         <?php if ($isOwner): ?>
-                            <a class="button button-secondary interest-card-edit"
-                                href="<?= e(app_url('interest-map.php?card=' . $cardIndex)) ?>">
-                                Edit Interest Map
-                            </a>
+                            <div class="interest-card-actions">
+                                <a class="button button-secondary interest-card-edit"
+                                    href="<?= e(app_url('interest-map.php?card=' . $cardIndex)) ?>"
+                                    aria-label="<?= e('Edit interest ' . $interestCard['interest']) ?>">Edit</a>
+                                <form class="inline-form" method="post" action="<?= e(app_url('actions/delete-interest.php')) ?>"
+                                    data-confirm="<?= e('Delete "' . $interestCard['interest'] . '" from your Interest Map? This cannot be undone.') ?>">
+                                    <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
+                                    <input type="hidden" name="card_index" value="<?= (int) $cardIndex ?>">
+                                    <button class="button interest-card-delete" type="submit"
+                                        aria-label="<?= e('Delete interest ' . $interestCard['interest']) ?>">Delete</button>
+                                </form>
+                            </div>
                         <?php endif; ?>
                     </div>
                     <?php if ($interestCard['tags'] !== []): ?>
@@ -225,6 +233,13 @@ $hasText = array_filter(array_map(static fn (string $field) => $profile[$field],
                     </dl>
                     <?php if ($interestCard['working_preferences'] !== null): ?>
                         <p class="interest-card-preferences"><?= e($interestCard['working_preferences']) ?></p>
+                    <?php endif; ?>
+                    <?php if ($isOwner): ?>
+                        <div class="interest-card-footer">
+                            <a class="button interest-card-discover"
+                                href="<?= e(app_url('discover.php?open=' . (int) $cardIndex . '#interest-section-' . (int) $cardIndex)) ?>"
+                                aria-label="<?= e('Discover people for ' . $interestCard['interest']) ?>">Discover people</a>
+                        </div>
                     <?php endif; ?>
                 </article>
             <?php endforeach; ?>

@@ -34,6 +34,15 @@
         });
     }
 
+    // Forms with data-confirm ask before submitting, e.g. deleting an interest.
+    document.addEventListener('submit', (event) => {
+        const form = event.target instanceof HTMLFormElement ? event.target : null;
+        const message = form?.dataset.confirm;
+        if (message && !window.confirm(message)) {
+            event.preventDefault();
+        }
+    });
+
     let activeProfileModal = null;
     let activeProfileModalTrigger = null;
 
@@ -61,6 +70,13 @@
             }
 
             event.preventDefault();
+            // Start the modal a quarter of the way toward the card that opened it,
+            // so the profile reads as coming out of that card (and returns there on close).
+            const origin = (trigger.closest('.card') || trigger).getBoundingClientRect();
+            const fromX = ((origin.left + origin.width / 2) - window.innerWidth / 2) * 0.25;
+            const fromY = ((origin.top + origin.height / 2) - window.innerHeight / 2) * 0.25;
+            dialog.style.setProperty('--modal-from-x', `${Math.round(fromX)}px`);
+            dialog.style.setProperty('--modal-from-y', `${Math.round(fromY)}px`);
             activeProfileModal = dialog;
             activeProfileModalTrigger = trigger;
             dialog.showModal();
@@ -168,7 +184,17 @@
                 }
 
                 if (!saved && window.location.pathname.endsWith('/saved.php') && card) {
-                    window.setTimeout(() => {
+                    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                    const leave = typeof card.animate === 'function'
+                        ? card.animate(
+                            reduceMotion
+                                ? [{ opacity: 1 }, { opacity: 0 }]
+                                : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }],
+                            { duration: 220, delay: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+                        ).finished
+                        : Promise.resolve();
+                    // Let the "removed" message register before the card leaves.
+                    leave.catch(() => {}).then(() => {
                         const grid = card.parentElement;
                         card.remove();
 
@@ -178,7 +204,7 @@
                             empty.textContent = 'You have not saved any profiles yet.';
                             grid.replaceWith(empty);
                         }
-                    }, 250);
+                    });
                 }
             } catch (error) {
                 if (status) {
