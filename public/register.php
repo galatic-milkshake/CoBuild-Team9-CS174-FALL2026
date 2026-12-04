@@ -70,6 +70,8 @@ require __DIR__ . '/../app/views/partials/header.php';
             </div>
         </form>
 
+        <?php require __DIR__ . '/../app/views/partials/linkedin_button.php'; ?>
+
         <p class="auth-footer">Already have an account? <a href="<?= e(app_url('login.php')) ?>">Log in.</a></p>
     </section>
 </div>
