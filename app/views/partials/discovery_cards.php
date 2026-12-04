@@ -22,7 +22,10 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
         $discoveryMatch = $card['discovery_match'] ?? null;
         ?>
         <article class="card discovery-card" aria-labelledby="<?= e($candidateHeadingId) ?>" data-profile-card>
-            <h2 id="<?= e($candidateHeadingId) ?>"><?= e($name) ?></h2>
+            <div class="discovery-card-identity">
+                <?= profile_avatar_html($card, 'md') ?>
+                <h2 id="<?= e($candidateHeadingId) ?>"><?= e($name) ?></h2>
+            </div>
 
             <dl class="discovery-summary">
                 <div>
@@ -90,7 +93,8 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
             <dialog class="profile-modal" id="<?= e($modalId) ?>" aria-labelledby="<?= e($modalHeadingId) ?>">
                 <div class="profile-modal-content">
                     <div class="profile-modal-header">
-                        <div>
+                        <?= profile_avatar_html($card, 'lg') ?>
+                        <div class="profile-modal-title">
                             <p class="profile-modal-kicker">Profile details</p>
                             <h2 id="<?= e($modalHeadingId) ?>"><?= e($name) ?></h2>
                             <?php if ($card['headline']): ?>

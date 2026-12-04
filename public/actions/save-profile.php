@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../app/bootstrap.php';
 require_once __DIR__ . '/../../app/repositories/profile_repository.php';
 require_once __DIR__ . '/../../app/services/profile_service.php';
+require_once __DIR__ . '/../../app/services/profile_photo_service.php';
 
 if (!request_method_is('POST')) {
     abort_request(405, 'Method not allowed.');
@@ -40,6 +41,22 @@ if ($result['errors'] !== []) {
     redirect_to('edit-profile.php');
 }
 
+// Check and store a new photo before saving, so a bad image keeps the form as typed.
+$photoUpload = $_FILES['photo'] ?? null;
+$newPhotoPath = null;
+if (profile_photo_was_submitted($photoUpload) && profiles_have_photo_column($pdo)) {
+    try {
+        $newPhotoPath = store_profile_photo($photoUpload);
+    } catch (DomainException $exception) {
+        $_SESSION['profile_old_input'] = $result;
+        set_flash_message('error', $exception->getMessage());
+        redirect_to('edit-profile.php');
+    }
+}
+$removePhoto = $newPhotoPath === null
+    && ($_POST['remove_photo'] ?? '') === '1'
+    && profiles_have_photo_column($pdo);
+
 try {
     save_profile(
         $pdo,
@@ -52,9 +69,24 @@ try {
     );
 } catch (PDOException $exception) {
     error_log('Saving profile failed: ' . $exception->getMessage());
+    delete_profile_photo_file($newPhotoPath);
     $_SESSION['profile_old_input'] = $result;
     set_flash_message('error', 'Your profile could not be saved. Please try again.');
     redirect_to('edit-profile.php');
+}
+
+if ($newPhotoPath !== null || $removePhoto) {
+    try {
+        $previousPhotoPath = update_profile_photo($pdo, $userId, $newPhotoPath);
+        if ($previousPhotoPath !== $newPhotoPath) {
+            delete_profile_photo_file($previousPhotoPath);
+        }
+    } catch (PDOException $exception) {
+        error_log('Saving profile photo failed: ' . $exception->getMessage());
+        delete_profile_photo_file($newPhotoPath);
+        set_flash_message('error', 'Your profile was saved, but the photo could not be updated. Please try again.');
+        redirect_to('profile.php');
+    }
 }
 
 set_flash_message('success', 'Your profile has been saved.');

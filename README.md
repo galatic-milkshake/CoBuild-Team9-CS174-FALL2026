@@ -40,6 +40,15 @@ CoBuild is a PHP/MySQL collaboration platform for students. Members create a sho
    mysql -u YOUR_USER -p YOUR_DATABASE < database/migrations/2026-12-03-interest-map-cards.sql
    ```
 
+   If it existed before profile photos, also run the photo migration once:
+
+   ```bash
+   mysql -u YOUR_USER -p YOUR_DATABASE < database/migrations/2026-12-04-profile-photos.sql
+   ```
+
+   Photos are saved in `public/uploads/avatars/`, which the app creates on first
+   upload. The web server's PHP user must be able to write to `public/uploads/`.
+
 5. Optional: load the 50 demo users and Interest Map cards used to test Discover matching:
 
    ```bash

@@ -27,13 +27,42 @@ const PROFILE_EDITABLE_COLUMNS = [
 ];
 
 /**
+ * Does the profiles table have the photo_path column yet?
+ *
+ * Profile photos need database/migrations/2026-12-04-profile-photos.sql. Until
+ * that has run on a server, every query leaves the column out and the site
+ * shows initials avatars, so deploying the code first cannot break pages.
+ */
+function profiles_have_photo_column(PDO $pdo): bool
+{
+    static $known = [];
+    $key = spl_object_id($pdo);
+
+    if (!array_key_exists($key, $known)) {
+        try {
+            $known[$key] = $pdo->query("SHOW COLUMNS FROM profiles LIKE 'photo_path'")->fetch() !== false;
+        } catch (PDOException $exception) {
+            $known[$key] = false;
+        }
+    }
+
+    return $known[$key];
+}
+
+/** SQL for the photo column, or NULL when the migration has not run yet. */
+function profile_photo_select(PDO $pdo, string $tableAlias = 'p'): string
+{
+    return profiles_have_photo_column($pdo) ? $tableAlias . '.photo_path' : 'NULL AS photo_path';
+}
+
+/**
  * Returns the profile of an active user, or null if the user has no profile
  * or the account is disabled.
  */
 function find_profile(PDO $pdo, int $userId): ?array
 {
     $statement = $pdo->prepare(
-        'SELECT p.user_id, p.display_name, p.headline, p.background, p.mission,
+        'SELECT p.user_id, p.display_name, ' . profile_photo_select($pdo) . ', p.headline, p.background, p.mission,
                 p.vision, p.collaboration_type, p.time_commitment, p.availability,
                 p.work_mode, p.working_preferences, p.campus, p.city,
                 p.contact_email, p.contact_link, p.contact_visibility,
@@ -475,4 +504,24 @@ function save_profile(
 
         throw $exception;
     }
+}
+
+/**
+ * Set or clear the user's profile photo and return the previous path, so the
+ * caller can delete the old file once the change is saved.
+ */
+function update_profile_photo(PDO $pdo, int $userId, ?string $photoPath): ?string
+{
+    if (!profiles_have_photo_column($pdo)) {
+        throw new DomainException('Profile photos are not available yet.');
+    }
+
+    $statement = $pdo->prepare('SELECT photo_path FROM profiles WHERE user_id = :user_id');
+    $statement->execute(['user_id' => $userId]);
+    $previous = $statement->fetchColumn();
+
+    $pdo->prepare('UPDATE profiles SET photo_path = :photo_path WHERE user_id = :user_id')
+        ->execute(['photo_path' => $photoPath, 'user_id' => $userId]);
+
+    return is_string($previous) ? $previous : null;
 }

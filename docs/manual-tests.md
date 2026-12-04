@@ -78,6 +78,9 @@ Log in as a demo account from `seed.sql` unless the test says otherwise. Demo us
 | PROF-26 | As a user with an empty headline and no interests, open the dashboard | **Profile strength** is below 100% and the missing items link to the matching field on Edit profile or to the Interest Map. **Top matches** asks the user to build their Interest Map. |
 | PROF-27 | On your own profile, click **Delete** on one interest card; first choose Cancel, then repeat and confirm | Cancel keeps the interest. Confirming shows 'Deleted "…" from your Interest Map.' and only that card is gone; other interests and profile details stay. Other members' profiles show no Delete button. A GET to `actions/delete-interest.php` returns 405 and a POST without the CSRF token returns 403. |
 | PROF-28 | As Maya, open **My profile** and click **Discover people** on the Education card | Discover opens scrolled to the Education section, which is expanded while Fintech stays closed. The buttons line up at the bottom of both cards; other members' profiles have no Discover people button. |
+| PROF-29 | On **Edit profile**, click **Upload photo**, choose a JPG/PNG/WebP under 2 MB and save | The preview updates before saving. After saving, the photo shows on My profile, the dashboard banner and other members' Discover cards. The stored file is a 400×400 JPEG with a random name in `public/uploads/avatars/`. |
+| PROF-30 | Upload a different photo; then tick **Remove photo** and save | The old file is deleted when it is replaced. Removing deletes the file and shows the coloured initials avatar again. |
+| PROF-31 | Try a GIF, a text file renamed `.jpg`, and an image over 2 MB | Each is rejected with a clear message ("Please choose a JPG, PNG or WebP image." or "Your photo must be 2 MB or smaller."); nothing is saved. Run `php tests/profile_photos.php` for the automated checks. |
 
 ## Connections and Messaging Tests
 
