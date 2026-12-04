@@ -58,7 +58,9 @@ require __DIR__ . '/../app/views/partials/header.php';
 ?>
 <section class="card profile-intro-card">
     <div class="page-header">
-        <div>
+        <div class="profile-intro-identity">
+            <?= profile_avatar_html($profile, 'xl') ?>
+            <div>
             <p class="profile-intro-kicker">Nice to meet you</p>
             <h1 class="profile-name"><?= e($profile['display_name']) ?></h1>
             <?php if ($profile['headline'] !== null): ?>
@@ -67,6 +69,7 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php if ($location !== ''): ?>
                 <p class="muted"><?= e($location) ?></p>
             <?php endif; ?>
+            </div>
         </div>
         <?php if ($isOwner): ?>
             <div class="form-actions">

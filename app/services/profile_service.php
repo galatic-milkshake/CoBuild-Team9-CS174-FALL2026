@@ -5,6 +5,7 @@ require_once __DIR__ . '/../core/direct_access_guard.php';
 
 // Validates profile form input and decides who may see contact details.
 require_once __DIR__ . '/../repositories/profile_repository.php';
+require_once __DIR__ . '/profile_photo_service.php';
 
 const PROFILE_COLLABORATION_TYPES = [
     'cofounder' => 'Co-founder',

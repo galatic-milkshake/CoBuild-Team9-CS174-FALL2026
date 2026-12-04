@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/profile_repository.php';
 require_once __DIR__ . '/../app/services/profile_service.php';
+require_once __DIR__ . '/../app/services/profile_photo_service.php';
 
 $userId = require_login();
 $existingProfile = find_profile($pdo, $userId);
@@ -33,11 +34,41 @@ require __DIR__ . '/../app/views/partials/header.php';
     </div>
 </div>
 
-<form class="form" action="<?= e(app_url('actions/save-profile.php')) ?>" method="post">
+<form class="form" action="<?= e(app_url('actions/save-profile.php')) ?>" method="post" enctype="multipart/form-data">
     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
 
     <fieldset>
         <legend>About you</legend>
+
+        <?php if (profiles_have_photo_column($pdo)): ?>
+        <div class="field photo-field" data-photo-field>
+            <span class="field-label">Profile photo</span>
+            <div class="photo-field-row">
+                <span class="photo-field-preview" data-photo-preview>
+                    <?= profile_avatar_html([
+                        'user_id' => $userId,
+                        'display_name' => $value('display_name') !== '' ? $value('display_name') : 'You',
+                        'photo_path' => $existingProfile['photo_path'] ?? null,
+                    ], 'xl') ?>
+                </span>
+                <div class="photo-field-controls">
+                    <label class="button button-secondary photo-field-choose" for="photo">
+                        <?= is_profile_photo_path($existingProfile['photo_path'] ?? null) ? 'Change photo' : 'Upload photo' ?>
+                    </label>
+                    <input id="photo" class="visually-hidden" name="photo" type="file"
+                        accept="image/jpeg,image/png,image/webp" data-photo-input
+                        data-max-bytes="<?= PROFILE_PHOTO_MAX_BYTES ?>">
+                    <span class="field-hint">JPG, PNG or WebP, up to 2 MB. It is cropped to a square.</span>
+                    <span class="field-hint photo-field-error" data-photo-error role="alert" hidden></span>
+                    <?php if (is_profile_photo_path($existingProfile['photo_path'] ?? null)): ?>
+                        <label class="photo-field-remove">
+                            <input type="checkbox" name="remove_photo" value="1"> Remove photo
+                        </label>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
 
         <div class="field">
             <label for="display_name">Display name <span class="required">*</span></label>

@@ -8,7 +8,7 @@ require_once __DIR__ . '/discovery_repository.php';
 function list_saved_profiles(PDO $pdo, int $saverId): array
 {
     $statement = $pdo->prepare(
-        'SELECT ' . DISCOVERY_PROFILE_COLUMNS . ', 1 AS is_saved
+        'SELECT ' . discovery_profile_columns($pdo) . ', 1 AS is_saved
          FROM saved_profiles sp
          INNER JOIN profiles p ON p.user_id = sp.target_user_id
          INNER JOIN users u ON u.id = p.user_id AND u.is_active = 1

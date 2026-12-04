@@ -40,6 +40,7 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
 CREATE TABLE IF NOT EXISTS profiles (
     user_id INT UNSIGNED PRIMARY KEY,
     display_name VARCHAR(100) NOT NULL,
+    photo_path VARCHAR(255) NULL COMMENT 'Relative to public/, e.g. uploads/avatars/<hex>.jpg',
     headline VARCHAR(160) NULL,
     background TEXT NULL,
     mission TEXT NULL,

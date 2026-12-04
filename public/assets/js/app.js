@@ -43,6 +43,58 @@
         }
     });
 
+    // Profile photo field: preview the chosen image and catch obvious problems
+    // before upload. The server checks everything again.
+    document.querySelectorAll('[data-photo-input]').forEach((input) => {
+        const field = input.closest('[data-photo-field]');
+        const preview = field?.querySelector('[data-photo-preview]');
+        const error = field?.querySelector('[data-photo-error]');
+        const originalPreview = preview?.innerHTML ?? '';
+        let previewUrl = null;
+
+        const showError = (message) => {
+            if (error) {
+                error.textContent = message;
+                error.hidden = message === '';
+            }
+        };
+
+        input.addEventListener('change', () => {
+            const file = input.files?.[0];
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+                previewUrl = null;
+            }
+            showError('');
+            if (preview) {
+                preview.innerHTML = originalPreview;
+            }
+            if (!file) {
+                return;
+            }
+
+            if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+                input.value = '';
+                showError('Please choose a JPG, PNG or WebP image.');
+                return;
+            }
+            if (file.size > Number(input.dataset.maxBytes || 0)) {
+                input.value = '';
+                showError('Your photo must be 2 MB or smaller.');
+                return;
+            }
+
+            if (preview) {
+                previewUrl = URL.createObjectURL(file);
+                const image = document.createElement('img');
+                image.className = 'avatar avatar-xl';
+                image.alt = '';
+                image.src = previewUrl;
+                preview.replaceChildren(image);
+            }
+        });
+    });
+
     let activeProfileModal = null;
     let activeProfileModalTrigger = null;
 

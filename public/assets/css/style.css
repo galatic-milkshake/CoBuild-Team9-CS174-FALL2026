@@ -665,6 +665,104 @@ textarea {
     text-align: center;
 }
 
+/* ---- Avatars ------------------------------------------------------------- */
+.avatar {
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    width: var(--avatar-size, 3rem);
+    height: var(--avatar-size, 3rem);
+    border-radius: 50%;
+    object-fit: cover;
+    background: var(--color-surface-muted);
+}
+
+.avatar-sm { --avatar-size: 2rem; font-size: 0.75rem; }
+.avatar-md { --avatar-size: 3rem; font-size: 1rem; }
+.avatar-lg { --avatar-size: 4.25rem; font-size: 1.35rem; }
+.avatar-xl { --avatar-size: 6rem; font-size: 2rem; }
+
+.avatar-initials {
+    background: var(--avatar-colour, var(--color-iris));
+    color: #fff;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+}
+
+.profile-intro-identity,
+.dashboard-greeting-identity,
+.discovery-card-identity {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    min-width: 0;
+}
+
+.discovery-card-identity {
+    gap: 0.85rem;
+}
+
+/* White ring so the avatar stands out on the purple banner. */
+.dashboard-greeting .avatar {
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.7);
+}
+
+.profile-modal-title {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.dashboard-match-body {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* Photo field on Edit profile. */
+.photo-field-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1.25rem;
+}
+
+.photo-field-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+}
+
+.photo-field-choose {
+    cursor: pointer;
+}
+
+/* The real file input is visually hidden; show its keyboard focus on the button. */
+.photo-field-controls:focus-within .photo-field-choose {
+    outline: 3px solid rgba(81, 80, 255, 0.38);
+    outline-offset: 3px;
+}
+
+.photo-field-error {
+    color: var(--color-error-text);
+    font-weight: 600;
+}
+
+.photo-field-remove {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: var(--text-small);
+}
+
+@media (max-width: 600px) {
+    .profile-intro-identity {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
 /* ---- Tag and interest suggestions -------------------------------------- */
 .suggestion-tip {
     margin: 0.75rem 0 1rem;

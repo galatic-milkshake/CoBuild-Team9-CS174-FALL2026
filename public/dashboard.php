@@ -29,12 +29,15 @@ $pageTitle = 'Dashboard';
 require __DIR__ . '/../app/views/partials/header.php';
 ?>
 <header class="dashboard-greeting">
-    <div>
+    <div class="dashboard-greeting-identity">
+        <?= profile_avatar_html($profile, 'lg') ?>
+        <div>
         <p class="profile-intro-kicker">Dashboard</p>
         <h1>Hi, <?= e($profile['display_name']) ?></h1>
         <?php if ($profile['headline'] !== null): ?>
             <p class="muted"><?= e($profile['headline']) ?></p>
         <?php endif; ?>
+        </div>
     </div>
     <ul class="dashboard-stats" aria-label="Your activity">
         <li>
@@ -138,6 +141,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                         $matchSignal = $match['discovery_match']['signals'][0] ?? null;
                         ?>
                         <li class="dashboard-match">
+                            <?= profile_avatar_html($match, 'md') ?>
                             <div class="dashboard-match-body">
                                 <h3><?= e($match['display_name']) ?></h3>
                                 <?php if ($match['headline'] !== null && $match['headline'] !== ''): ?>

@@ -2,12 +2,20 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/../core/direct_access_guard.php';
+require_once __DIR__ . '/profile_repository.php';
 
+// The photo column is added by discovery_profile_columns() only when it exists.
 const DISCOVERY_PROFILE_COLUMNS = 'p.user_id, p.display_name, p.headline, p.mission,
     p.collaboration_type, p.time_commitment, p.availability, p.work_mode,
     p.working_preferences, p.campus, p.city';
 
 const DISCOVERY_PAGE_SIZE = 10;
+
+/** Card columns for discovery queries, including the photo once its migration has run. */
+function discovery_profile_columns(PDO $pdo): string
+{
+    return DISCOVERY_PROFILE_COLUMNS . ', ' . profile_photo_select($pdo);
+}
 
 /** Search active profiles, excluding the viewer. Ranking happens after Interest Map matching. */
 function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters): array
@@ -57,7 +65,7 @@ function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters): arr
 
     $where = implode(' AND ', $conditions);
     $statement = $pdo->prepare(
-        'SELECT ' . DISCOVERY_PROFILE_COLUMNS . ', sp.target_user_id IS NOT NULL AS is_saved
+        'SELECT ' . discovery_profile_columns($pdo) . ', sp.target_user_id IS NOT NULL AS is_saved
          FROM profiles p
          INNER JOIN users u ON u.id = p.user_id
          LEFT JOIN saved_profiles sp ON sp.target_user_id = p.user_id AND sp.saver_user_id = :saver
