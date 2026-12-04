@@ -109,8 +109,6 @@ function validate_profile_input(array $input, array $skillOptions, array $intere
     $textLimits = [
         'headline' => ['Headline', 160],
         'background' => ['Background', 2000],
-        'mission' => ['Mission', 2000],
-        'vision' => ['Vision', 2000],
         'availability' => ['Availability', 255],
         'working_preferences' => ['Working preferences', 2000],
         'campus' => ['Campus', 100],
@@ -313,6 +311,8 @@ function parse_interest_cards($submitted, array $skillOptions): array
             : '';
         $tagsInput = $rawCard['tags'] ?? [];
         $hasOtherValues = $interest !== ''
+            || trim((string) (is_string($rawCard['mission'] ?? null) ? $rawCard['mission'] : '')) !== ''
+            || trim((string) (is_string($rawCard['vision'] ?? null) ? $rawCard['vision'] : '')) !== ''
             || $tagsInput !== []
             || ($rawCard['offered_skills'] ?? []) !== []
             || ($rawCard['wanted_skills'] ?? []) !== [];
@@ -335,6 +335,8 @@ function parse_interest_cards($submitted, array $skillOptions): array
         $card = [
             'id' => null,
             'interest' => $interest,
+            'mission' => null,
+            'vision' => null,
             'tags' => [],
             'collaboration_type' => null,
             'time_commitment' => null,
@@ -363,15 +365,20 @@ function parse_interest_cards($submitted, array $skillOptions): array
             $card[$field] = $value === '' ? null : $value;
         }
 
-        foreach (['availability' => 255, 'working_preferences' => 2000] as $field => $maxLength) {
+        foreach ([
+            'mission' => ['mission', 2000],
+            'vision' => ['vision', 2000],
+            'availability' => ['availability', 255],
+            'working_preferences' => ['working preferences', 2000],
+        ] as $field => [$label, $maxLength]) {
             $value = $rawCard[$field] ?? '';
             if (!is_string($value)) {
-                $errors[] = "Interest card {$cardNumber} has an invalid {$field}.";
+                $errors[] = "Interest card {$cardNumber} has an invalid {$label}.";
                 continue 2;
             }
             $value = trim($value);
             if (profile_text_length($value) > $maxLength) {
-                $errors[] = "Interest card {$cardNumber}'s {$field} must be {$maxLength} characters or fewer.";
+                $errors[] = "Interest card {$cardNumber}'s {$label} must be {$maxLength} characters or fewer.";
                 continue 2;
             }
             $card[$field] = $value === '' ? null : $value;

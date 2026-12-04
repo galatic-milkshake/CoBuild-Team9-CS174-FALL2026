@@ -94,10 +94,10 @@ function dashboard_profile_checklist(array $profile, array $interestCards): arra
             'hint' => 'One line that says who you are.',
         ],
         [
-            'label' => 'Describe your background or mission',
-            'done' => $filled($profile['background'] ?? null) || $filled($profile['mission'] ?? null),
+            'label' => 'Describe your background',
+            'done' => $filled($profile['background'] ?? null),
             'href' => 'edit-profile.php#background',
-            'hint' => 'What you have done and what you want to build.',
+            'hint' => 'Education, experience and past projects.',
         ],
         [
             'label' => 'Add your campus or city',
@@ -122,6 +122,12 @@ function dashboard_profile_checklist(array $profile, array $interestCards): arra
             'done' => $anyCard(static fn (array $card): bool => ($card['tags'] ?? []) !== []),
             'href' => 'interest-map.php',
             'hint' => 'Shared tags rank matches highest.',
+        ],
+        [
+            'label' => 'Give an interest a mission',
+            'done' => $anyCard(static fn (array $card): bool => $filled($card['mission'] ?? null)),
+            'href' => 'interest-map.php',
+            'hint' => 'Say what you want to build for it.',
         ],
         [
             'label' => 'List skills you offer',

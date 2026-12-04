@@ -115,7 +115,14 @@ function discovery_text_tokens(?string $value): array
         return [];
     }
 
-    $stopWords = ['a', 'an', 'and', 'for', 'in', 'of', 'on', 'the', 'to', 'with'];
+    // Interest titles are often descriptive ("Payments app for student clubs"),
+    // so words that describe any project must not count as a shared interest.
+    $stopWords = [
+        'a', 'an', 'and', 'at', 'by', 'for', 'from', 'in', 'my', 'of', 'on', 'our', 'the', 'to', 'with',
+        'app', 'apps', 'tool', 'tools', 'project', 'projects', 'idea', 'ideas', 'platform', 'side',
+        'student', 'students', 'campus', 'team', 'teams', 'teammate', 'teammates', 'group', 'groups',
+        'new', 'start', 'starting', 'build', 'building', 'looking', 'partner', 'partners', 'online',
+    ];
     $tokens = preg_split('/\s+/u', $normalized, -1, PREG_SPLIT_NO_EMPTY) ?: [];
 
     return array_values(array_unique(array_filter(
@@ -344,12 +351,30 @@ function discovery_interest_match(
                 'rank' => $rank,
                 'shared_tags' => $sharedTags,
                 'interest' => (string) ($candidateCard['interest'] ?? ''),
+                'project' => discovery_project_summary($candidateCard),
                 'signals' => $signals,
             ];
         }
     }
 
     return $best;
+}
+
+/**
+ * The title and tags of the Interest Map card a match came from, shown under
+ * the person's name on Discover cards.
+ *
+ * @return array{title: string, tags: string[]}
+ */
+function discovery_project_summary(array $interestCard): array
+{
+    return [
+        'title' => trim((string) ($interestCard['interest'] ?? '')),
+        'tags' => array_values(array_filter(
+            is_array($interestCard['tags'] ?? null) ? $interestCard['tags'] : [],
+            'is_string'
+        )),
+    ];
 }
 
 function discovery_rank_compare(array $left, array $right): int
@@ -570,7 +595,16 @@ function discovery_category_browse(
 
     foreach ($cards as &$card) {
         $labels = $visibleMatches[(int) $card['user_id']]['labels'] ?? [];
+        // Show the first of their projects that belongs to this category.
+        $project = null;
+        foreach ($cardsById[(int) $card['user_id']] ?? [] as $interestCard) {
+            if (array_key_exists($selectedCategory, interest_categories_for_cards([$interestCard]))) {
+                $project = discovery_project_summary($interestCard);
+                break;
+            }
+        }
         $card['discovery_match'] = [
+            'project' => $project,
             'signals' => $labels === [] ? [] : ['Into: ' . implode(', ', $labels)],
         ];
     }

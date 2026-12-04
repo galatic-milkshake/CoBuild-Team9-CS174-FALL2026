@@ -79,8 +79,8 @@ One row per user. The row is created the first time the user saves the edit-prof
 | `display_name` | `VARCHAR(100)` | Required | Name shown across the site (`users` has no name column) |
 | `headline` | `VARCHAR(160)` | Nullable | One-line summary for discovery cards |
 | `background` | `TEXT` | Nullable | Education and experience |
-| `mission` | `TEXT` | Nullable | What the user wants to build |
-| `vision` | `TEXT` | Nullable | Longer-term goal |
+| `mission` | `TEXT` | Nullable | Legacy. Each Interest Map card now has its own `mission` (`profile_interest_cards.mission`) |
+| `vision` | `TEXT` | Nullable | Legacy. Each Interest Map card now has its own `vision` (`profile_interest_cards.vision`) |
 | `collaboration_type` | `ENUM` | Nullable; `cofounder`, `project_partner`, `study_partner`, `mentor`, `mentee` | Discovery filter and compatibility |
 | `time_commitment` | `ENUM` | Nullable; `under_5`, `5_to_10`, `10_to_20`, `over_20` (hours/week) | Discovery filter and compatibility |
 | `availability` | `VARCHAR(255)` | Nullable, free text | e.g. "weekday evenings" |

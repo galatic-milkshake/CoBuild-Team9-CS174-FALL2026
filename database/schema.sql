@@ -151,6 +151,8 @@ CREATE TABLE IF NOT EXISTS profile_interest_cards (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     user_id INT UNSIGNED NOT NULL,
     interest_name VARCHAR(100) NOT NULL,
+    mission TEXT NULL,
+    vision TEXT NULL,
     tags TEXT NULL,
     collaboration_type ENUM(
         'cofounder',

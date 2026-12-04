@@ -112,10 +112,9 @@ require __DIR__ . '/../app/views/partials/header.php';
 <?php endif; ?>
 
 <?php
+// Mission and vision are shown on each interest card below.
 $textSections = [
     'background' => 'Background',
-    'mission' => 'Mission',
-    'vision' => 'Vision',
 ];
 $hasText = array_filter(array_map(static fn (string $field) => $profile[$field], array_keys($textSections)));
 ?>
@@ -184,6 +183,7 @@ $hasText = array_filter(array_map(static fn (string $field) => $profile[$field],
                             <?php endforeach; ?>
                         </ul>
                     <?php endif; ?>
+                    <?php require __DIR__ . '/../app/views/partials/interest_card_purpose.php'; ?>
                     <div class="interest-card-skills">
                         <div>
                             <h4>Skills offered</h4>

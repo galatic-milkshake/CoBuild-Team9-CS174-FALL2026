@@ -7,6 +7,8 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
 // Optional $interestSuggestions (from discovery_popular_suggestions()) shows the
 // tags other students already use, so new cards find matches.
 $interestSuggestions = $interestSuggestions ?? ['tags' => []];
+// Mission and vision fields appear once their migration has run.
+$showMissionFields = interest_cards_have_mission_columns($pdo);
 
 $renderSuggestionChips = static function (array $suggestions, string $attribute, string $intro): void {
     if ($suggestions === []) {
@@ -120,9 +122,25 @@ $renderCustomSkillEditor = static function (string $skillField, string $name): v
                     <label for="<?= e($cardIdPrefix) ?>-interest">Interest</label>
                     <input id="<?= e($cardIdPrefix) ?>-interest" type="text"
                         name="<?= e($cardPrefix) ?>[interest]" maxlength="<?= PROFILE_MAX_INTEREST_LENGTH ?>"
-                        placeholder="e.g. FinTech, open-source, music"
+                        placeholder="e.g. Payments app for student clubs"
                         value="<?= e($card['interest'] ?? '') ?>">
                 </div>
+
+                <?php if ($showMissionFields): ?>
+                    <div class="field">
+                        <label for="<?= e($cardIdPrefix) ?>-mission">Mission</label>
+                        <textarea id="<?= e($cardIdPrefix) ?>-mission" maxlength="2000"
+                            name="<?= e($cardPrefix) ?>[mission]"><?= e($card['mission'] ?? '') ?></textarea>
+                        <span class="field-hint">What do you want to build or do for this interest right now?</span>
+                    </div>
+
+                    <div class="field">
+                        <label for="<?= e($cardIdPrefix) ?>-vision">Vision</label>
+                        <textarea id="<?= e($cardIdPrefix) ?>-vision" maxlength="2000"
+                            name="<?= e($cardPrefix) ?>[vision]"><?= e($card['vision'] ?? '') ?></textarea>
+                        <span class="field-hint">Where do you want it to go in the long run?</span>
+                    </div>
+                <?php endif; ?>
 
                 <div class="tag-editor" data-tag-editor>
                     <div class="field-label-row">

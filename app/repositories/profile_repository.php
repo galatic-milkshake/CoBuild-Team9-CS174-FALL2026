@@ -8,12 +8,12 @@ require_once __DIR__ . '/../core/direct_access_guard.php';
 // Columns the owner can edit through edit-profile.php.
 // These names are fixed here and are never taken from user input,
 // so they are safe to place into the SQL text below.
+// Mission and vision now belong to each Interest Map card, so the old
+// profile-level columns are kept as they are and no longer edited here.
 const PROFILE_EDITABLE_COLUMNS = [
     'display_name',
     'headline',
     'background',
-    'mission',
-    'vision',
     'collaboration_type',
     'time_commitment',
     'availability',
@@ -132,13 +132,37 @@ function find_profile_interests(PDO $pdo, int $userId): array
  *
  * @return array<int, array<string, mixed>>
  */
+/**
+ * Does profile_interest_cards have the mission and vision columns yet?
+ *
+ * They come from database/migrations/2026-12-05-interest-card-mission-vision.sql.
+ * Until that has run, cards are read and saved without them, so deploying the
+ * code first cannot break pages.
+ */
+function interest_cards_have_mission_columns(PDO $pdo): bool
+{
+    static $known = [];
+    $key = spl_object_id($pdo);
+
+    if (!array_key_exists($key, $known)) {
+        try {
+            $known[$key] = $pdo->query("SHOW COLUMNS FROM profile_interest_cards LIKE 'vision'")->fetch() !== false;
+        } catch (PDOException $exception) {
+            $known[$key] = false;
+        }
+    }
+
+    return $known[$key];
+}
+
 function find_profile_interest_cards(PDO $pdo, int $userId): array
 {
     $cards = [];
+    $missionColumns = interest_cards_have_mission_columns($pdo) ? 'mission, vision, ' : '';
 
     try {
         $statement = $pdo->prepare(
-            'SELECT id, interest_name, tags, collaboration_type, time_commitment,
+            'SELECT id, interest_name, ' . $missionColumns . 'tags, collaboration_type, time_commitment,
                     availability, work_mode, working_preferences,
                     offered_skills, wanted_skills, sort_order
              FROM profile_interest_cards
@@ -151,6 +175,8 @@ function find_profile_interest_cards(PDO $pdo, int $userId): array
             $cards[] = [
                 'id' => (int) $row['id'],
                 'interest' => (string) $row['interest_name'],
+                'mission' => $row['mission'] ?? null,
+                'vision' => $row['vision'] ?? null,
                 'tags' => decode_profile_string_list($row['tags']),
                 'collaboration_type' => $row['collaboration_type'],
                 'time_commitment' => $row['time_commitment'],
@@ -177,9 +203,13 @@ function find_profile_interest_cards(PDO $pdo, int $userId): array
 
     $legacySkills = find_profile_skills($pdo, $userId);
     foreach (find_profile_interests($pdo, $userId) as $interestName) {
+        // Older profiles kept one mission and vision; show them on the first card.
+        $isFirst = $cards === [];
         $cards[] = [
             'id' => null,
             'interest' => $interestName,
+            'mission' => $isFirst ? $profile['mission'] : null,
+            'vision' => $isFirst ? $profile['vision'] : null,
             'tags' => [],
             'collaboration_type' => $profile['collaboration_type'],
             'time_commitment' => $profile['time_commitment'],
@@ -295,13 +325,14 @@ function replace_interest_card_rows(PDO $pdo, int $userId, array $interestCards)
     $pdo->prepare('DELETE FROM profile_interest_cards WHERE user_id = :user_id')
         ->execute(['user_id' => $userId]);
 
+    $hasMission = interest_cards_have_mission_columns($pdo);
     $insertCard = $pdo->prepare(
         'INSERT INTO profile_interest_cards (
-            user_id, interest_name, tags, collaboration_type, time_commitment,
+            user_id, interest_name, ' . ($hasMission ? 'mission, vision, ' : '') . 'tags, collaboration_type, time_commitment,
             availability, work_mode, working_preferences, offered_skills,
             wanted_skills, sort_order
          ) VALUES (
-            :user_id, :interest_name, :tags, :collaboration_type, :time_commitment,
+            :user_id, :interest_name, ' . ($hasMission ? ':mission, :vision, ' : '') . ':tags, :collaboration_type, :time_commitment,
             :availability, :work_mode, :working_preferences, :offered_skills,
             :wanted_skills, :sort_order
          )'
@@ -321,7 +352,7 @@ function replace_interest_card_rows(PDO $pdo, int $userId, array $interestCards)
         $offeredSkillIds = array_merge($offeredSkillIds, $cardOfferedSkills);
         $wantedSkillIds = array_merge($wantedSkillIds, $cardWantedSkills);
 
-        $insertCard->execute([
+        $cardValues = [
             'user_id' => $userId,
             'interest_name' => $card['interest'],
             'tags' => json_encode($card['tags'], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES),
@@ -333,7 +364,12 @@ function replace_interest_card_rows(PDO $pdo, int $userId, array $interestCards)
             'offered_skills' => json_encode($cardOfferedSkills, JSON_THROW_ON_ERROR),
             'wanted_skills' => json_encode($cardWantedSkills, JSON_THROW_ON_ERROR),
             'sort_order' => $sortOrder,
-        ]);
+        ];
+        if ($hasMission) {
+            $cardValues['mission'] = $card['mission'] ?? null;
+            $cardValues['vision'] = $card['vision'] ?? null;
+        }
+        $insertCard->execute($cardValues);
 
         $interestStatement->execute(['name' => $card['interest']]);
         $interestIds[] = (int) $pdo->lastInsertId();

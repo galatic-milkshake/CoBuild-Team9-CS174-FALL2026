@@ -46,6 +46,14 @@ CoBuild is a PHP/MySQL collaboration platform for students. Members create a sho
    mysql -u YOUR_USER -p YOUR_DATABASE < database/migrations/2026-12-04-profile-photos.sql
    ```
 
+   If it existed before each Interest Map card had its own mission and vision,
+   run this once too. It copies each member's old profile mission and vision
+   onto their first card:
+
+   ```bash
+   mysql -u YOUR_USER -p YOUR_DATABASE < database/migrations/2026-12-05-interest-card-mission-vision.sql
+   ```
+
    Photos are saved in `public/uploads/avatars/`, which the app creates on first
    upload. The web server's PHP user must be able to write to `public/uploads/`.
 
@@ -62,6 +70,16 @@ CoBuild is a PHP/MySQL collaboration platform for students. Members create a sho
    mysql -u YOUR_USER -p YOUR_DATABASE < database/demo_profile_text.sql
    mysql -u YOUR_USER -p YOUR_DATABASE < database/demo_interest_cards.sql
    ```
+
+   To give the demo accounts random illustrated profile pictures (after the
+   profile-photos migration in step 4), run from the repository root:
+
+   ```bash
+   php database/demo_photos.php
+   ```
+
+   It only fills demo accounts that have no photo. Add `--replace` to draw new
+   faces for all of them. Real accounts are never changed.
 
    Demo password: `CoBuild-demo-2026`. For example, sign in as
    `lucas.kim@demo.example.com` and open Discover. The seeded Fintech card

@@ -38,6 +38,8 @@ if ($interestCards === []) {
     $interestCards = [[
         'id' => null,
         'interest' => '',
+        'mission' => null,
+        'vision' => null,
         'tags' => [],
         'collaboration_type' => null,
         'time_commitment' => null,
