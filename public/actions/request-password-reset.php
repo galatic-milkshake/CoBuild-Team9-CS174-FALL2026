@@ -11,10 +11,15 @@ if (!request_method_is('POST')) {
 
 require_valid_csrf_token();
 
-$email = strtolower(trim((string) ($_POST['email'] ?? '')));
+$email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
 $emailIsValid = validate_email_address($email) === [];
 
-if ($emailIsValid) {
+// Limit reset emails per address and per IP, so nobody can flood a member's
+// inbox. The response below stays the same either way.
+$resetAllowed = $emailIsValid && !rate_limit_exceeded($pdo, 'password_reset', $email);
+
+if ($resetAllowed) {
+    record_rate_limited_attempt($pdo, 'password_reset', $email);
     $user = find_user_by_email($pdo, $email);
     if ($user !== null && (bool) $user['is_active']) {
         try {

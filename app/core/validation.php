@@ -53,3 +53,9 @@ function validate_password($value, int $minimumLength = 8, int $maximumBytes = 7
 
     return [];
 }
+
+/**
+ * Options for every password_hash() call. A fixed bcrypt cost keeps all hashes
+ * equally slow on any PHP version, which the login timing protection relies on.
+ */
+const PASSWORD_HASH_OPTIONS = ['cost' => 12];

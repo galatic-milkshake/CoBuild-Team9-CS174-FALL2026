@@ -10,9 +10,18 @@ if (!request_method_is('POST')) {
 
 require_valid_csrf_token();
 
-$email = strtolower(trim((string) ($_POST['email'] ?? '')));
-$password = (string) ($_POST['password'] ?? '');
-$passwordConfirmation = (string) ($_POST['password_confirmation'] ?? '');
+$email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
+$password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
+$passwordConfirmation = is_string($_POST['password_confirmation'] ?? null) ? $_POST['password_confirmation'] : '';
+
+// Limit sign-ups per IP address. This also slows down using the
+// "already exists" message below to test which emails are registered.
+if (rate_limit_exceeded($pdo, 'register')) {
+    set_flash_message('error', 'Too many sign-up attempts from your network. Please wait 15 minutes and try again.');
+    redirect_to('register.php');
+}
+
+record_rate_limited_attempt($pdo, 'register');
 
 $errors = array_merge(
     validate_required_string($email, 'Email', 255),
@@ -41,7 +50,7 @@ if (find_user_by_email($pdo, $email) !== null) {
 }
 
 try {
-    $passwordHash = password_hash($password, PASSWORD_DEFAULT);
+    $passwordHash = password_hash($password, PASSWORD_DEFAULT, PASSWORD_HASH_OPTIONS);
 } catch (Throwable $exception) {
     error_log('Password hashing failed: ' . (string) $exception);
     set_flash_message('error', 'Unable to create the account. Please try again.');

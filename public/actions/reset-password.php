@@ -33,7 +33,7 @@ if ($errors !== []) {
     redirect_to($token === '' ? 'forgot-password.php' : 'reset-password.php?token=' . rawurlencode($token));
 }
 
-$passwordHash = password_hash($password, PASSWORD_DEFAULT);
+$passwordHash = password_hash($password, PASSWORD_DEFAULT, PASSWORD_HASH_OPTIONS);
 if ($passwordHash === false) {
     set_flash_message('error', 'Could not reset your password. Please try again.');
     redirect_to('forgot-password.php');

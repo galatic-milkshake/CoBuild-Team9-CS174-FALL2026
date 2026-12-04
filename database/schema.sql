@@ -31,6 +31,19 @@ CREATE TABLE IF NOT EXISTS password_reset_tokens (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
+-- Recent sign-in, sign-up and password reset attempts, used to slow down
+-- password guessing. key_hash is a SHA-256 hash of an email or IP address.
+CREATE TABLE IF NOT EXISTS security_attempts (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    action VARCHAR(32) NOT NULL,
+    key_hash CHAR(64) NOT NULL,
+    attempted_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_security_attempts_lookup (action, key_hash, attempted_at),
+    INDEX idx_security_attempts_time (attempted_at)
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
 -- ---------------------------------------------------------------------------
 -- Profiles (owner: Lin).
 -- One profile per user. The profile row is created the first time the user
