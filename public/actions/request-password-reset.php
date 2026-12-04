@@ -24,7 +24,14 @@ if ($emailIsValid) {
             create_password_reset_token($pdo, (int) $user['id'], hash('sha256', $token));
             $pdo->commit();
 
-            $resetUrl = app_url('reset-password.php?token=' . rawurlencode($token));
+            $resetPath = app_url('reset-password.php?token=' . rawurlencode($token));
+            $publicOrigin = rtrim(
+                (string) ($config['app']['public_origin'] ?? 'https://robertnicholson.info'),
+                '/'
+            );
+            $resetUrl = preg_match('/\Ahttps?:\/\//i', $resetPath) === 1
+                ? $resetPath
+                : $publicOrigin . '/' . ltrim($resetPath, '/');
             if (!send_password_reset_email($config, (string) $user['email'], $resetUrl)) {
                 error_log('Password reset email could not be sent.');
             }

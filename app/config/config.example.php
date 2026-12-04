@@ -12,6 +12,7 @@ return [
     ],
     'app' => [
         'base_url' => '',
+        'public_origin' => 'https://robertnicholson.info',
         'session_name' => 'cobuild_session',
         'secure_cookies' => false,
         'mail_from' => 'noreply@localhost',
