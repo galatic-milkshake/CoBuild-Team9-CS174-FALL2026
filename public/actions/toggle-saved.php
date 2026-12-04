@@ -41,7 +41,26 @@ if (($_POST['return_page'] ?? null) === 'connections') {
     if ($category !== null) {
         $query += ['category' => $category] + ($categoryPage > 1 ? ['category_page' => $categoryPage] : []);
     }
+    $search = validate_discover_search($_POST);
+    $query += array_filter([
+        'q' => $search['q'],
+        'search_page' => $search['page'] > 1 ? $search['page'] : null,
+    ], static fn ($value): bool => $value !== null && $value !== '');
+    $tab = $_POST['tab'] ?? null;
+    if (in_array($tab, ['for-you', 'categories', 'search'], true)) {
+        $query['tab'] = $tab;
+    }
     $returnPath = $query === [] ? 'discover.php' : 'discover.php?' . http_build_query($query);
+}
+
+// Projects or groups chosen in the "Save for which project?" dialog.
+[$savedGroups, $groupError] = clean_saved_group_labels($_POST['groups'] ?? null);
+if ($action === 'save' && $groupError !== null) {
+    if (request_wants_json()) {
+        respond_with_json(422, ['ok' => false, 'message' => $groupError]);
+    }
+
+    abort_request(422, $groupError);
 }
 
 if ($action === 'save' && find_profile($pdo, $targetId) === null) {
@@ -55,8 +74,13 @@ if ($action === 'save' && find_profile($pdo, $targetId) === null) {
 try {
     if ($action === 'save') {
         save_discovery_profile($pdo, $userId, $targetId);
+        if ($savedGroups !== [] && saved_profile_groups_available($pdo)) {
+            add_saved_profile_groups($pdo, $userId, $targetId, $savedGroups);
+        }
         $saved = true;
-        $message = 'Profile saved.';
+        $message = $savedGroups === []
+            ? 'Profile saved.'
+            : 'Saved for ' . implode(', ', $savedGroups) . '.';
     } else {
         unsave_discovery_profile($pdo, $userId, $targetId);
         $saved = false;

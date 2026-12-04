@@ -17,8 +17,11 @@ function discovery_profile_columns(PDO $pdo): string
     return DISCOVERY_PROFILE_COLUMNS . ', ' . profile_photo_select($pdo);
 }
 
-/** Search active profiles, excluding the viewer. Ranking happens after Interest Map matching. */
-function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters): array
+/**
+ * Search active profiles, excluding the viewer. Ranking happens after Interest Map matching.
+ * Discover passes $excludeSaved so people the viewer has saved no longer appear there.
+ */
+function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters, bool $excludeSaved = false): array
 {
     $conditions = [
         'p.user_id <> :viewer',
@@ -61,6 +64,10 @@ function search_discovery_profiles(PDO $pdo, int $viewerId, array $filters): arr
     }
     if (isset($params['location'])) {
         $params['city'] = $params['location'];
+    }
+
+    if ($excludeSaved) {
+        $conditions[] = 'sp.target_user_id IS NULL';
     }
 
     $where = implode(' AND ', $conditions);

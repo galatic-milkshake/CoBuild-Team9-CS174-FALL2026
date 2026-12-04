@@ -54,6 +54,13 @@ CoBuild is a PHP/MySQL collaboration platform for students. Members create a sho
    mysql -u YOUR_USER -p YOUR_DATABASE < database/migrations/2026-12-05-interest-card-mission-vision.sql
    ```
 
+   And this one, so each saved profile can be filed under the projects it was
+   saved for:
+
+   ```bash
+   mysql -u YOUR_USER -p YOUR_DATABASE < database/migrations/2026-12-05-saved-profile-groups.sql
+   ```
+
    Photos are saved in `public/uploads/avatars/`, which the app creates on first
    upload. The web server's PHP user must be able to write to `public/uploads/`.
 

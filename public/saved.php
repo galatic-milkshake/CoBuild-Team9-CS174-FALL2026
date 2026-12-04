@@ -12,6 +12,7 @@ $cards = discovery_card_data($pdo, $userId, list_saved_profiles($pdo, $userId));
 $returnPage = 'saved';
 $returnQuery = [];
 $pageTitle = 'Saved profiles';
+$pageScripts = ['assets/js/discovery.js'];
 require __DIR__ . '/../app/views/partials/header.php';
 ?>
 <h1>Saved profiles</h1>
@@ -22,6 +23,9 @@ require __DIR__ . '/../app/views/partials/header.php';
 <?php if ($cards === []): ?>
     <p>You haven’t saved any profiles yet.</p>
 <?php else: ?>
-    <?php require __DIR__ . '/../app/views/partials/discovery_cards.php'; ?>
+    <?php
+    $savedGroups = group_saved_profiles($pdo, $userId, $cards);
+    require __DIR__ . '/../app/views/partials/saved_groups.php';
+    ?>
 <?php endif; ?>
 <?php require __DIR__ . '/../app/views/partials/footer.php'; ?>

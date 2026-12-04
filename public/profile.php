@@ -139,7 +139,7 @@ $hasText = array_filter(array_map(static fn (string $field) => $profile[$field],
             <p class="muted">Explore the focus areas behind <?= e($profile['display_name']) ?>’s profile.</p>
         </div>
         <?php if ($isOwner): ?>
-            <a class="button button-secondary interest-count-action" href="<?= e(app_url('interest-map.php')) ?>">
+            <a class="button button-secondary interest-count-action" href="<?= e(app_url('interest-map.php?new=1')) ?>">
                 <span aria-hidden="true">+</span> Add Interest
             </a>
         <?php elseif ($interestCards !== []): ?>

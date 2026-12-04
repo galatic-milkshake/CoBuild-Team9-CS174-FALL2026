@@ -140,7 +140,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                         $matchId = (int) $match['user_id'];
                         $matchSignal = $match['discovery_match']['signals'][0] ?? null;
                         ?>
-                        <li class="dashboard-match">
+                        <li class="dashboard-match" style="--match-color: <?= $match['matched_colour'] ?>">
                             <?= profile_avatar_html($match, 'md') ?>
                             <div class="dashboard-match-body">
                                 <h3><?= e($match['display_name']) ?></h3>

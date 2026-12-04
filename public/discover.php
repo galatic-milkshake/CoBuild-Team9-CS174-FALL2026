@@ -17,10 +17,20 @@ $openSection = is_string($openValue) && ctype_digit($openValue) ? (int) $openVal
 $sections = [];
 $categoryBrowse = null;
 
+// Keyword search (top of the page): works without an Interest card.
+// The Filters panel (including campus or city) narrows it too.
+$search = validate_discover_search($_GET);
+$searchResults = $errors === [] ? discover_keyword_search($pdo, $userId, $search, $filters) : null;
+$searchQuery = array_filter([
+    'q' => $search['q'],
+    'search_page' => $search['page'] > 1 ? $search['page'] : null,
+], static fn ($value): bool => $value !== null && $value !== '');
+
 if ($errors !== []) {
     http_response_code(422);
 } else {
-    $matches = search_discovery_profiles($pdo, $userId, $filters);
+    // Saved people live in Saved profiles, so Discover leaves them out everywhere.
+    $matches = search_discovery_profiles($pdo, $userId, $filters, true);
     $sections = personalized_discovery_sections($pdo, $userId, $matches, $morePages);
     $categoryBrowse = discovery_category_browse($pdo, $userId, $matches, $selectedCategory, $categoryPage);
 }
@@ -55,21 +65,50 @@ $categoryQuery = $selectedCategory === null
     ? []
     : ['category' => $selectedCategory] + ($categoryPage > 1 ? ['category_page' => $categoryPage] : []);
 
+// Which tab is open: the one asked for, else Search after a search, else
+// Categories when one is chosen, else For you.
+$requestedTab = is_string($_GET['tab'] ?? null) ? $_GET['tab'] : '';
+$activeTab = in_array($requestedTab, ['for-you', 'categories', 'search'], true) ? $requestedTab : '';
+if ($activeTab === 'search' && $searchResults === null) {
+    $activeTab = '';
+}
+if ($activeTab === '') {
+    $activeTab = $searchResults !== null ? 'search' : ($selectedCategory !== null ? 'categories' : 'for-you');
+}
+
 $returnPage = 'discover';
-$returnQuery = $filters + $categoryQuery;
+$returnQuery = $filters + $categoryQuery + $searchQuery + ['tab' => $activeTab];
 $pageTitle = 'Discover collaborators';
 $pageScripts = ['assets/js/discovery.js'];
 require __DIR__ . '/../app/views/partials/header.php';
 ?>
-<h1>Discover collaborators</h1>
-<p><a href="<?= e(app_url('connections.php#saved-profiles')) ?>">View saved profiles</a></p>
+<div class="discover-heading-row">
+    <h1>Discover collaborators</h1>
+    <a href="<?= e(app_url('connections.php#saved-profiles')) ?>">View saved profiles</a>
+</div>
 
-<div id="discovery-content">
-    <section id="discovery-results" aria-labelledby="discovery-results-heading" tabindex="-1">
-        <?php $filtersOpen = $filters !== [] || $errors !== []; ?>
-        <div class="discovery-results-header">
-            <h2 id="discovery-results-heading">Results</h2>
-            <button class="button button-filter" type="button" data-filter-toggle
+<?php
+$filtersOpen = $errors !== [];
+// Keep everything else the same when a tab, filter or search reloads the page.
+$tabQuery = static fn (string $tab): string => app_url('discover.php?' . http_build_query($filters + $categoryQuery + $searchQuery + ['tab' => $tab]));
+?>
+<section class="card discover-toolbar" id="discover-search" aria-label="Search and filter people">
+    <form class="form discover-search-form" method="get" action="<?= e(app_url('discover.php')) ?>" role="search">
+        <?php foreach ($filters as $filterKey => $filterValue): ?>
+            <input type="hidden" name="<?= e($filterKey) ?>" value="<?= e((string) $filterValue) ?>">
+        <?php endforeach; ?>
+        <div class="discover-search-row">
+            <label class="visually-hidden" for="discover-search-q">Search people by tag or project</label>
+            <span class="discover-search-field">
+                <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="m20 20-3.5-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+                <input id="discover-search-q" type="search" name="q" maxlength="<?= DISCOVER_SEARCH_MAX_LENGTH ?>"
+                    value="<?= e($search['q']) ?>" placeholder="Search people by tag or project, e.g. fintech, game dev">
+            </span>
+            <button class="button" type="submit">Search</button>
+            <button class="button button-filter" type="button" data-toolbar-toggle
                 aria-controls="discovery-filter-panel" aria-expanded="<?= $filtersOpen ? 'true' : 'false' ?>">
                 <svg aria-hidden="true" focusable="false" width="16" height="16" viewBox="0 0 24 24">
                     <path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 5h18l-7 8v6l-4 2v-8z"/>
@@ -81,12 +120,14 @@ require __DIR__ . '/../app/views/partials/header.php';
             </button>
         </div>
 
-        <div id="discovery-filter-panel" class="discovery-filter-panel" <?= $filtersOpen ? '' : 'hidden' ?>>
-            <form id="discovery-filters" class="form discovery-filter-form" method="get"
-                action="<?= e(app_url('discover.php')) ?>">
-                <?php if ($selectedCategory !== null): ?>
-                    <input type="hidden" name="category" value="<?= e($selectedCategory) ?>">
-                <?php endif; ?>
+    </form>
+
+    <div class="discover-toolbar-panel" id="discovery-filter-panel" <?= $filtersOpen ? '' : 'hidden' ?>>
+        <form class="form discovery-filter-form" method="get" action="<?= e(app_url('discover.php')) ?>">
+            <?php foreach ($categoryQuery + $searchQuery + ['tab' => $activeTab] as $keepKey => $keepValue): ?>
+                <input type="hidden" name="<?= e($keepKey) ?>" value="<?= e((string) $keepValue) ?>">
+            <?php endforeach; ?>
+            <p class="field-hint">Filters narrow everyone you see: For you, Categories and Search.</p>
                 <div class="field-row">
                     <?php foreach ($options as $key => [$label, $choices]): ?>
                         <div class="field">
@@ -109,13 +150,39 @@ require __DIR__ . '/../app/views/partials/header.php';
                 </div>
                 <div class="form-actions">
                     <button class="button" type="submit">Apply filters</button>
-                    <a href="<?= e(app_url('discover.php')) ?>">Clear filters</a>
+                    <a href="<?= e(app_url('discover.php' . ($searchQuery === [] ? '' : '?' . http_build_query($searchQuery)))) ?>">Clear filters</a>
                 </div>
-            </form>
-        </div>
-        <?php // Without JavaScript the Filters button cannot open the panel, so show it. ?>
-        <noscript><style>#discovery-filter-panel[hidden] { display: block; }</style></noscript>
+        </form>
+    </div>
+    <?php // Without JavaScript the buttons cannot open the panels, so show them. ?>
+    <noscript><style>.discover-toolbar-panel[hidden] { display: block; }</style></noscript>
+</section>
 
+<?php
+$discoverTabs = ['for-you' => 'For you', 'categories' => 'Categories'];
+$tabPanelIds = ['for-you' => 'discovery-results', 'categories' => 'discover-categories', 'search' => 'discover-tab-search'];
+if ($searchResults !== null) {
+    $discoverTabs['search'] = 'Search';
+}
+?>
+<div class="discover-tabs" role="tablist" aria-label="Ways to find people" data-discover-tabs>
+    <?php foreach ($discoverTabs as $tabKey => $tabLabel): ?>
+        <?php $isActive = $activeTab === $tabKey; ?>
+        <a class="discover-tab" role="tab" id="discover-tab-<?= e($tabKey) ?>-label" href="<?= e($tabQuery($tabKey)) ?>"
+            data-tab="<?= e($tabKey) ?>" aria-controls="<?= e($tabPanelIds[$tabKey]) ?>"
+            aria-selected="<?= $isActive ? 'true' : 'false' ?>" tabindex="<?= $isActive ? '0' : '-1' ?>">
+            <?= e($tabLabel) ?>
+            <?php if ($tabKey === 'search'): ?>
+                <span class="discover-tab-count"><?= (int) $searchResults['total'] ?></span>
+            <?php endif; ?>
+        </a>
+    <?php endforeach; ?>
+</div>
+
+<div id="discovery-content" data-remove-on-save>
+    <section id="discovery-results" class="discover-tab-panel" role="tabpanel" tabindex="-1"
+        aria-labelledby="discover-tab-for-you-label" data-tab-panel="for-you"
+        <?= $activeTab === 'for-you' ? '' : 'hidden' ?>>
         <?php if ($errors !== []): ?>
             <ul role="alert">
                 <?php foreach ($errors as $error): ?>
@@ -129,15 +196,17 @@ require __DIR__ . '/../app/views/partials/header.php';
                 $renderMatchTip($popularSuggestions, app_url('interest-map.php'));
             } ?>
         <?php else: ?>
-            <p>Matches are ranked by shared tags, related interests, work mode, then location.</p>
+            <p class="discover-tab-hint">People who share tags with your interests come first.</p>
             <?php foreach ($sections as $sectionIndex => $section): ?>
                 <?php
                 $sectionHeadingId = 'discovery-interest-' . $sectionIndex;
                 $cards = $section['cards'];
                 $cardIdSuffix = 'interest-' . $sectionIndex;
+                $savedForLabel = $section['interest'];
                 ?>
                 <div class="discovery-interest-shell" id="interest-section-<?= $sectionIndex ?>">
-                    <details class="discovery-interest-section" data-interest-section="<?= $sectionIndex ?>"
+                    <details class="discovery-interest-section discovery-interest-accent" data-interest-section="<?= $sectionIndex ?>"
+                        style="--folder-color: <?= interest_accent_colour($sectionIndex) ?>"
                         <?= $section['page'] > 1 || $openSection === $sectionIndex ? 'open' : '' ?> aria-labelledby="<?= e($sectionHeadingId) ?>">
                         <summary class="discovery-interest-summary">
                             <span class="discovery-interest-summary-content">
@@ -169,7 +238,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 <?php
                                 $nextMorePages = $morePages;
                                 $nextMorePages[$sectionIndex] = $section['page'] + 1;
-                                $nextQuery = $filters + $categoryQuery + ['more' => $nextMorePages];
+                                $nextQuery = $filters + $categoryQuery + $searchQuery + ['tab' => 'for-you', 'more' => $nextMorePages];
                                 ?>
                                 <p class="discovery-more-actions">
                                     <a class="button button-secondary" data-find-more
@@ -186,18 +255,17 @@ require __DIR__ . '/../app/views/partials/header.php';
     </section>
 
     <?php if ($categoryBrowse !== null): ?>
-        <section id="discover-categories" class="discover-categories" aria-labelledby="discover-categories-heading">
-            <div class="discover-categories-header">
-                <h2 id="discover-categories-heading">Discover new interests</h2>
-                <p class="muted">Browse people by the kind of interests they have, even outside your own Interest Map.</p>
-            </div>
+        <section id="discover-categories" class="discover-tab-panel discover-categories" role="tabpanel"
+            aria-labelledby="discover-tab-categories-label" data-tab-panel="categories"
+            <?= $activeTab === 'categories' ? '' : 'hidden' ?>>
+            <p class="discover-tab-hint">Browse people by the kind of interests they have, even outside your own Interest Map.</p>
 
             <ul class="discover-category-grid">
                 <?php foreach (INTEREST_CATEGORIES as $categoryKey => $category): ?>
                     <?php
                     $isSelected = $selectedCategory === $categoryKey;
                     $categoryCount = $categoryBrowse['counts'][$categoryKey] ?? 0;
-                    $categoryLinkQuery = $isSelected ? $filters : $filters + ['category' => $categoryKey];
+                    $categoryLinkQuery = $filters + $searchQuery + ['tab' => 'categories'] + ($isSelected ? [] : ['category' => $categoryKey]);
                     // Opening a category jumps to its people; closing it returns to the grid.
                     $categoryHref = app_url('discover.php' . ($categoryLinkQuery === [] ? '' : '?' . http_build_query($categoryLinkQuery)))
                         . ($isSelected ? '#discover-categories' : '#discover-category-results');
@@ -227,7 +295,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 <?= e($categorySection['label']) ?>
                             </h3>
                             <a class="discovery-category-close" data-category-link
-                                href="<?= e(app_url('discover.php' . ($filters === [] ? '' : '?' . http_build_query($filters))) . '#discover-categories') ?>"
+                                href="<?= e(app_url('discover.php?' . http_build_query($filters + $searchQuery + ['tab' => 'categories'])) . '#discover-categories') ?>"
                                 aria-label="<?= e('Close ' . $categorySection['label']) ?>" title="Close category">
                                 <span aria-hidden="true">&times;</span>
                             </a>
@@ -240,13 +308,14 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 <?php
                                 $cards = $categorySection['cards'];
                                 $cardIdSuffix = 'category-' . $categorySection['key'];
+                                $savedForLabel = null;
                                 require __DIR__ . '/../app/views/partials/discovery_cards.php';
                                 ?>
                             <?php endif; ?>
 
                             <?php if ($categorySection['has_more']): ?>
                                 <?php
-                                $nextCategoryQuery = $filters + [
+                                $nextCategoryQuery = $filters + $searchQuery + ['tab' => 'categories'] + [
                                     'category' => $categorySection['key'],
                                     'category_page' => $categorySection['page'] + 1,
                                 ];
@@ -264,5 +333,88 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php endif; ?>
         </section>
     <?php endif; ?>
+
+    <?php if ($searchResults !== null): ?>
+        <section id="discover-tab-search" class="discover-tab-panel" role="tabpanel" aria-labelledby="discover-tab-search-label"
+            data-tab-panel="search" <?= $activeTab === 'search' ? '' : 'hidden' ?>>
+        <details class="discovery-interest-section discover-search-results" open
+            aria-labelledby="discover-search-results-heading">
+            <summary class="discovery-interest-summary">
+                <span class="discovery-interest-summary-content">
+                    <span class="discovery-interest-kicker">Search results</span>
+                    <span class="discovery-interest-title" id="discover-search-results-heading">
+                        <?= (int) $searchResults['total'] ?> <?= $searchResults['total'] === 1 ? 'person' : 'people' ?>
+                        <?php if ($search['q'] !== ''): ?>for “<?= e($search['q']) ?>”<?php endif; ?>
+                        <?php if (($filters['location'] ?? '') !== ''): ?>in <?= e($filters['location']) ?><?php endif; ?>
+                    </span>
+                </span>
+            </summary>
+
+            <div class="discovery-interest-content">
+                <?php if ($searchResults['cards'] === []): ?>
+                    <p class="muted discover-search-empty">No one matches yet. Try a shorter or different keyword, or loosen your filters.</p>
+                <?php else: ?>
+                    <?php
+                    $cards = $searchResults['cards'];
+                    $cardIdSuffix = 'search';
+                    $savedForLabel = null;
+                    require __DIR__ . '/../app/views/partials/discovery_cards.php';
+                    ?>
+                <?php endif; ?>
+
+                <div class="discover-search-results-actions">
+                    <?php if ($searchResults['has_more']): ?>
+                        <a class="button button-secondary"
+                            href="<?= e(app_url('discover.php?' . http_build_query(['search_page' => $searchResults['page'] + 1] + $searchQuery)) . '#discover-tab-search') ?>">
+                            Show more results
+                        </a>
+                    <?php endif; ?>
+                    <a class="discover-search-clear" href="<?= e(app_url('discover.php' . (($filters + $categoryQuery) === [] ? '' : '?' . http_build_query($filters + $categoryQuery)))) ?>">Clear search</a>
+                </div>
+            </div>
+        </details>
+        </section>
+    <?php endif; ?>
 </div>
+
+<?php if (saved_profile_groups_available($pdo)): ?>
+    <?php $saveGroupChoices = saved_group_choices($pdo, $userId); ?>
+    <!-- Opened by app.js when Save is pressed: which projects is this person saved for? -->
+    <dialog class="save-groups-dialog" id="save-groups-dialog" aria-labelledby="save-groups-heading">
+        <form class="form save-groups-form" method="dialog" data-save-groups-form novalidate>
+            <h2 id="save-groups-heading">Save <span data-save-groups-name>this person</span> for which project?</h2>
+            <p class="muted">Tick one or more. You’ll find them under each one in Saved profiles.</p>
+
+            <fieldset class="save-groups-list" data-save-groups-list>
+                <legend class="visually-hidden">Your projects and groups</legend>
+                <?php foreach ($saveGroupChoices as $choiceIndex => $choice): ?>
+                    <label class="save-groups-option">
+                        <input type="checkbox" value="<?= e($choice) ?>" data-save-group>
+                        <span><?= e($choice) ?></span>
+                    </label>
+                <?php endforeach; ?>
+            </fieldset>
+
+            <button class="button button-quiet save-groups-add-toggle" type="button"
+                data-save-groups-toggle aria-expanded="false" aria-controls="save-groups-new">
+                <span aria-hidden="true">+</span> Add new group
+            </button>
+            <div class="save-groups-new" id="save-groups-new" data-save-groups-new hidden>
+                <label for="save-groups-new-input">New group name</label>
+                <div class="save-groups-new-row">
+                    <input id="save-groups-new-input" type="text" maxlength="<?= SAVED_GROUP_MAX_LENGTH ?>"
+                        placeholder="e.g. Hackathon teammates" data-save-groups-input>
+                    <button class="button button-secondary" type="button" data-save-groups-add>Add</button>
+                </div>
+            </div>
+
+            <p class="save-groups-error" data-save-groups-error role="alert" hidden></p>
+
+            <div class="form-actions save-groups-actions">
+                <button class="button button-secondary" type="button" data-save-groups-cancel>Cancel</button>
+                <button class="button" type="submit">Save</button>
+            </div>
+        </form>
+    </dialog>
+<?php endif; ?>
 <?php require __DIR__ . '/../app/views/partials/footer.php'; ?>

@@ -18,6 +18,7 @@ $acceptedConnections = list_accepted_connections($pdo, $userId);
 $savedProfiles = discovery_card_data($pdo, $userId, list_saved_profiles($pdo, $userId));
 
 $pageTitle = 'Connections';
+$pageScripts = ['assets/js/discovery.js'];
 require __DIR__ . '/../app/views/partials/header.php';
 ?>
 <div class="page-header">
@@ -121,11 +122,9 @@ require __DIR__ . '/../app/views/partials/header.php';
         <a class="button button-secondary" href="<?= e(app_url('discover.php')) ?>">Discover people</a>
     <?php else: ?>
         <?php
-        $cards = $savedProfiles;
+        $savedGroups = group_saved_profiles($pdo, $userId, $savedProfiles);
         $returnPage = 'connections';
-        $returnQuery = [];
-        $cardIdSuffix = 'saved';
-        require __DIR__ . '/../app/views/partials/discovery_cards.php';
+        require __DIR__ . '/../app/views/partials/saved_groups.php';
         ?>
     <?php endif; ?>
 </section>

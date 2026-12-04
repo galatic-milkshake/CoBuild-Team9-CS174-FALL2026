@@ -53,10 +53,12 @@ function dashboard_top_matches(PDO $pdo, int $userId, int $limit = DASHBOARD_TOP
     $sections = personalized_discovery_sections($pdo, $userId, $candidates);
 
     $bestById = [];
-    foreach ($sections as $section) {
+    // Sections follow Interest Map order, so a section's index picks its accent colour.
+    foreach ($sections as $sectionIndex => $section) {
         foreach ($section['cards'] as $card) {
             $id = (int) $card['user_id'];
             $card['matched_interest'] = $section['interest'];
+            $card['matched_colour'] = interest_accent_colour($sectionIndex);
             if (
                 !isset($bestById[$id])
                 || discovery_rank_compare($card['discovery_match']['rank'], $bestById[$id]['discovery_match']['rank']) > 0
@@ -114,7 +116,7 @@ function dashboard_profile_checklist(array $profile, array $interestCards): arra
         [
             'label' => 'Add an interest',
             'done' => $interestCards !== [],
-            'href' => 'interest-map.php',
+            'href' => 'interest-map.php?new=1',
             'hint' => 'Interests power your matches.',
         ],
         [

@@ -205,6 +205,21 @@ CREATE TABLE IF NOT EXISTS saved_profiles (
   DEFAULT CHARSET=utf8mb4
   COLLATE=utf8mb4_unicode_ci;
 
+-- Projects or groups each saved profile is filed under (see Saved profiles).
+CREATE TABLE IF NOT EXISTS saved_profile_groups (
+    saver_user_id INT UNSIGNED NOT NULL,
+    target_user_id INT UNSIGNED NOT NULL,
+    label VARCHAR(100) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (saver_user_id, target_user_id, label),
+    CONSTRAINT fk_saved_profile_groups_saved
+        FOREIGN KEY (saver_user_id, target_user_id)
+        REFERENCES saved_profiles (saver_user_id, target_user_id)
+        ON DELETE CASCADE
+) ENGINE=InnoDB
+  DEFAULT CHARSET=utf8mb4
+  COLLATE=utf8mb4_unicode_ci;
+
 -- The application stores the lower and higher user IDs for each pair.
 -- This makes opposite-direction duplicate requests impossible at the database level.
 CREATE TABLE IF NOT EXISTS connection_requests (

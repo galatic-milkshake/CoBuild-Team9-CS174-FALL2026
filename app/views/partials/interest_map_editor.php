@@ -115,7 +115,9 @@ $renderCustomSkillEditor = static function (string $skillField, string $name): v
             <article class="interest-editor-card" data-interest-card data-card-index="<?= $cardIndex ?>">
                 <div class="interest-editor-card-header">
                     <p class="interest-card-kicker">Interest <?= e(str_pad((string) ($cardIndex + 1), 2, '0', STR_PAD_LEFT)) ?></p>
-                    <button class="button button-quiet" type="button" data-remove-interest>Remove</button>
+                    <?php if (!($addingNew ?? false)): ?>
+                        <button class="button button-quiet" type="button" data-remove-interest>Remove</button>
+                    <?php endif; ?>
                 </div>
 
                 <div class="field">

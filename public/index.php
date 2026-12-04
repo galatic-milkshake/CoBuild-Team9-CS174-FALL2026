@@ -8,7 +8,7 @@ require __DIR__ . '/../app/views/partials/header.php';
 ?>
 <section class="hero" aria-labelledby="hero-heading">
     <div class="hero-copy">
-        <p class="eyebrow">Student collaboration, made easier</p>
+        <p class="eyebrow">Find and be found</p>
         <h1 id="hero-heading">Find the right people to build with.</h1>
         <p class="hero-lead">
             CoBuild helps students discover teammates with complementary skills,
