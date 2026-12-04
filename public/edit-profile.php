@@ -84,19 +84,7 @@ require __DIR__ . '/../app/views/partials/header.php';
         <div class="field">
             <label for="background">Background</label>
             <textarea id="background" name="background" maxlength="2000"><?= e($value('background')) ?></textarea>
-            <span class="field-hint">Education, experience and past projects.</span>
-        </div>
-
-        <div class="field">
-            <label for="mission">Mission</label>
-            <textarea id="mission" name="mission" maxlength="2000"><?= e($value('mission')) ?></textarea>
-            <span class="field-hint">What do you want to build or work on now?</span>
-        </div>
-
-        <div class="field">
-            <label for="vision">Vision</label>
-            <textarea id="vision" name="vision" maxlength="2000"><?= e($value('vision')) ?></textarea>
-            <span class="field-hint">Where do you want this to go in the long run?</span>
+            <span class="field-hint">Education, experience and past projects. Each interest gets its own mission and vision in your Interest Map.</span>
         </div>
     </fieldset>
 

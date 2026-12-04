@@ -97,6 +97,8 @@
                     card.style.setProperty('--parallax-x', `${parallaxOffset.toFixed(2)}px`);
                     card.style.setProperty('--card-scale', scale.toFixed(3));
                     card.style.setProperty('--card-z-index', isCenterCard ? '2' : '1');
+                    // Yellow glow on the person in the middle of the carousel.
+                    card.classList.toggle('is-centered', isCenterCard);
                 });
             };
 

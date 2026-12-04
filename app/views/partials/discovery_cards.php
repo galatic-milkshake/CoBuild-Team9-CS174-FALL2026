@@ -20,11 +20,20 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
         $interestCards = $card['interest_cards'] ?? [];
         $saved = (bool) $card['is_saved'];
         $discoveryMatch = $card['discovery_match'] ?? null;
+        // The Interest Map card this match came from, e.g. "Payments tool for student clubs".
+        $project = is_array($discoveryMatch['project'] ?? null) && $discoveryMatch['project']['title'] !== ''
+            ? $discoveryMatch['project']
+            : null;
         ?>
         <article class="card discovery-card" aria-labelledby="<?= e($candidateHeadingId) ?>" data-profile-card>
             <div class="discovery-card-identity">
                 <?= profile_avatar_html($card, 'md') ?>
-                <h2 id="<?= e($candidateHeadingId) ?>"><?= e($name) ?></h2>
+                <div class="discovery-card-title">
+                    <h2 id="<?= e($candidateHeadingId) ?>"><?= e($name) ?></h2>
+                    <?php if ($project !== null): ?>
+                        <p class="discovery-card-project"><?= e($project['title']) ?></p>
+                    <?php endif; ?>
+                </div>
             </div>
 
             <dl class="discovery-summary">
@@ -32,6 +41,22 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
                     <dt>Area / school</dt>
                     <dd><?= e($areaSchool !== '' ? $areaSchool : 'Not listed') ?></dd>
                 </div>
+                <?php if ($project !== null): ?>
+                    <div>
+                        <dt>Project tags</dt>
+                        <dd>
+                            <?php if ($project['tags'] !== []): ?>
+                                <ul class="tag-list" aria-label="<?= e('Tags for ' . $project['title']) ?>">
+                                    <?php foreach ($project['tags'] as $tag): ?>
+                                        <li class="tag"><?= e($tag) ?></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            <?php else: ?>
+                                <span class="muted">None listed</span>
+                            <?php endif; ?>
+                        </dd>
+                    </div>
+                <?php else: ?>
                 <div>
                     <dt>Interest</dt>
                     <dd>
@@ -46,6 +71,7 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
                         <?php endif; ?>
                     </dd>
                 </div>
+                <?php endif; ?>
                 <div>
                     <dt>Time commitment</dt>
                     <dd><?= e($timeCommitment !== '' ? $timeCommitment : 'Not listed') ?></dd>
@@ -150,9 +176,7 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
                                                 <?php endforeach; ?>
                                             </ul>
                                         <?php endif; ?>
-                                        <?php if ($card['mission'] || $card['headline']): ?>
-                                            <p><?= e($card['mission'] ?: $card['headline']) ?></p>
-                                        <?php endif; ?>
+                                        <?php require __DIR__ . '/interest_card_purpose.php'; ?>
                                         <dl class="interest-card-details">
                                             <div>
                                                 <dt>How they want to collaborate</dt>
