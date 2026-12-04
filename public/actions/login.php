@@ -11,8 +11,13 @@ if (!request_method_is('POST')) {
 
 require_valid_csrf_token();
 
-$email = strtolower(trim((string) ($_POST['email'] ?? '')));
-$password = (string) ($_POST['password'] ?? '');
+// A bcrypt hash (cost 12, same as stored passwords) of a random value. It is
+// checked when the email has no account, so unknown and known emails take the
+// same time and response timing does not reveal who is registered.
+const LOGIN_TIMING_DUMMY_HASH = '$2y$12$tZXY6UgTgJndLRmyXOmURuvze6p5TwUcDDhHcDpTz4wPCQ/4XEhfq';
+
+$email = is_string($_POST['email'] ?? null) ? strtolower(trim($_POST['email'])) : '';
+$password = is_string($_POST['password'] ?? null) ? $_POST['password'] : '';
 
 $emailErrors = array_merge(
     validate_required_string($email, 'Email', 255),
@@ -24,18 +29,27 @@ if ($emailErrors !== [] || $password === '') {
     redirect_to('login.php');
 }
 
+if (rate_limit_exceeded($pdo, 'login', $email)) {
+    set_flash_message('error', 'Too many failed sign-in attempts. Please wait 15 minutes and try again.');
+    redirect_to('login.php');
+}
+
 $user = find_user_by_email($pdo, $email);
-$passwordIsValid = $user !== null
-    && password_verify($password, (string) $user['password_hash']);
+$storedHash = $user !== null ? (string) $user['password_hash'] : LOGIN_TIMING_DUMMY_HASH;
+$passwordMatches = password_verify($password, $storedHash);
+$passwordIsValid = $user !== null && $passwordMatches;
 $accountIsActive = $user !== null && (bool) $user['is_active'];
 
 if (!$passwordIsValid || !$accountIsActive) {
+    record_rate_limited_attempt($pdo, 'login', $email);
     set_flash_message('error', 'Invalid email or password.');
     redirect_to('login.php');
 }
 
+clear_rate_limited_attempts($pdo, 'login', $email);
+
 $userId = (int) $user['id'];
-login_user($userId);
+login_user($userId, (string) $user['password_hash']);
 
 try {
     update_last_login($pdo, $userId);

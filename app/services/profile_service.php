@@ -328,7 +328,7 @@ function parse_interest_cards($submitted, array $skillOptions): array
             continue;
         }
         if (profile_text_length($interest) > PROFILE_MAX_INTEREST_LENGTH) {
-            $errors[] = "Interest card {$cardNumber} must use {$PROFILE_MAX_INTEREST_LENGTH} characters or fewer.";
+            $errors[] = "Interest card {$cardNumber} must use " . PROFILE_MAX_INTEREST_LENGTH . ' characters or fewer.';
             continue;
         }
 

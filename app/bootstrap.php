@@ -36,11 +36,34 @@ try {
     // appear logged out during local or non-TLS server testing.
     $secureCookies = $secureCookies && $isHttpsRequest;
 
+    // The class server hosts every team's app on one domain. Limit the session
+    // cookie to this app's folder so browsers do not send it to other apps.
+    $basePath = (string) (parse_url((string) ($config['app']['base_url'] ?? ''), PHP_URL_PATH) ?? '');
+    $cookiePath = '/' . trim($basePath, '/');
+    $cookiePath = $cookiePath === '/' ? '/' : $cookiePath . '/';
+
+    // Security headers for every response:
+    // - CSP: scripts only from this site, no plugins, no framing (clickjacking),
+    //   forms only post back to this site. Inline styles stay allowed for one
+    //   progress bar; fonts come from Google Fonts.
+    // - nosniff: browsers must not guess file types.
+    // - Referrer-Policy: password reset tokens in URLs never leave this site.
+    header_remove('X-Powered-By');
+    header(
+        "Content-Security-Policy: default-src 'self'; script-src 'self'; "
+        . "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; "
+        . "img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; "
+        . "form-action 'self'; frame-ancestors 'none'"
+    );
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+
     if (session_status() === PHP_SESSION_NONE) {
         session_name($sessionName);
         session_set_cookie_params([
             'lifetime' => 0,
-            'path' => '/',
+            'path' => $cookiePath,
             'secure' => $secureCookies,
             'httponly' => true,
             'samesite' => 'Lax',
@@ -53,8 +76,10 @@ try {
     require_once __DIR__ . '/core/auth.php';
     require_once __DIR__ . '/core/csrf.php';
     require_once __DIR__ . '/core/validation.php';
+    require_once __DIR__ . '/core/rate_limit.php';
 
     $pdo = create_pdo($config['database']);
+    end_session_if_account_changed($pdo);
 } catch (Throwable $exception) {
     error_log('Application bootstrap failed: ' . (string) $exception);
     http_response_code(500);

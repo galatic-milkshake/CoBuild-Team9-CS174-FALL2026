@@ -43,7 +43,7 @@ function require_login(): int
     return $userId;
 }
 
-function login_user(int $userId): void
+function login_user(int $userId, string $passwordHash): void
 {
     if ($userId <= 0) {
         throw new InvalidArgumentException('A valid user ID is required.');
@@ -52,6 +52,47 @@ function login_user(int $userId): void
     session_regenerate_id(true);
     $_SESSION['user_id'] = $userId;
     $_SESSION['authenticated_at'] = time();
+    $_SESSION['password_fingerprint'] = password_fingerprint($passwordHash);
+}
+
+/**
+ * A short value that changes whenever the user's password changes.
+ */
+function password_fingerprint(string $passwordHash): string
+{
+    return hash('sha256', 'cobuild-session|' . $passwordHash);
+}
+
+/**
+ * Logs the visitor out when their session no longer matches their account.
+ *
+ * Runs on every request. A session ends if the account was deleted or
+ * deactivated, or if the password changed after the session was created
+ * (for example through a password reset), so a stolen session stops working
+ * once the owner resets their password.
+ */
+function end_session_if_account_changed(PDO $pdo): void
+{
+    $userId = current_user_id();
+
+    if ($userId === null) {
+        return;
+    }
+
+    $statement = $pdo->prepare('SELECT password_hash, is_active FROM users WHERE id = :id');
+    $statement->execute(['id' => $userId]);
+    $account = $statement->fetch();
+
+    $fingerprint = $_SESSION['password_fingerprint'] ?? '';
+    $sessionIsValid = $account !== false
+        && (bool) $account['is_active']
+        && is_string($fingerprint)
+        && hash_equals(password_fingerprint((string) $account['password_hash']), $fingerprint);
+
+    if (!$sessionIsValid) {
+        $_SESSION = [];
+        session_regenerate_id(true);
+    }
 }
 
 function logout_user(): void
