@@ -2,6 +2,27 @@
 declare(strict_types=1);
 
 // Requires $interestCards and $skillOptions from interest-map.php.
+// Optional $interestSuggestions (from discovery_popular_suggestions()) shows the
+// tags other students already use, so new cards find matches.
+$interestSuggestions = $interestSuggestions ?? ['tags' => []];
+
+$renderSuggestionChips = static function (array $suggestions, string $attribute, string $intro): void {
+    if ($suggestions === []) {
+        return;
+    }
+    ?>
+    <div class="suggestion-row">
+        <span class="suggestion-intro"><?= e($intro) ?></span>
+        <?php foreach ($suggestions as $suggestion): ?>
+            <button class="suggestion-chip" type="button" <?= $attribute ?>="<?= e($suggestion['label']) ?>"
+                aria-label="<?= e('Use ' . $suggestion['label'] . ', ' . $suggestion['count'] . ' ' . ($suggestion['count'] === 1 ? 'person' : 'people')) ?>">
+                <?= e($suggestion['label']) ?>
+                <span class="suggestion-count" aria-hidden="true"><?= (int) $suggestion['count'] ?></span>
+            </button>
+        <?php endforeach; ?>
+    </div>
+    <?php
+};
 $renderInterestOptions = static function (array $options, string $selected): void {
     echo '<option value="">Not specified</option>';
 
@@ -64,6 +85,12 @@ $renderCustomSkillEditor = static function (string $skillField, string $name): v
 <fieldset class="interest-map-editor-fieldset">
     <legend>Interest Map</legend>
     <p class="muted">Add the things you care about. Each interest can have its own tags, skills and collaboration style.</p>
+    <?php if ($interestSuggestions['tags'] !== []): ?>
+        <p class="suggestion-tip">
+            <strong>Tip:</strong> you are matched with people who share a tag.
+            Pick from the suggestions under Tags to find matches right away. The number shows how many people use it.
+        </p>
+    <?php endif; ?>
 
     <div class="interest-editor" data-interest-editor
         data-single-card="<?= ($editingSingleCard ?? false) ? 'true' : 'false' ?>">
@@ -113,6 +140,7 @@ $renderCustomSkillEditor = static function (string $skillField, string $name): v
                         <input type="text" data-tag-input maxlength="<?= PROFILE_MAX_TAG_LENGTH ?>" placeholder="Type a tag">
                         <button class="button button-secondary" type="button" data-add-tag>Add tag</button>
                     </div>
+                    <?php $renderSuggestionChips($interestSuggestions['tags'], 'data-suggest-tag', 'Tags with matches:'); ?>
                 </div>
 
                 <div class="interest-editor-section">

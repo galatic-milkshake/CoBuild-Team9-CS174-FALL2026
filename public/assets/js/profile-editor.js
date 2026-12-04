@@ -8,6 +8,31 @@
 
     const isSingleCard = editor.dataset.singleCard === 'true';
 
+    // Acknowledge added and removed tags/skills. Reduced motion keeps the fade, drops the scale.
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const settleIn = (element) => {
+        if (typeof element.animate !== 'function') {
+            return;
+        }
+        element.animate(
+            reduceMotion.matches
+                ? [{ opacity: 0 }, { opacity: 1 }]
+                : [{ opacity: 0, transform: 'scale(0.85)' }, { opacity: 1, transform: 'none' }],
+            { duration: 260, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' }
+        );
+    };
+    const fadeOut = (element) => {
+        if (typeof element.animate !== 'function') {
+            return Promise.resolve();
+        }
+        return element.animate(
+            reduceMotion.matches
+                ? [{ opacity: 1 }, { opacity: 0 }]
+                : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.85)' }],
+            { duration: 140, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+        ).finished.catch(() => {});
+    };
+
     const getCards = () => [...editor.querySelectorAll('[data-interest-card]')];
 
     const clearCard = (card) => {
@@ -100,6 +125,7 @@
         tag.append(hiddenInput);
 
         tagList.append(tag);
+        settleIn(tag);
         input.value = '';
     };
 
@@ -145,6 +171,7 @@
         skill.append(hiddenInput);
 
         skillGrid.append(skill);
+        settleIn(skill);
         input.value = '';
 
         const form = skillEditor.querySelector('[data-custom-skill-form]');
@@ -183,9 +210,27 @@
             return;
         }
 
+        // Suggestion chips add a popular tag.
+        const suggestTagButton = event.target.closest('[data-suggest-tag]');
+        if (suggestTagButton) {
+            const card = suggestTagButton.closest('[data-interest-card]');
+            const input = card?.querySelector('[data-tag-input]');
+            if (input) {
+                input.value = suggestTagButton.dataset.suggestTag;
+                addTag(card);
+            }
+            return;
+        }
+
         const removeTagButton = event.target.closest('[data-remove-tag]');
         if (removeTagButton) {
-            removeTagButton.closest('.tag-editable')?.remove();
+            const tag = removeTagButton.closest('.tag-editable');
+            if (tag && !tag.dataset.leaving) {
+                tag.dataset.leaving = 'true';
+                // Drop the value now so a quick save never includes a tag that is on its way out.
+                tag.querySelector('input[type="hidden"]')?.remove();
+                fadeOut(tag).then(() => tag.remove());
+            }
             return;
         }
 

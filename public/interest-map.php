@@ -5,6 +5,7 @@ declare(strict_types=1);
 require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/profile_repository.php';
 require_once __DIR__ . '/../app/services/profile_service.php';
+require_once __DIR__ . '/../app/services/discovery_service.php';
 
 $userId = require_login();
 $profile = find_profile($pdo, $userId);
@@ -60,6 +61,7 @@ if ($selectedCardIndex !== null) {
 $editingSingleCard = $selectedCardIndex !== null;
 
 $skillOptions = list_skills($pdo);
+$interestSuggestions = discovery_popular_suggestions($pdo, $userId);
 $pageTitle = $editingSingleCard ? 'Edit Interest' : 'Interest Map';
 $backPath = $editingSingleCard ? 'discover.php' : 'profile.php';
 $backLabel = $editingSingleCard ? 'Back to Discover' : 'Back to profile';

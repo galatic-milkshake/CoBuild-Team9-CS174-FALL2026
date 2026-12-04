@@ -33,7 +33,7 @@ if ($targetId === false || $targetId === $userId || !in_array($action, ['save', 
 
 $returnPath = 'saved.php';
 if (($_POST['return_page'] ?? null) === 'connections') {
-    $returnPath = 'connections.php';
+    $returnPath = 'connections.php#saved-profiles';
 } elseif (($_POST['return_page'] ?? null) === 'discover') {
     [$filters, $page] = validate_discovery_filters($_POST, discovery_filter_options($pdo));
     $query = $page === 1 ? $filters : $filters + ['page' => $page];

@@ -46,6 +46,14 @@ CoBuild is a PHP/MySQL collaboration platform for students. Members create a sho
    mysql -u YOUR_USER -p YOUR_DATABASE < database/seed_demo_users.sql
    ```
 
+   Then give each demo account its own headline, background, mission and vision,
+   and real Interest Map cards with tags (both scripts are safe to re-run):
+
+   ```bash
+   mysql -u YOUR_USER -p YOUR_DATABASE < database/demo_profile_text.sql
+   mysql -u YOUR_USER -p YOUR_DATABASE < database/demo_interest_cards.sql
+   ```
+
    Demo password: `CoBuild-demo-2026`. For example, sign in as
    `lucas.kim@demo.example.com` and open Discover. The seeded Fintech card
    matches Emily, Ella, Kai, and Leah through shared tags such as `fintech`,

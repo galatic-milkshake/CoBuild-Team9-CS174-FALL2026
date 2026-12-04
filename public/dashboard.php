@@ -44,7 +44,7 @@ require __DIR__ . '/../app/views/partials/header.php';
             </a>
         </li>
         <li>
-            <a href="<?= e(app_url('saved.php')) ?>">
+            <a href="<?= e(app_url('connections.php#saved-profiles')) ?>">
                 <span class="dashboard-stat-value"><?= $counts['saved'] ?></span>
                 <span class="dashboard-stat-label">Saved</span>
             </a>
