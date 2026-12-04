@@ -15,7 +15,10 @@ $pageTitle = 'Saved profiles';
 require __DIR__ . '/../app/views/partials/header.php';
 ?>
 <h1>Saved profiles</h1>
-<p><a href="<?= e(app_url('discover.php')) ?>">Discover collaborators</a></p>
+<p>
+    <a href="<?= e(app_url('connections.php')) ?>">Connections</a>
+    · <a href="<?= e(app_url('discover.php')) ?>">Discover collaborators</a>
+</p>
 <?php if ($cards === []): ?>
     <p>You haven’t saved any profiles yet.</p>
 <?php else: ?>

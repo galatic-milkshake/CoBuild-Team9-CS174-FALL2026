@@ -5,7 +5,9 @@ declare(strict_types=1);
 require_once __DIR__ . '/../app/bootstrap.php';
 require_once __DIR__ . '/../app/repositories/connection_repository.php';
 require_once __DIR__ . '/../app/repositories/message_repository.php';
+require_once __DIR__ . '/../app/repositories/saved_profile_repository.php';
 require_once __DIR__ . '/../app/services/connection_service.php';
+require_once __DIR__ . '/../app/services/discovery_service.php';
 require_once __DIR__ . '/../app/services/profile_service.php';
 
 $userId = require_login();
@@ -13,6 +15,7 @@ require_completed_profile($pdo, $userId);
 $incomingRequests = list_incoming_connection_requests($pdo, $userId);
 $outgoingRequests = list_outgoing_connection_requests($pdo, $userId);
 $acceptedConnections = list_accepted_connections($pdo, $userId);
+$savedProfiles = discovery_card_data($pdo, $userId, list_saved_profiles($pdo, $userId));
 
 $pageTitle = 'Connections';
 require __DIR__ . '/../app/views/partials/header.php';
@@ -108,6 +111,22 @@ require __DIR__ . '/../app/views/partials/header.php';
                 </li>
             <?php endforeach; ?>
         </ul>
+    <?php endif; ?>
+</section>
+
+<section class="card" aria-labelledby="saved-heading">
+    <h2 id="saved-heading">Saved profiles</h2>
+    <?php if ($savedProfiles === []): ?>
+        <p class="muted">You haven’t saved any profiles yet.</p>
+        <a class="button button-secondary" href="<?= e(app_url('discover.php')) ?>">Discover people</a>
+    <?php else: ?>
+        <?php
+        $cards = $savedProfiles;
+        $returnPage = 'connections';
+        $returnQuery = [];
+        $cardIdSuffix = 'saved';
+        require __DIR__ . '/../app/views/partials/discovery_cards.php';
+        ?>
     <?php endif; ?>
 </section>
 
