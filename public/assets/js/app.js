@@ -153,6 +153,203 @@
         }
     });
 
+    // Remove every card for this person inside scope (they can appear in several
+    // carousels), then tidy what is left: counts, empty carousels and folders.
+    const removeProfileCards = (scope, clickedCard, saved) => {
+        const userId = clickedCard.dataset.userId;
+        const cards = userId
+            ? [...scope.querySelectorAll(`[data-profile-card][data-user-id="${CSS.escape(userId)}"]`)]
+            : [clickedCard];
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        cards.forEach((card) => {
+            const leave = typeof card.animate === 'function'
+                ? card.animate(
+                    reduceMotion
+                        ? [{ opacity: 1 }, { opacity: 0 }]
+                        : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }],
+                    // Let the "saved" or "removed" message register on the clicked card first.
+                    { duration: 220, delay: card === clickedCard ? 450 : 0, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
+                ).finished
+                : Promise.resolve();
+
+            leave.catch(() => {}).then(() => {
+                const grid = card.parentElement;
+                const folder = card.closest('.saved-folder');
+                const searchPanel = card.closest('#discover-tab-search');
+                card.remove();
+
+                if (searchPanel) {
+                    const tabCount = document.querySelector('[data-tab="search"] .discover-tab-count');
+                    if (tabCount) {
+                        tabCount.textContent = String(Math.max(0, Number(tabCount.textContent) - 1));
+                    }
+                }
+
+                if (folder) {
+                    const left = folder.querySelectorAll('[data-profile-card]').length;
+                    const count = folder.querySelector('.saved-folder-count');
+                    if (count) {
+                        count.textContent = `${left} ${left === 1 ? 'person' : 'people'}`;
+                    }
+                    if (left === 0) {
+                        const folders = folder.parentElement;
+                        folder.remove();
+                        if (folders && !folders.querySelector('.saved-folder')) {
+                            const empty = document.createElement('p');
+                            empty.className = 'muted';
+                            empty.textContent = 'You haven’t saved any profiles yet.';
+                            folders.replaceWith(empty);
+                        }
+                    }
+                    return;
+                }
+
+                if (grid && !grid.querySelector('[data-profile-card]')) {
+                    const empty = document.createElement('p');
+                    empty.className = 'muted';
+                    empty.textContent = saved
+                        ? 'Everyone here is in your Saved profiles now.'
+                        : 'You haven’t saved any profiles yet.';
+                    grid.replaceWith(empty);
+                } else if (grid) {
+                    // Let the carousel pick its new middle card.
+                    grid.dispatchEvent(new Event('scroll'));
+                }
+            });
+        });
+    };
+
+    // "Save … for which project?" dialog on Discover. Resolves with the chosen
+    // projects or groups, or null if the visitor cancels. Without the dialog
+    // (other pages, or before the database migration) it resolves straight away.
+    const saveGroupsDialog = document.getElementById('save-groups-dialog');
+    const askForSaveGroups = (form) => new Promise((resolve) => {
+        const defaultInput = form.querySelector('input[data-default-group]');
+        if (defaultInput && form.dataset.defaultGroup === undefined) {
+            form.dataset.defaultGroup = defaultInput.value;
+        }
+        const defaultGroup = form.dataset.defaultGroup || '';
+
+        if (!saveGroupsDialog || typeof saveGroupsDialog.showModal !== 'function' || saveGroupsDialog.open) {
+            resolve(defaultGroup ? [defaultGroup] : []);
+            return;
+        }
+
+        const dialogForm = saveGroupsDialog.querySelector('[data-save-groups-form]');
+        const list = saveGroupsDialog.querySelector('[data-save-groups-list]');
+        const newPanel = saveGroupsDialog.querySelector('[data-save-groups-new]');
+        const newInput = saveGroupsDialog.querySelector('[data-save-groups-input]');
+        const toggle = saveGroupsDialog.querySelector('[data-save-groups-toggle]');
+        const addButton = saveGroupsDialog.querySelector('[data-save-groups-add]');
+        const cancelButton = saveGroupsDialog.querySelector('[data-save-groups-cancel]');
+        const error = saveGroupsDialog.querySelector('[data-save-groups-error]');
+        const name = form.closest('[data-profile-card]')?.querySelector('h2')?.textContent.trim();
+        const boxes = () => [...list.querySelectorAll('input[data-save-group]')];
+        const tidy = (value) => value.replace(/\s+/g, ' ').trim();
+
+        saveGroupsDialog.querySelector('[data-save-groups-name]').textContent = name || 'this person';
+        boxes().forEach((box) => {
+            box.checked = defaultGroup !== '' && box.value === defaultGroup;
+        });
+        newInput.value = '';
+        newPanel.hidden = boxes().length > 0;
+        toggle.hidden = boxes().length === 0;
+        toggle.setAttribute('aria-expanded', String(!newPanel.hidden));
+        error.hidden = true;
+
+        const showError = (message) => {
+            error.textContent = message;
+            error.hidden = false;
+        };
+
+        // Add the typed group as a ticked option (or tick the one that already exists).
+        const addTypedGroup = () => {
+            const label = tidy(newInput.value);
+            if (label === '') {
+                return false;
+            }
+            if (label.length > 100) {
+                showError('Group names must be 100 characters or fewer.');
+                return false;
+            }
+            const existing = boxes().find((box) => box.value.toLowerCase() === label.toLowerCase());
+            if (existing) {
+                existing.checked = true;
+            } else {
+                const option = document.createElement('label');
+                option.className = 'save-groups-option';
+                const box = document.createElement('input');
+                box.type = 'checkbox';
+                box.value = label;
+                box.checked = true;
+                box.dataset.saveGroup = '';
+                const text = document.createElement('span');
+                text.textContent = label;
+                option.append(box, text);
+                list.append(option);
+            }
+            newInput.value = '';
+            error.hidden = true;
+            return true;
+        };
+
+        const onToggle = () => {
+            newPanel.hidden = !newPanel.hidden;
+            toggle.setAttribute('aria-expanded', String(!newPanel.hidden));
+            if (!newPanel.hidden) {
+                newInput.focus();
+            }
+        };
+        const onAdd = () => {
+            addTypedGroup();
+            newInput.focus();
+        };
+        const onKey = (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                addTypedGroup();
+            }
+        };
+        const finish = (result) => {
+            toggle.removeEventListener('click', onToggle);
+            addButton.removeEventListener('click', onAdd);
+            newInput.removeEventListener('keydown', onKey);
+            cancelButton.removeEventListener('click', onCancel);
+            dialogForm.removeEventListener('submit', onSubmit);
+            saveGroupsDialog.removeEventListener('cancel', onCancel);
+            if (saveGroupsDialog.open) {
+                saveGroupsDialog.close();
+            }
+            form.querySelector('button[type="submit"]')?.focus();
+            resolve(result);
+        };
+        const onCancel = (event) => {
+            event?.preventDefault();
+            finish(null);
+        };
+        const onSubmit = (event) => {
+            event.preventDefault();
+            addTypedGroup();
+            const chosen = boxes().filter((box) => box.checked).map((box) => box.value);
+            if (chosen.length === 0) {
+                showError('Tick at least one project, or add a new group.');
+                return;
+            }
+            finish(chosen);
+        };
+
+        toggle.addEventListener('click', onToggle);
+        addButton.addEventListener('click', onAdd);
+        newInput.addEventListener('keydown', onKey);
+        cancelButton.addEventListener('click', onCancel);
+        dialogForm.addEventListener('submit', onSubmit);
+        saveGroupsDialog.addEventListener('cancel', onCancel);
+
+        saveGroupsDialog.showModal();
+        (boxes().find((box) => box.checked) || boxes()[0] || newInput).focus();
+    });
+
     // Filtered results replace the cards, so listen on a stable ancestor.
     if (window.fetch) {
         document.addEventListener('submit', async (event) => {
@@ -165,6 +362,22 @@
 
             if (form.dataset.pending === 'true') {
                 return;
+            }
+
+            // Saving on Discover asks which projects this person is saved for.
+            if (form.hasAttribute('data-ask-groups') && form.querySelector('input[name="action"]')?.value === 'save') {
+                const groups = await askForSaveGroups(form);
+                if (groups === null) {
+                    return;
+                }
+                form.querySelectorAll('input[name="groups[]"]').forEach((input) => input.remove());
+                groups.forEach((group) => {
+                    const input = document.createElement('input');
+                    input.type = 'hidden';
+                    input.name = 'groups[]';
+                    input.value = group;
+                    form.append(input);
+                });
             }
 
             const button = form.querySelector('button[type="submit"]');
@@ -235,28 +448,13 @@
                     status.textContent = result.message;
                 }
 
-                if (!saved && window.location.pathname.endsWith('/saved.php') && card) {
-                    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-                    const leave = typeof card.animate === 'function'
-                        ? card.animate(
-                            reduceMotion
-                                ? [{ opacity: 1 }, { opacity: 0 }]
-                                : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(0.96)' }],
-                            { duration: 220, delay: 450, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'forwards' }
-                        ).finished
-                        : Promise.resolve();
-                    // Let the "removed" message register before the card leaves.
-                    leave.catch(() => {}).then(() => {
-                        const grid = card.parentElement;
-                        card.remove();
-
-                        if (grid && !grid.querySelector('[data-profile-card]')) {
-                            const empty = document.createElement('p');
-                            empty.className = 'muted';
-                            empty.textContent = 'You have not saved any profiles yet.';
-                            grid.replaceWith(empty);
-                        }
-                    });
+                // Discover hides people once they are saved; Saved profiles drops
+                // them once they are unsaved. Either way the card leaves at once.
+                const removeScope = card && (saved
+                    ? form.closest('[data-remove-on-save]')
+                    : form.closest('[data-remove-on-unsave]'));
+                if (removeScope) {
+                    removeProfileCards(removeScope, card, saved);
                 }
             } catch (error) {
                 if (status) {

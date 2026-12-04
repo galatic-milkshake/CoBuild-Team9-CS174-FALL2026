@@ -4,6 +4,12 @@ declare(strict_types=1);
 require_once __DIR__ . '/../../core/direct_access_guard.php';
 
 // Requires $cards, $returnPage and $returnQuery from the calling page.
+// Optional $savedForLabel: the interest these cards are shown under. It is the
+// default project in the "Save for which project?" dialog, and is used as is
+// when JavaScript is off.
+$savedForLabel = $savedForLabel ?? null;
+// Optional $renderCardExtra(array $card): extra controls shown under a card's buttons.
+$renderCardExtra = $renderCardExtra ?? null;
 ?>
 <div class="profile-grid">
     <?php foreach ($cards as $card): ?>
@@ -25,7 +31,8 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
             ? $discoveryMatch['project']
             : null;
         ?>
-        <article class="card discovery-card" aria-labelledby="<?= e($candidateHeadingId) ?>" data-profile-card>
+        <article class="card discovery-card" aria-labelledby="<?= e($candidateHeadingId) ?>" data-profile-card
+            data-user-id="<?= $id ?>">
             <div class="discovery-card-identity">
                 <?= profile_avatar_html($card, 'md') ?>
                 <div class="discovery-card-title">
@@ -100,10 +107,14 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
                     method="post"
                     action="<?= e(app_url('actions/toggle-saved.php')) ?>"
                     data-async-form="save-profile"
+                    data-ask-groups
                 >
                     <input type="hidden" name="csrf_token" value="<?= e(csrf_token()) ?>">
                     <input type="hidden" name="target_id" value="<?= $id ?>">
                     <input type="hidden" name="action" value="<?= $saved ? 'unsave' : 'save' ?>">
+                    <?php if ($savedForLabel !== null && $savedForLabel !== ''): ?>
+                        <input type="hidden" name="groups[]" value="<?= e($savedForLabel) ?>" data-default-group>
+                    <?php endif; ?>
                     <input type="hidden" name="return_page" value="<?= e($returnPage) ?>">
                     <?php foreach ($returnQuery as $key => $value): ?>
                         <input type="hidden" name="<?= e($key) ?>" value="<?= e($value) ?>">
@@ -115,6 +126,10 @@ require_once __DIR__ . '/../../core/direct_access_guard.php';
                     <span class="async-status" data-async-status role="status" aria-live="polite"></span>
                 </form>
             </div>
+
+            <?php if (is_callable($renderCardExtra)) {
+                $renderCardExtra($card);
+            } ?>
 
             <dialog class="profile-modal" id="<?= e($modalId) ?>" aria-labelledby="<?= e($modalHeadingId) ?>">
                 <div class="profile-modal-content">

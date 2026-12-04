@@ -1,5 +1,6 @@
 (() => {
-    const content = document.querySelector('#discovery-content');
+    // Discover's results, or any other page's carousels (e.g. saved profile folders).
+    const content = document.querySelector('#discovery-content, [data-carousel-root]');
     if (!content || !window.fetch) {
         return;
     }
@@ -61,7 +62,6 @@
                 return;
             }
 
-            const cards = [...carousel.querySelectorAll('.discovery-card')];
             let frame;
 
             const updateParallax = () => {
@@ -70,6 +70,11 @@
                     return;
                 }
 
+                // Read the cards each time: saving or unsaving can remove some.
+                const cards = [...carousel.querySelectorAll('.discovery-card')];
+                if (cards.length === 0) {
+                    return;
+                }
                 const carouselRect = carousel.getBoundingClientRect();
                 const viewportCenter = carouselRect.left + (carouselRect.width / 2);
                 const halfViewport = Math.max(carouselRect.width / 2, 1);
@@ -116,6 +121,75 @@
     };
 
     initInterestCarousels(content, true);
+
+    // Toolbar at the top: the Area and Filters buttons each open their own panel,
+    // and opening one closes the other.
+    const toolbar = document.getElementById('discover-search');
+    toolbar?.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-toolbar-toggle]');
+        const panel = toggle && document.getElementById(toggle.getAttribute('aria-controls'));
+        if (!panel) {
+            return;
+        }
+        const opening = panel.hidden;
+        toolbar.querySelectorAll('[data-toolbar-toggle]').forEach((other) => {
+            const otherPanel = document.getElementById(other.getAttribute('aria-controls'));
+            if (otherPanel) {
+                otherPanel.hidden = true;
+            }
+            other.setAttribute('aria-expanded', 'false');
+        });
+        panel.hidden = !opening;
+        toggle.setAttribute('aria-expanded', String(opening));
+        if (opening) {
+            panel.querySelector('select, input:not([type="hidden"])')?.focus();
+        }
+    });
+
+    // Tabs: For you / Categories / Search. Switch in place and keep the URL in step,
+    // so reloading or sharing the page opens the same tab.
+    const tabList = document.querySelector('[data-discover-tabs]');
+    const tabs = tabList ? [...tabList.querySelectorAll('[role="tab"]')] : [];
+    const showTab = (tab, moveFocus) => {
+        tabs.forEach((other) => {
+            const selected = other === tab;
+            other.setAttribute('aria-selected', String(selected));
+            other.tabIndex = selected ? 0 : -1;
+            const panel = document.getElementById(other.getAttribute('aria-controls'));
+            if (panel) {
+                panel.hidden = !selected;
+            }
+        });
+        if (moveFocus) {
+            tab.focus();
+        }
+        const url = new URL(window.location.href);
+        url.searchParams.set('tab', tab.dataset.tab);
+        url.hash = '';
+        window.history.replaceState(null, '', url);
+        // Carousels in a panel that was hidden need their centre card worked out again.
+        parallaxSchedulers.forEach((scheduleParallax) => scheduleParallax());
+    };
+    tabList?.addEventListener('click', (event) => {
+        const tab = event.target.closest('[role="tab"]');
+        if (!tab || event.metaKey || event.ctrlKey || event.shiftKey) {
+            return;
+        }
+        event.preventDefault();
+        showTab(tab, false);
+    });
+    tabList?.addEventListener('keydown', (event) => {
+        const index = tabs.indexOf(document.activeElement);
+        if (index === -1) {
+            return;
+        }
+        const keys = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: tabs.length - 1 };
+        if (!(event.key in keys)) {
+            return;
+        }
+        event.preventDefault();
+        showTab(tabs[(keys[event.key] + tabs.length) % tabs.length], true);
+    });
 
     let pending;
     content.addEventListener('click', async (event) => {

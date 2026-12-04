@@ -22,9 +22,16 @@ if ($rawCardIndex !== '') {
     $targetCardIndex = (int) $rawCardIndex;
 }
 
-$interestMapReturnPath = $targetCardIndex === null
-    ? 'interest-map.php'
-    : 'interest-map.php?card=' . $targetCardIndex;
+// "Add Interest" sends one new card to add next to the existing ones.
+$addingNew = $targetCardIndex === null && ($_POST['mode'] ?? '') === 'new';
+
+if ($addingNew) {
+    $interestMapReturnPath = 'interest-map.php?new=1';
+} else {
+    $interestMapReturnPath = $targetCardIndex === null
+        ? 'interest-map.php'
+        : 'interest-map.php?card=' . $targetCardIndex;
+}
 
 $rawInterestCards = $_POST['interest_cards'] ?? [];
 [$normalizedInput, $customSkillNames, $customSkillErrors] = normalize_custom_interest_skills($rawInterestCards);
@@ -82,6 +89,24 @@ if ($targetCardIndex !== null) {
     $interestCards = array_values($existingCards);
 }
 
+if ($addingNew) {
+    if (count($interestCards) !== 1) {
+        $_SESSION['interest_map_old_input'] = ['interest_cards' => $rawInterestCards];
+        set_flash_message('error', $interestCards === []
+            ? 'Give your new interest a name before saving.'
+            : 'Add one interest at a time.');
+        redirect_to($interestMapReturnPath);
+    }
+
+    $existingCards = find_profile_interest_cards($pdo, $userId);
+    if (count($existingCards) >= PROFILE_MAX_INTEREST_CARDS) {
+        set_flash_message('error', 'You can have at most ' . PROFILE_MAX_INTEREST_CARDS . ' interests. Delete one to add another.');
+        redirect_to('profile.php');
+    }
+    $newInterestName = $interestCards[0]['interest'];
+    $interestCards = array_merge($existingCards, $interestCards);
+}
+
 try {
     save_interest_cards($pdo, $userId, $interestCards);
 } catch (PDOException $exception) {
@@ -89,6 +114,11 @@ try {
     $_SESSION['interest_map_old_input'] = ['interest_cards' => $rawInterestCards];
     set_flash_message('error', 'Your Interest Map could not be saved. Please try again.');
     redirect_to($interestMapReturnPath);
+}
+
+if ($addingNew) {
+    set_flash_message('success', 'Added “' . $newInterestName . '” to your Interest Map.');
+    redirect_to('profile.php#interest-map-heading');
 }
 
 set_flash_message('success', 'Your Interest Map has been saved.');
