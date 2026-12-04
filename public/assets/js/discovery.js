@@ -5,6 +5,23 @@
     }
 
     const clamp = (value, minimum, maximum) => Math.min(Math.max(value, minimum), maximum);
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    // Swap in new results with a short crossfade where View Transitions exist.
+    // Only the region being replaced is named, so the rest of the page stays still.
+    const swapWithTransition = (region, update) => {
+        if (typeof document.startViewTransition !== 'function' || document.visibilityState !== 'visible') {
+            update();
+            return;
+        }
+
+        region.style.viewTransitionName = 'discovery-swap';
+        const transition = document.startViewTransition(update);
+        transition.finished.catch(() => {}).finally(() => {
+            region.style.viewTransitionName = '';
+        });
+        transition.updateCallbackDone.catch(() => {});
+    };
     const parallaxSchedulers = new Map();
 
     window.addEventListener('resize', () => {
@@ -49,9 +66,10 @@
 
                 cards.forEach((card, index) => {
                     const distance = clamp(distances[index] / halfViewport, -1, 1);
-                    const parallaxOffset = distance * -14;
+                    // Reduced motion: keep cards still while the carousel scrolls.
+                    const parallaxOffset = reduceMotion.matches ? 0 : distance * -14;
                     const isCenterCard = index === centerCardIndex;
-                    const scale = isCenterCard ? 1.05 : 1;
+                    const scale = isCenterCard && !reduceMotion.matches ? 1.05 : 1;
                     card.style.setProperty('--parallax-x', `${parallaxOffset.toFixed(2)}px`);
                     card.style.setProperty('--card-scale', scale.toFixed(3));
                     card.style.setProperty('--card-z-index', isCenterCard ? '2' : '1');
@@ -114,9 +132,12 @@
             if (oldCarousel) {
                 parallaxSchedulers.delete(oldCarousel);
             }
-            section.replaceWith(updatedSection);
-            updatedSection.open = true;
-            initInterestCarousels(updatedSection);
+            const shell = section.closest('.discovery-interest-shell') || section;
+            swapWithTransition(shell, () => {
+                section.replaceWith(updatedSection);
+                updatedSection.open = true;
+                initInterestCarousels(updatedSection);
+            });
             window.history.pushState(null, '', link.href);
         } catch (error) {
             window.location.assign(link.href);
@@ -157,10 +178,12 @@
                 return;
             }
 
-            content.replaceChildren(...updated.childNodes);
-            initInterestCarousels(content, true);
+            swapWithTransition(content, () => {
+                content.replaceChildren(...updated.childNodes);
+                initInterestCarousels(content, true);
+                content.querySelector('#discovery-results')?.focus();
+            });
             window.history.pushState(null, '', url);
-            content.querySelector('#discovery-results').focus();
         } catch (error) {
             if (!request.signal.aborted) {
                 window.location.assign(url);

@@ -44,14 +44,14 @@
     interpolate-size: allow-keywords;
     --font: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
     /* Type scale: one size per role. Map new text to a role instead of adding a value. */
-    --text-label: 0.75rem;      /* 12px uppercase eyebrows, kickers, dt labels, counts */
-    --text-small: 0.875rem;     /* 14px hints, tags, chips, meta, nav, footer */
-    --text-control: 0.9375rem;  /* 15px buttons, form labels */
-    --text-body: 1rem;          /* 16px reading text */
-    --text-lead: 1.0625rem;     /* 17px lead paragraphs, profile headline */
-    --text-title: 1.125rem;     /* 18px h3, h4, card and category names */
-    --text-panel: 1.35rem;      /* collapsible panel titles */
-    --text-section: clamp(1.5rem, 2.4vw, 1.85rem); /* h2: stays above panel titles on mobile */
+    --text-label: 0.75rem;      /* 12px uppercase eyebrows, kickers, dt labels, counts (legibility floor) */
+    --text-small: 0.8125rem;    /* 13px hints, tags, chips, meta, nav, footer */
+    --text-control: 0.875rem;   /* 14px buttons, form labels */
+    --text-body: 0.9375rem;     /* 15px reading text */
+    --text-lead: 1rem;          /* 16px lead paragraphs, profile headline */
+    --text-title: 1.0625rem;    /* 17px h3, h4, card and category names */
+    --text-panel: 1.25rem;      /* 20px collapsible panel titles */
+    --text-section: clamp(1.375rem, 2.2vw, 1.7rem); /* h2: stays above panel titles on mobile */
     --content-width: 1080px;
 }
 
@@ -93,7 +93,7 @@ h3 {
     line-height: 1.15;
 }
 
-h1 { font-size: clamp(2rem, 4vw, 3.35rem); }
+h1 { font-size: clamp(1.85rem, 3.7vw, 3.1rem); }
 h2 { font-size: var(--text-section); }
 h3 { font-size: var(--text-title); }
 
@@ -120,6 +120,15 @@ input,
 select,
 textarea {
     font: inherit;
+}
+
+/* Fields stay at 16px on touch screens: iOS Safari zooms the page into any smaller field on focus. */
+@media (pointer: coarse) {
+    input,
+    select,
+    textarea {
+        font-size: max(var(--text-body), 1rem);
+    }
 }
 
 :focus-visible {
@@ -197,7 +206,7 @@ textarea {
 .brand {
     flex: 0 0 auto;
     color: var(--color-text);
-    font-size: 1.4rem;
+    font-size: 1.3rem;
     font-weight: 700;
     letter-spacing: -0.055em;
     text-decoration: none;
@@ -589,7 +598,7 @@ textarea {
 
 .hero h1 {
     max-width: 10ch;
-    font-size: clamp(3rem, 8vw, 6rem);
+    font-size: clamp(2.75rem, 7.4vw, 5.5rem);
     letter-spacing: -0.085em;
     line-height: 0.95;
 }
@@ -615,7 +624,7 @@ textarea {
 }
 
 .hero-panel h2 {
-    font-size: clamp(1.5rem, 3vw, 2.35rem);
+    font-size: clamp(1.375rem, 2.8vw, 2.15rem);
 }
 
 .feature-list {
@@ -935,7 +944,7 @@ button.suggestion-chip:focus-visible {
 }
 
 .dashboard-stat-value {
-    font-size: 1.5rem;
+    font-size: 1.375rem;
     font-weight: 700;
     letter-spacing: -0.04em;
     line-height: 1.1;
@@ -2488,7 +2497,7 @@ button.suggestion-chip:focus-visible {
 
     .hero h1 {
         max-width: 9ch;
-        font-size: clamp(3.25rem, 15vw, 5rem);
+        font-size: clamp(3rem, 14vw, 4.6rem);
     }
 
     .hero-actions,
@@ -2585,9 +2594,19 @@ button.suggestion-chip:focus-visible {
         animation-name: fade-in;
     }
 
+    /* `*` does not reach ::details-content, so panels need their own rule:
+       content fades in place instead of the panel growing. */
+    .discovery-filter-card::details-content,
+    .discovery-interest-section::details-content,
+    .profile-more::details-content {
+        transition: opacity 200ms var(--ease-out), content-visibility 200ms allow-discrete !important;
+    }
+
+    /* The modal fades in and out without moving; display/overlay keep it on screen while it fades. */
     .profile-modal,
     .profile-modal[open] {
         transform: none;
+        transition: opacity 200ms var(--ease-out), overlay 200ms allow-discrete, display 200ms allow-discrete !important;
     }
 
     @starting-style {
