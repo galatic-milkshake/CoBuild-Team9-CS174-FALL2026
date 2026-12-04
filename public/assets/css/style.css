@@ -2607,6 +2607,37 @@ button.suggestion-chip:focus-visible {
     .message {
         max-width: 92%;
     }
+
+    /* Mobile Discover carousel: one deliberate swipe advances one profile.
+       Keep desktop's parallax treatment unchanged, but remove the touch jitter,
+       yellow selected-card glow and side-card blur on small screens. */
+    .discovery-interest-section .profile-grid {
+        scroll-behavior: auto;
+        scroll-snap-type: x mandatory;
+        touch-action: pan-x;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .discovery-interest-section .profile-grid > .card {
+        scroll-snap-stop: always;
+        transform: scale(var(--card-scale, 1));
+        transition: transform 120ms ease-out;
+    }
+
+    .discovery-interest-section .profile-grid > .card:hover,
+    .discovery-interest-section .profile-grid > .card:focus-within {
+        transform: scale(var(--card-scale, 1));
+    }
+
+    .discovery-interest-section .profile-grid:has(> .card.is-centered) > .card:not(.is-centered):not(:hover):not(:focus-within) {
+        filter: none;
+        opacity: 1;
+    }
+
+    .discovery-interest-section .profile-grid > .card.is-centered {
+        border-color: var(--color-border);
+        box-shadow: none;
+    }
 }
 
 /* Reduced motion: drop movement (lifts, slides, scaling, growing panels) but keep
