@@ -9,10 +9,11 @@
 
     // Swap in new results with a short crossfade where View Transitions exist.
     // Only the region being replaced is named, so the rest of the page stays still.
+    // Resolves once the new content is in the page.
     const swapWithTransition = (region, update) => {
         if (typeof document.startViewTransition !== 'function' || document.visibilityState !== 'visible') {
             update();
-            return;
+            return Promise.resolve();
         }
 
         region.style.viewTransitionName = 'discovery-swap';
@@ -20,8 +21,31 @@
         transition.finished.catch(() => {}).finally(() => {
             region.style.viewTransitionName = '';
         });
-        transition.updateCallbackDone.catch(() => {});
+        return transition.updateCallbackDone.catch(() => {});
     };
+
+    // Glide from where the visitor is, instead of reloading at the top and jumping down.
+    const scrollToElement = (element) => {
+        element?.scrollIntoView({ behavior: reduceMotion.matches ? 'auto' : 'smooth', block: 'start' });
+    };
+
+    // Resolves when a smooth scroll has finished (or after a short fallback delay).
+    const scrollToElementAndWait = (element) => new Promise((resolve) => {
+        const top = element.getBoundingClientRect().top;
+        if (reduceMotion.matches || (top >= 0 && top < window.innerHeight * 0.6)) {
+            scrollToElement(element);
+            resolve();
+            return;
+        }
+        const done = () => {
+            window.removeEventListener('scrollend', done);
+            clearTimeout(fallback);
+            resolve();
+        };
+        const fallback = setTimeout(done, 700);
+        window.addEventListener('scrollend', done);
+        scrollToElement(element);
+    });
     const parallaxSchedulers = new Map();
 
     window.addEventListener('resize', () => {
@@ -191,6 +215,105 @@
         } finally {
             if (pending === request) {
                 content.removeAttribute('aria-busy');
+            }
+        }
+    });
+
+    // The Filters button next to "Results" shows or hides the filter form.
+    content.addEventListener('click', (event) => {
+        const toggle = event.target.closest('[data-filter-toggle]');
+        if (!toggle) {
+            return;
+        }
+
+        const panel = document.getElementById(toggle.getAttribute('aria-controls'));
+        if (!panel) {
+            return;
+        }
+
+        const opening = panel.hidden;
+        panel.hidden = !opening;
+        toggle.setAttribute('aria-expanded', String(opening));
+        if (opening) {
+            panel.querySelector('select, input:not([type="hidden"])')?.focus();
+        }
+    });
+
+    // Category tiles, the red close button and "Find more in …" load in place.
+    let pendingCategory;
+    content.addEventListener('click', async (event) => {
+        const link = event.target.closest('[data-category-link]');
+        if (!link || !content.contains(link) || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) {
+            return;
+        }
+
+        const section = content.querySelector('#discover-categories');
+        if (!section) {
+            return;
+        }
+
+        event.preventDefault();
+        pendingCategory?.abort();
+        const request = new AbortController();
+        pendingCategory = request;
+        const url = new URL(link.href);
+        const isOpening = url.searchParams.has('category');
+        const previousCategory = new URL(window.location.href).searchParams.get('category');
+        section.setAttribute('aria-busy', 'true');
+
+        try {
+            const fetchUrl = new URL(url);
+            fetchUrl.hash = '';
+            const response = await fetch(fetchUrl, { signal: request.signal, headers: { 'X-Requested-With': 'fetch' } });
+            if (!response.ok) {
+                throw new Error('Could not load the category.');
+            }
+
+            const documentResponse = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const updated = documentResponse.querySelector('#discover-categories');
+            if (!updated) {
+                window.location.assign(url);
+                return;
+            }
+
+            // Closing shortens the page, so glide up to the tiles first; otherwise the
+            // browser would snap to the new, shorter bottom of the page.
+            if (!isOpening) {
+                await scrollToElementAndWait(section);
+            }
+
+            await swapWithTransition(section, () => {
+                section.querySelectorAll('.profile-grid').forEach((carousel) => parallaxSchedulers.delete(carousel));
+                section.replaceWith(updated);
+                initInterestCarousels(updated);
+            });
+            window.history.pushState(null, '', url);
+
+            // Opening a category: glide down to the people and move keyboard focus there.
+            // "Find more" in the same category: stay put next to the new cards.
+            // Closing: glide back to the tiles only if they are out of view.
+            const results = updated.querySelector('#discover-category-results');
+            const isSameCategory = isOpening && url.searchParams.get('category') === previousCategory;
+            if (isSameCategory) {
+                // Nothing to do: the new cards appear where the visitor already is.
+            } else if (isOpening && results) {
+                const heading = results.querySelector('#discover-category-results-heading');
+                heading?.setAttribute('tabindex', '-1');
+                heading?.focus({ preventScroll: true });
+                scrollToElement(results);
+            } else {
+                // Return keyboard focus to the tile that was open.
+                if (previousCategory && /^[a-z]+$/.test(previousCategory)) {
+                    updated.querySelector('.discover-category-' + previousCategory)?.focus({ preventScroll: true });
+                }
+            }
+        } catch (error) {
+            if (!request.signal.aborted) {
+                window.location.assign(url);
+            }
+        } finally {
+            if (pendingCategory === request) {
+                content.querySelector('#discover-categories')?.removeAttribute('aria-busy');
             }
         }
     });
