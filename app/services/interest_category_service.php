@@ -23,7 +23,8 @@ const INTEREST_CATEGORIES = [
             'drawing', 'painting', 'illustration', 'sketching', 'design', 'graphic design',
             'ux', 'ui', 'photography', 'film', 'filmmaking', 'video', 'animation', 'writing',
             'poetry', 'fashion', 'dance', 'theater', 'theatre', 'sculpture', 'craft',
-            'creative', 'game design',
+            'creative', 'game design', 'podcast', 'audio',
+            'journalism', 'storytelling', 'architecture',
         ],
     ],
     'tech' => [
@@ -35,7 +36,9 @@ const INTEREST_CATEGORIES = [
             'web development', 'web dev', 'app', 'mobile', 'coding', 'programming',
             'open source', 'hackathon', 'robotics', 'cybersecurity', 'blockchain', 'cloud',
             'gaming', 'game development', 'computer science', 'engineering', 'hardware',
-            'science', 'research', 'physics', 'chemistry', 'math',
+            'science', 'research', 'physics', 'chemistry', 'math', 'vr', 'ar',
+            '3d printing', 'iot', 'drone', 'space', 'aerospace', 'astronomy', 'arduino',
+            'devops', 'web3', 'crypto', 'stem',
         ],
     ],
     'business' => [
@@ -53,7 +56,7 @@ const INTEREST_CATEGORIES = [
         'examples' => 'Edtech, tutoring, mentoring',
         'keywords' => [
             'education', 'edtech', 'teaching', 'tutoring', 'mentoring', 'study',
-            'school', 'university', 'student', 'online learning', 'career',
+            'school', 'university', 'student', 'online learning', 'career', 'internship', 'debate',
         ],
     ],
     'health' => [
@@ -63,7 +66,7 @@ const INTEREST_CATEGORIES = [
             'health', 'healthcare', 'medicine', 'medical', 'mental health', 'wellness',
             'fitness', 'sport', 'gym', 'running', 'yoga', 'nutrition', 'biology',
             'biotech', 'neuroscience', 'food', 'cooking', 'coffee', 'travel', 'outdoors',
-            'hiking', 'lifestyle',
+            'hiking', 'lifestyle', 'psychology', 'nursing', 'cycling',
         ],
     ],
     'impact' => [
@@ -72,7 +75,8 @@ const INTEREST_CATEGORIES = [
         'keywords' => [
             'social impact', 'impact', 'climate', 'sustainability', 'environment',
             'nonprofit', 'non profit', 'community', 'volunteering', 'volunteer',
-            'financial inclusion', 'equity', 'accessibility', 'policy', 'civic',
+            'financial inclusion', 'equity', 'accessibility', 'policy', 'civic', 'agriculture',
+            'gardening', 'urban planning', 'animal', 'housing', 'law',
             'social good', 'renewable energy', 'clean energy',
         ],
     ],

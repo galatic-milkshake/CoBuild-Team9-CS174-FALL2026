@@ -2110,6 +2110,942 @@ SELECT p.user_id, 'Budgeting workshops for students', 'Teach budgeting workshops
 FROM profiles p INNER JOIN users u ON u.id = p.user_id
 WHERE u.email = 'leah.abramov@demo.example.com';
 
+-- ---------------------------------------------------------------------------
+-- More varied interests, so keyword searches (robotics, film, cybersecurity,
+-- cooking, space ...) find people. Most topics are shared by two people.
+-- ---------------------------------------------------------------------------
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Club website builder', 'Build a drag-and-drop website builder that any student club can use in an hour.', 'Every club on campus has a site that is easy to keep up to date.',
+       '["web development", "react", "clubs"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'maya.chen@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Deploy your first app workshop', 'Teach a hands-on workshop where students put their first app on the cloud.', 'No student project stays stuck on a laptop.',
+       '["cloud", "devops", "aws", "workshops"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'maya.chen@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Accessibility audit of campus sites', 'Review campus websites with screen readers and fix the worst problems.', 'Every campus page works for every student.',
+       '["accessibility", "ux design", "web development"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'daniel.ortiz@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Pet adoption matcher', 'Design an app that matches students with shelter pets that fit their schedule.', 'More shelter pets go home with people ready for them.',
+       '["animals", "nonprofits", "mobile apps"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'daniel.ortiz@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Sleep habits study', 'Run a small study on how students'' sleep changes during exam weeks.', 'Campus schedules that respect how students actually sleep.',
+       '["psychology", "research", "data"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'priya.nair@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Math olympiad study group', 'Meet weekly to practice competition math problems together.', 'A campus team that places at regional math competitions.',
+       '["math", "competitions", "study group"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'priya.nair@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'EV charging finder', 'Map every electric vehicle charger near campus with live availability.', 'Driving electric is easy for every student and staff member.',
+       '["electric vehicles", "maps", "energy"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'jordan.lee@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Bike lane mapping project', 'Map safe bike routes around campus and share them with the city.', 'A connected network of safe bike lanes around every school.',
+       '["urban planning", "maps", "cycling"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'jordan.lee@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Pomodoro study app', 'Build a focus timer app with study streaks and shared study rooms.', 'Studying with friends online feels like being in the library together.',
+       '["productivity", "study tools", "mobile apps"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'sam.rivera@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Chess club tournament app', 'Run chess club tournaments with automatic pairings and ratings.', 'Every chess club runs fair tournaments with no paperwork.',
+       '["chess", "tournaments", "mobile apps"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'sam.rivera@example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Calculus practice bot', 'Build an AI tutor that gives step-by-step hints for calculus problems.', 'No student gives up on calculus for lack of help at midnight.',
+       '["math", "tutoring", "ai"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'aiden.park@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Fashion design portfolio', 'Design and sew a small capsule collection for my portfolio.', 'A sustainable clothing label started from campus.',
+       '["fashion", "design", "sewing"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'sofia.martinez@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'VR campus tour', 'Build a virtual reality tour so new students can explore campus from home.', 'Every prospective student can visit campus, wherever they live.',
+       '["vr", "3d", "campus"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'ethan.nguyen@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Campus garden sensor network', 'Put soil and water sensors in the campus garden and show the data on a dashboard.', 'Gardens that water themselves only when plants need it.',
+       '["gardening", "iot", "sustainability"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'olivia.patel@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Portrait photography for LinkedIn', 'Offer free professional headshots to students before career fairs.', 'Every student has a profile photo that opens doors.',
+       '["photography", "branding", "careers"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'emma.johnson@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Phishing awareness game', 'Make a short browser game that teaches students to spot phishing emails.', 'Students recognise scams before they click.',
+       '["cybersecurity", "security", "web games"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'noah.garcia@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Student newspaper website', 'Rebuild the student newspaper website so stories are easy to publish and read.', 'An independent student press that reaches every student.',
+       '["journalism", "writing", "web development"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'ava.thompson@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Campus history podcast', 'Record a podcast about the stories behind campus buildings and traditions.', 'Every student knows the history of the place they study.',
+       '["podcast", "history", "storytelling"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'ava.thompson@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Campus Wi-Fi security audit', 'Test the campus guest Wi-Fi for common weaknesses and report them safely.', 'A campus network students can trust with their data.',
+       '["cybersecurity", "networking", "security"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'liam.tran@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Instagram growth for clubs', 'Run a social media playbook that helps student clubs grow their following.', 'Every club fills its events through its own social media.',
+       '["marketing", "social media", "clubs"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'isabella.rossi@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Tiny house design', 'Design an affordable, energy-efficient tiny house for student housing.', 'Low-cost, green housing options near every campus.',
+       '["architecture", "design", "sustainability"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'mateo.hernandez@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Robot arm that sorts recycling', 'Build a robot arm that uses computer vision to sort recycling.', 'Recycling that sorts itself on every campus.',
+       '["robotics", "computer vision", "sustainability"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'mia.wong@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'AR anatomy flashcards', 'Build augmented reality flashcards that show 3D anatomy on your desk.', 'Anatomy you can walk around instead of memorising from a page.',
+       '["ar", "medicine", "study tools"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'elijah.brooks@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Model UN prep tool', 'Build a tool that helps delegates research countries and draft resolutions.', 'Every Model UN delegate arrives prepared.',
+       '["policy", "debate", "international relations"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'harper.singh@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Tenant rights explainer', 'Write a plain-language guide to student tenant rights and leases.', 'No student signs a lease they do not understand.',
+       '["law", "housing", "writing"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'james.okafor@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Poetry zine', 'Publish a quarterly zine of student poetry and art.', 'A lasting home for student writers on campus.',
+       '["writing", "poetry", "publishing"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'james.okafor@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Budget recipe app for dorms', 'Build an app of cheap recipes that work with a microwave and a mini fridge.', 'Students eat well on a student budget.',
+       '["cooking", "food", "budgeting"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'amelia.lopez@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, '2D animated short', 'Animate a three-minute short film with a small student crew.', 'A student film that plays at a real festival.',
+       '["animation", "illustration", "storytelling", "film"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'benjamin.cho@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Basketball stats dashboard', 'Build a stats dashboard for the campus basketball team.', 'Every campus team uses data to train smarter.',
+       '["sports analytics", "data", "basketball"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'charlotte.reyes@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Internship tracker', 'Build a tracker for internship applications, deadlines and interviews.', 'No student misses an internship deadline.',
+       '["careers", "internships", "productivity"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'henry.adeyemi@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Campus food waste tracker', 'Measure dining hall food waste and share the numbers each week.', 'Dining halls that cook only what students eat.',
+       '["food", "sustainability", "data"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'evelyn.shah@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Founder stories podcast', 'Interview student founders about their first year of building.', 'Every student hears that starting something is possible.',
+       '["podcast", "audio", "startups"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'alexander.lin@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Resume review platform', 'Match students with alumni who review resumes for free.', 'Every student applies with a resume someone has checked.',
+       '["careers", "resumes", "mentoring"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'abigail.flores@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, '3D-printed prosthetic hand', 'Design a low-cost 3D-printed prosthetic hand with an open design.', 'Affordable prosthetics anyone with a 3D printer can make.',
+       '["3d printing", "hardware", "healthcare"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'daniel.kowalski@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Crypto literacy workshops', 'Teach students how crypto works and how to avoid common scams.', 'Students make informed choices about digital money.',
+       '["blockchain", "crypto", "financial literacy"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'emily.ramirez@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Plant disease detector', 'Train a model that spots plant diseases from phone photos.', 'Small farmers catch crop disease early.',
+       '["biology", "agriculture", "machine learning"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'michael.huang@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Study tips YouTube channel', 'Make short videos with study tips from real students.', 'A channel that helps every new student find their study rhythm.',
+       '["video", "content creation", "youtube"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'ella.fischer@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Game soundtrack composing', 'Compose original music for student-made games.', 'Every indie game has music made for it.',
+       '["music composition", "game dev", "audio"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'sebastian.cruz@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Ticket resale on blockchain', 'Build a fair ticket resale system for campus events on a blockchain.', 'No more scalped tickets for student events.',
+       '["blockchain", "web3", "events"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'scarlett.mehta@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'CubeSat team', 'Join a student team building a small satellite for a launch program.', 'A satellite built by students in orbit.',
+       '["space", "aerospace", "physics"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'jack.sullivan@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Smart dorm room sensors', 'Build low-cost sensors that track dorm temperature and energy use.', 'Dorms that save energy without anyone noticing.',
+       '["iot", "hardware", "energy"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       6
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'jack.sullivan@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Stargazing night planner', 'Plan monthly stargazing nights with telescopes and sky maps.', 'Every student sees Saturn''s rings at least once.',
+       '["astronomy", "space", "events"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'grace.tanaka@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Line-following robot for the robotics club', 'Build a line-following robot for the robotics club''s first competition.', 'A robotics club that welcomes total beginners.',
+       '["robotics", "arduino", "hardware"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'owen.ibrahim@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Student short film', 'Write and shoot a ten-minute short film with a student crew.', 'Student films that get seen beyond campus.',
+       '["film", "video editing", "storytelling"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'chloe.bennett@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Language exchange matching', 'Pair students who want to practise each other''s languages.', 'Every student has a conversation partner in the language they are learning.',
+       '["language learning", "culture", "community"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'gabriel.silva@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Maker space booking app', 'Build a booking app for the maker space''s 3D printers and laser cutters.', 'The maker space is always busy and never double-booked.',
+       '["3d printing", "maker space", "scheduling"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'zoe.kaur@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Peer support chat', 'Build an anonymous peer support chat staffed by trained students.', 'No student feels alone during a hard week.',
+       '["mental health", "psychology", "wellness"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'leo.petrov@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Chemistry homework helper', 'Build a step-by-step helper for general chemistry problems.', 'Chemistry stops being the class students fear most.',
+       '["chemistry", "tutoring", "stem"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'lily.nakamura@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Nursing shift swap app', 'Build an app that lets nursing students swap clinical shifts safely.', 'Nursing students balance clinicals and classes without stress.',
+       '["nursing", "healthcare", "scheduling"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'ryan.castillo@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Drone mapping of campus', 'Fly drones to make an up-to-date 3D map of campus.', 'Accurate campus maps that update every semester.',
+       '["drones", "maps", "photography"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'hannah.osei@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Urban farming co-op', 'Start a student co-op that grows vegetables on rooftops.', 'Fresh food grown within walking distance of every dorm.',
+       '["agriculture", "community", "food"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'nathan.vu@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Lab protocol sharing app', 'Build an app where research labs share and comment on protocols.', 'Lab knowledge that does not disappear when students graduate.',
+       '["biology", "biotech", "research"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'aria.gupta@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'E-scooter safety data', 'Analyse e-scooter crash data around campus to find dangerous spots.', 'Safer streets for everyone riding to class.',
+       '["electric vehicles", "data", "safety"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'isaac.moreno@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Campus escape room game', 'Build an augmented reality escape room that runs across campus.', 'Orientation week that new students remember.',
+       '["ar", "game dev", "puzzles"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'layla.haddad@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Campus photo walk club', 'Lead monthly photo walks that explore hidden corners of campus.', 'A shared photo archive of campus life.',
+       '["photography", "community", "art"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'caleb.wright@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Theater set design', 'Design and build sets for the spring student play.', 'Student theatre that looks as good as the professionals.',
+       '["theater", "design", "art"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'nora.jensen@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Digital museum archive', 'Digitise the university museum''s collection for the web.', 'Anyone can explore the museum from anywhere.',
+       '["history", "archives", "web development"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'adrian.le@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Dance team practice videos', 'Film and share practice videos for the campus dance team.', 'Dancers can practise any routine at home.',
+       '["dance", "video", "fitness"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'maya.robinson@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Pet first-aid guide app', 'Build a pet first-aid guide app with vets as reviewers.', 'Every pet owner knows what to do in an emergency.',
+       '["animals", "healthcare", "mobile apps"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'julian.ortega@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Cycling club route planner', 'Plan weekly group rides with routes for every level.', 'A cycling club where nobody gets left behind.',
+       '["cycling", "maps", "fitness"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'ruby.chang@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Stock market simulation game', 'Build a stock market game that teaches investing with fake money.', 'Students learn to invest before risking real money.',
+       '["investing", "finance", "game dev"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'kai.mitchell@demo.example.com';
+
+INSERT INTO profile_interest_cards (
+    user_id, interest_name, mission, vision, tags, collaboration_type, time_commitment,
+    availability, work_mode, working_preferences, offered_skills, wanted_skills, sort_order
+)
+SELECT p.user_id, 'Debate club practice timer', 'Build a practice timer and judging app for the debate club.', 'Every debate practice runs like a real tournament.',
+       '["debate", "public speaking", "web development"]',
+       p.collaboration_type, p.time_commitment, p.availability, p.work_mode, p.working_preferences,
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'offered'), JSON_ARRAY()),
+       COALESCE((SELECT JSON_ARRAYAGG(ps.skill_id) FROM profile_skills ps
+                 WHERE ps.user_id = p.user_id AND ps.skill_type = 'wanted'), JSON_ARRAY()),
+       5
+FROM profiles p INNER JOIN users u ON u.id = p.user_id
+WHERE u.email = 'leah.abramov@demo.example.com';
+
+
 -- Keep the interest list used by filters and cards in sync with the new cards.
 INSERT IGNORE INTO interests (name)
 SELECT DISTINCT c.interest_name FROM profile_interest_cards c
