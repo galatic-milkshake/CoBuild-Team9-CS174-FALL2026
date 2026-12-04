@@ -1,0 +1,25 @@
+/* Print styles for docs/final-report.md. Rebuild the PDF from the repository root:
+   pandoc docs/final-report.md -s --self-contained --css docs/final-report.css -o /tmp/final-report.html
+   then open the HTML in Chrome and Print > Save as PDF (no headers/footers) to docs/final-report.pdf. */
+@page { size: Letter; margin: 0.65in 0.7in 0.7in; }
+html { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; font-size: 9.8pt; line-height: 1.38; color: #1d1d24; }
+body { margin: 0; max-width: none; padding: 0; }
+header#title-block-header { margin-bottom: 10pt; border-bottom: 2px solid #4b3fb5; padding-bottom: 8pt; }
+h1.title { font-size: 21pt; margin: 0 0 3pt; color: #2b2380; letter-spacing: -0.2pt; }
+p.subtitle { font-size: 10pt; margin: 0; color: #55556a; }
+h2 { font-size: 12.5pt; color: #2b2380; margin: 15pt 0 5pt; page-break-after: avoid; break-after: avoid; }
+p { margin: 0 0 6pt; }
+ul { margin: 0 0 6pt; padding-left: 16pt; }
+li { margin-bottom: 3pt; }
+table { border-collapse: collapse; width: 100%; margin: 4pt 0 8pt; font-size: 8.8pt; line-height: 1.35; page-break-inside: auto; }
+tr { page-break-inside: avoid; break-inside: avoid; }
+th, td { border: 1px solid #d8d6e8; padding: 3.5pt 5pt; vertical-align: top; text-align: left; }
+thead th { background: #eeecfa; color: #2b2380; font-weight: 600; }
+.facts table thead { display: none; }
+.facts col:first-child { width: 20% !important; }
+.facts col:last-child { width: 80% !important; }
+.facts td:first-child { background: #f6f5fc; }
+code { font-family: Menlo, Consolas, monospace; font-size: 8.6pt; background: #f1f0f7; padding: 0 2pt; border-radius: 2pt; }
+a { color: #3b30a8; text-decoration: none; }
+mark { background: #ffe58a; padding: 0 2pt; }
+strong { color: #15151c; }
