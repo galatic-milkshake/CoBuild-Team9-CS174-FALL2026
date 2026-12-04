@@ -96,10 +96,10 @@ Known security gaps are listed in Section 8.
 - **Manual test plan.** `docs/manual-tests.md` defines 77 cases: authentication 16, profiles 23, connections 10, messaging 7, interface 10, layout 6 and core 5. They cover valid input, invalid input and unauthorized access, for example opening another member's conversation or accepting a request sent to someone else.
 - **Automated checks.** `php tests/discovery.php` tests the Discover matching and ranking rules. `php tests/interest_categories.php` tests the "Discover new interests" grouping. Changed files are syntax-checked with `php -l` and `node --check`.
 - **Scripted end-to-end runs.** During development, a script registered users and walked the whole workflow against a local MySQL copy: profile, discover, request, accept, decline and message, plus attempts at unauthorized access. These runs found two bugs that were fixed through pull requests: the messages API loaded the wrong file path (PR #12), and a declined requester could send the same request again (PR #17).
-- **Live-site check (December 3).** As a demo user on the class server: logged in, paged through all five Discover pages (56 profiles), and opened profiles and the Interest Map with no errors.
+- **Workflow test on the live site (December 3).** `tests/workflow_test.py` drives the site over HTTP the way a browser would. It covers registration, login, the profile gate, Discover, saving, connection requests, messaging and logout, including invalid input and unauthorized access. On the live site, **all 39 application checks passed**. The 6 deployment checks failed: the team folder showed the server's default page, and files in `app/` could be requested directly. Both are fixed in PR #30, which passed 45 of 45 on a copy laid out like the server. Full results are in `docs/test-results.md`.
 - **A deployment lesson.** Profile photos (PR #15) were uploaded before their database column existed on the server, which broke pages, so the feature was reverted (PR #20). This led to a proposal (PR #23) that records which migrations a database has run and shows a maintenance page instead of errors when one is missing.
 
-<mark>TODO: run the manual test plan on the live site once more before submitting, and record the pass/fail summary here.</mark>
+<mark>TODO: after PR #30 is uploaded, rerun the workflow test on the live site and update the numbers above (expected 45 of 45). Test the Interest Map editor and password reset by hand.</mark>
 
 ## 7. Team process and contributions
 
@@ -121,7 +121,7 @@ The team worked in one GitHub repository. Each task had its own branch and a pul
 - **Profile photos (built, then withdrawn).** The upload feature re-encodes images and strips metadata, but it was reverted after the deployment problem in Section 6. It will return once the migration process in PR #23 is adopted.
 - **Sign in with LinkedIn (not shipped).** A draft exists (PR #16). Review found that it could attach a LinkedIn login to an existing account registered by someone else with the same unverified email, so it was held back.
 - **No login rate limiting.** Repeated password guesses are not slowed down.
-- **The `app/` folder is reachable on the class server.** Its PHP files run but print nothing, so no secrets are shown. Ideally it would sit outside the web root. <mark>TODO: remove this line if it is fixed before submission.</mark>
+- **The `app/` folder sits inside the web folder on the class server.** The server (nginx) ignores `.htaccess`, so every file in `app/` loads a guard that returns 404 when a browser requests it directly (PR #30). Moving `app/` outside the web root would be the cleaner fix where the host allows it. <mark>TODO: delete this line's first sentence if PR #30 is uploaded; otherwise say the fix is ready but not yet deployed.</mark>
 - **Scaling.** Interest Map tags are stored as JSON text, which is fine at class scale but cannot be indexed. Messages arrive by polling rather than WebSockets. Deployment is manual through FileZilla and MySQL Workbench.
 - **Cold start.** A matching network is only useful once enough people have joined. The 50 demo users exist for testing and demonstration only and would be removed before a real launch. A real launch would start inside one dense group, such as a single course's team formation or a hackathon.
 
