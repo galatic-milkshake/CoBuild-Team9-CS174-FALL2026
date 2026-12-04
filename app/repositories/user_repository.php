@@ -46,48 +46,6 @@ function create_user(PDO $pdo, string $email, string $passwordHash): int
     return (int) $pdo->lastInsertId();
 }
 
-function find_user_by_linkedin_id(PDO $pdo, string $linkedinId): ?array
-{
-    $statement = $pdo->prepare(
-        'SELECT id, email, password_hash, linkedin_id, is_active
-         FROM users
-         WHERE linkedin_id = :linkedin_id
-         LIMIT 1'
-    );
-    $statement->execute(['linkedin_id' => $linkedinId]);
-    $user = $statement->fetch();
-
-    return $user === false ? null : $user;
-}
-
-/** Creates an account that signs in only with LinkedIn (no password). */
-function create_linkedin_user(PDO $pdo, string $email, string $linkedinId): int
-{
-    $statement = $pdo->prepare(
-        'INSERT INTO users (email, password_hash, linkedin_id)
-         VALUES (:email, NULL, :linkedin_id)'
-    );
-    $statement->execute([
-        'email' => strtolower(trim($email)),
-        'linkedin_id' => $linkedinId,
-    ]);
-
-    return (int) $pdo->lastInsertId();
-}
-
-/** Links LinkedIn to an existing account that has none yet. Returns false if it already had one. */
-function link_linkedin_id(PDO $pdo, int $userId, string $linkedinId): bool
-{
-    $statement = $pdo->prepare(
-        'UPDATE users
-         SET linkedin_id = :linkedin_id
-         WHERE id = :id AND linkedin_id IS NULL'
-    );
-    $statement->execute(['linkedin_id' => $linkedinId, 'id' => $userId]);
-
-    return $statement->rowCount() === 1;
-}
-
 function update_last_login(PDO $pdo, int $userId): void
 {
     $statement = $pdo->prepare(

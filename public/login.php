@@ -50,8 +50,6 @@ require __DIR__ . '/../app/views/partials/header.php';
             </div>
         </form>
 
-        <?php require __DIR__ . '/../app/views/partials/linkedin_button.php'; ?>
-
         <p class="auth-footer"><a href="<?= e(app_url('forgot-password.php')) ?>">Forgot your password?</a></p>
         <p class="auth-footer">New to CoBuild? <a href="<?= e(app_url('register.php')) ?>">Create an account.</a></p>
     </section>
