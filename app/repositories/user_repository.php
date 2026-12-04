@@ -53,3 +53,20 @@ function update_last_login(PDO $pdo, int $userId): void
     );
     $statement->execute(['id' => $userId]);
 }
+
+function update_user_password(PDO $pdo, int $userId, string $passwordHash): void
+{
+    $statement = $pdo->prepare(
+        'UPDATE users
+         SET password_hash = :password_hash
+         WHERE id = :id'
+    );
+    $statement->execute([
+        'id' => $userId,
+        'password_hash' => $passwordHash,
+    ]);
+
+    if ($statement->rowCount() !== 1) {
+        throw new RuntimeException('The user password could not be updated.');
+    }
+}

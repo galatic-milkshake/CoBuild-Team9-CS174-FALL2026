@@ -14,5 +14,6 @@ return [
         'base_url' => '',
         'session_name' => 'cobuild_session',
         'secure_cookies' => false,
+        'mail_from' => 'noreply@localhost',
     ],
 ];
