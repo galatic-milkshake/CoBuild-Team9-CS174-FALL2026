@@ -2,6 +2,13 @@
 
 CoBuild is a PHP/MySQL collaboration platform for students. Members create a short profile, maintain an Interest Map, discover compatible collaborators, save profiles, connect, and message accepted connections.
 
+## Live site and test login
+
+- **Live site:** <https://robertnicholson.info/cs174/team9/public/>
+- **Test login:** `lucas.kim@demo.example.com`, password `CoBuild-demo-2026`
+
+Every `@demo.example.com` account from `database/seed_demo_users.sql` uses the same password. They are fictional demo users, not real people. You can also register a new account.
+
 ## Requirements and dependencies
 
 - PHP 8.1 or newer with the `pdo_mysql` extension.
@@ -130,7 +137,17 @@ php tests/discovery.php
 git diff --check
 ```
 
-Manual smoke tests should cover registration, login/logout, profile editing, Interest Map save/reload, Discover filters, save/unsave, connection request/accept/decline, contact visibility, unauthorized conversation access, and message polling.
+Manual smoke tests should cover registration, login/logout, profile editing, Interest Map save/reload, Discover filters, save/unsave, connection request/accept/decline, contact visibility, unauthorized conversation access, and message polling. The full manual test plan is in `docs/manual-tests.md`.
+
+### Workflow test
+
+`tests/workflow_test.py` runs the main workflow over HTTP and prints a PASS or FAIL line for each check. It covers registration, login, the profile gate, Discover, save and unsave, connection requests, messaging, logout, invalid input and unauthorized access. It needs Python 3 and the demo users:
+
+```bash
+python3 tests/workflow_test.py https://robertnicholson.info/cs174/team9/public https://robertnicholson.info/cs174/team9
+```
+
+It only touches demo accounts, so `database/remove_demo_users.sql` removes anything it creates. The latest results are in `docs/test-results.md`.
 
 ## Discover matching
 
@@ -147,3 +164,19 @@ Tags remain stored as JSON in `profile_interest_cards.tags`. If the dataset grow
 - Messages use polling rather than WebSockets or server-sent events.
 - Contact details are controlled by visibility settings, but the application does not provide email verification.
 - Deployment to the class server is manual through FileZilla and MySQL Workbench; there is no CI/CD deployment pipeline.
+- Password reset links are sent with PHP `mail()`, so delivery depends on the hosting server.
+- There is no rate limiting on login attempts.
+
+## Credits and outside resources
+
+No third-party PHP or JavaScript libraries are used, and there are no Composer or npm packages.
+
+| Resource | How it is used | Link |
+| --- | --- | --- |
+| PHP 8 and PDO | Server language and database access | <https://www.php.net/> |
+| MySQL 8 | Database | <https://www.mysql.com/> |
+| DM Sans, Google Fonts (SIL Open Font License) | Interface typeface, loaded from Google Fonts | <https://fonts.google.com/specimen/DM+Sans> |
+| Kerny | Visual inspiration for the interface redesign; no code or assets were copied | TODO: add link |
+| Claude (Anthropic), through Claude Code | AI assistant Lin used to help write and review code, write tests and documentation, set up the database and demo data, and draft the final report. The team reviewed and tested all generated work. | <https://www.anthropic.com/claude> |
+| TODO: other AI tools, tutorials or code examples | Each team member adds anything they used | |
+| GitHub, FileZilla, MySQL Workbench, VS Code | Version control, deployment and database tools | |
