@@ -72,7 +72,10 @@ Log in as a demo account from `seed.sql` unless the test says otherwise. Demo us
 | PROF-17 | After the connections module is merged, accept a connection between Maya and Daniel; as Maya open `profile.php?id=2` | Daniel's contact email is now shown. |
 | PROF-18 | Untick all skills and interests and save | The profile shows "None listed."; the old rows are deleted. |
 | PROF-19 | Log in as an account with no profile, then open Dashboard, Discover, Saved, or Connections | Login lands on **Create your profile**, and each page redirects back there with "Please complete your profile to continue." There is no **Cancel** button, and the navbar shows only **Log out**. Saving with a blank display name is rejected; saving with no interests succeeds. |
-| PROF-20 | Log in as Maya and open the dashboard | The section shows "Maya Chen", her headline, "2 skills offered", "2 skills wanted", "2 interests", the contact visibility, and **View profile** / **Edit profile** links. |
+| PROF-20 | Log in as Maya and open the dashboard | The greeting says "Hi, Maya Chen" with her headline and counts for connections, saved, requests and unread messages (each links to its page). **Top matches for you** lists up to 4 people with the interest they match and a reason. **Profile strength** shows 100% with every item ticked. |
+| PROF-24 | Log in as a user with a pending incoming request (in the demo data, Daniel has one from Samuel), open the dashboard, and click **Accept** | The request appears under **Needs your attention**. After Accept you stay on the dashboard with "Connection request accepted.", the connections count goes up, and the request is gone. |
+| PROF-25 | As a user with unread messages, open the dashboard and click **Reply** | The conversation appears under **Needs your attention** with the unread count and the newest message; Reply opens it. After reading, the item disappears from the dashboard. |
+| PROF-26 | As a user with an empty headline and no interests, open the dashboard | **Profile strength** is below 100% and the missing items link to the matching field on Edit profile or to the Interest Map. **Top matches** asks the user to build their Interest Map. |
 
 ## Connections and Messaging Tests
 

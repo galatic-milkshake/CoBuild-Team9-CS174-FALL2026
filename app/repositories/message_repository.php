@@ -153,3 +153,53 @@ function mark_conversation_messages_read(PDO $pdo, int $conversationId, int $rea
         'reader_user_id' => $readerUserId,
     ]);
 }
+
+/**
+ * Conversations with messages the user has not read yet, newest first.
+ * Each row has the conversation id, the other person, the unread count and
+ * the newest unread message.
+ */
+function list_unread_conversations(PDO $pdo, int $userId): array
+{
+    $statement = $pdo->prepare(
+        'SELECT c.id,
+                CASE
+                    WHEN c.user_low_id = :user_id_for_case
+                    THEN COALESCE(high_profile.display_name, \'CoBuild member\')
+                    ELSE COALESCE(low_profile.display_name, \'CoBuild member\')
+                END AS other_user_name,
+                COUNT(m.id) AS unread_count,
+                MAX(m.created_at) AS latest_unread_at,
+                (SELECT newest.body
+                 FROM messages newest
+                 WHERE newest.conversation_id = c.id
+                   AND newest.sender_user_id <> :user_id_for_body
+                   AND newest.read_at IS NULL
+                 ORDER BY newest.created_at DESC, newest.id DESC
+                 LIMIT 1) AS latest_unread_body
+         FROM conversations c
+         INNER JOIN users low_user ON low_user.id = c.user_low_id
+         INNER JOIN users high_user ON high_user.id = c.user_high_id
+         LEFT JOIN profiles low_profile ON low_profile.user_id = low_user.id
+         LEFT JOIN profiles high_profile ON high_profile.user_id = high_user.id
+         INNER JOIN messages m
+           ON m.conversation_id = c.id
+          AND m.sender_user_id <> :user_id_for_sender
+          AND m.read_at IS NULL
+         WHERE (c.user_low_id = :user_id_for_low
+                OR c.user_high_id = :user_id_for_high)
+           AND low_user.is_active = 1
+           AND high_user.is_active = 1
+         GROUP BY c.id, c.user_low_id, low_profile.display_name, high_profile.display_name
+         ORDER BY latest_unread_at DESC, c.id DESC'
+    );
+    $statement->execute([
+        'user_id_for_case' => $userId,
+        'user_id_for_sender' => $userId,
+        'user_id_for_body' => $userId,
+        'user_id_for_low' => $userId,
+        'user_id_for_high' => $userId,
+    ]);
+
+    return $statement->fetchAll();
+}
