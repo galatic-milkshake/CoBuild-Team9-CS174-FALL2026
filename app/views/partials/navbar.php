@@ -41,7 +41,7 @@ if (
 ?>
 <header class="site-header" data-site-header>
     <nav class="container navbar" aria-label="Main navigation">
-        <a class="brand" href="<?= e(app_url($navIsLoggedIn ? $navHomePath : '')) ?>">CoBuild</a>
+        <a class="brand" href="<?= e(app_url($navIsLoggedIn ? $navHomePath : '')) ?>"><span class="brand-co">Co</span>Build</a>
         <button
             class="nav-toggle"
             type="button"
