@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Contains database queries for one-to-one conversations and messages.
 
 function find_or_create_conversation(PDO $pdo, int $firstUserId, int $secondUserId): int

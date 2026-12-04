@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 require_once __DIR__ . '/profile_service.php';
 
 /** Compare normalized profile options and skill/interest IDs from the shared repository. */

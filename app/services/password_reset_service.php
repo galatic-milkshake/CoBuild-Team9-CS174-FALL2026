@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 require_once __DIR__ . '/../repositories/password_reset_repository.php';
 
 const PASSWORD_RESET_GENERIC_MESSAGE =

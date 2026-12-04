@@ -1,4 +1,6 @@
 <?php
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Provides placeholder configuration values for local development.
 
 return [

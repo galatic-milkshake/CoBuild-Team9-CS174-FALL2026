@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Contains database queries for user accounts.
 function find_user_by_email(PDO $pdo, string $email): ?array
 {

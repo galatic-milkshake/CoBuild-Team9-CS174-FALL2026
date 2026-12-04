@@ -59,7 +59,14 @@ CoBuild is a PHP/MySQL collaboration platform for students. Members create a sho
 
    Open <http://127.0.0.1:8080/>.
 
-For the class server, the public URL is `https://robertnicholson.info/cs174/team9/public/`. Upload `app/` and `public/` with FileZilla, but do not overwrite the server's `app/config/config.local.php` or `public/uploads/`.
+For the class server, the public URL is `https://robertnicholson.info/cs174/team9/public/`. Upload `app/`, `public/` and the root `index.html` to the team folder with FileZilla, but do not overwrite the server's `app/config/config.local.php` or `public/uploads/`.
+
+- `index.html` replaces the server's default page, so `https://robertnicholson.info/cs174/team9/` opens CoBuild.
+- The class server (nginx) serves `app/` to browsers and ignores `.htaccess`. Every file in `app/` therefore loads `app/core/direct_access_guard.php`, which returns 404 when a browser requests the file directly. The server's own `config.local.php` is not in Git, so add this line once, directly after `<?php`:
+
+  ```php
+  require_once __DIR__ . '/../core/direct_access_guard.php';
+  ```
 
 ## Configuration
 

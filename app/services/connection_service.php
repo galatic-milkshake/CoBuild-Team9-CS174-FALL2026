@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Validates connection requests and enforces request state transitions.
 
 const CONNECTION_MESSAGE_MAX_LENGTH = 1000;

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/direct_access_guard.php';
+
 // Checks login status and identifies the current user.
 function current_user_id(): ?int
 {

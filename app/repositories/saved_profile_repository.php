@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 require_once __DIR__ . '/discovery_repository.php';
 
 function list_saved_profiles(PDO $pdo, int $saverId): array

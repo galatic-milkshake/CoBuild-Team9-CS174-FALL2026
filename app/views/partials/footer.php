@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../core/direct_access_guard.php';
+
 // Provides the shared footer and script imports.
 // A page may set $pageScripts = ['assets/js/discovery.js'] before including the header.
 $scripts = array_values(array_unique(array_merge(

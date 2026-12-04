@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../core/direct_access_guard.php';
+
 // Requires $interestCards and $skillOptions from interest-map.php.
 $renderInterestOptions = static function (array $options, string $selected): void {
     echo '<option value="">Not specified</option>';

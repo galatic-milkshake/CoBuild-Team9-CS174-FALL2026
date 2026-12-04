@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../core/direct_access_guard.php';
+
 // Provides the shared navigation menu.
 // Add or remove links here when a module is added or cut.
 $navIsLoggedIn = is_logged_in();

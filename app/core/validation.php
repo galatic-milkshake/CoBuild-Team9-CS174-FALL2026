@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/direct_access_guard.php';
+
 // Provides shared server-side input validation.
 function validate_required_string($value, string $fieldName, int $maxLength = 255): array
 {
