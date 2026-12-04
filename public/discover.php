@@ -182,8 +182,10 @@ require __DIR__ . '/../app/views/partials/header.php';
                             <h3 class="discovery-interest-title" id="discover-category-results-heading">
                                 <?= e($categorySection['label']) ?>
                             </h3>
-                            <a href="<?= e(app_url('discover.php' . ($filters === [] ? '' : '?' . http_build_query($filters))) . '#discover-categories') ?>">
-                                Close category
+                            <a class="discovery-category-close"
+                                href="<?= e(app_url('discover.php' . ($filters === [] ? '' : '?' . http_build_query($filters))) . '#discover-categories') ?>"
+                                aria-label="<?= e('Close ' . $categorySection['label']) ?>" title="Close category">
+                                <span aria-hidden="true">&times;</span>
                             </a>
                         </div>
 

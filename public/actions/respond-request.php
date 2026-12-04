@@ -18,6 +18,8 @@ $requestId = is_string($requestValue) && ctype_digit($requestValue)
     ? (int) $requestValue
     : 0;
 $action = $_POST['action'] ?? '';
+// Only known pages are allowed, so the form cannot redirect anywhere else.
+$returnPage = ($_POST['return_to'] ?? '') === 'dashboard' ? 'dashboard.php' : 'connections.php';
 $statusByAction = [
     'accept' => 'accepted',
     'decline' => 'declined',
@@ -26,7 +28,7 @@ $statusByAction = [
 
 if ($requestId <= 0 || !is_string($action) || !isset($statusByAction[$action])) {
     set_flash_message('error', 'Invalid connection request action.');
-    redirect_to('connections.php');
+    redirect_to($returnPage);
 }
 
 try {
@@ -45,4 +47,4 @@ try {
     set_flash_message('error', 'The connection request could not be updated. Please try again.');
 }
 
-redirect_to('connections.php');
+redirect_to($returnPage);
