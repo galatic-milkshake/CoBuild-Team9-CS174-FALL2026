@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Groups free-text interest names and tags into broad categories for the
 // "Discover new interests" grid on discover.php.
 //

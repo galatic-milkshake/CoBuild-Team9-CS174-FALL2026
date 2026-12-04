@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 const DISCOVERY_PROFILE_COLUMNS = 'p.user_id, p.display_name, p.headline, p.mission,
     p.collaboration_type, p.time_commitment, p.availability, p.work_mode,
     p.working_preferences, p.campus, p.city';

@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../core/direct_access_guard.php';
+
 // Provides the shared HTML head and opening page layout.
 //
 // Usage from a page in public/:

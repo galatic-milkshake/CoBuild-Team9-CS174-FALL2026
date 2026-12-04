@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Gathers what the dashboard shows: counts for the greeting, items that need
 // the user's attention, their best matches, and how complete the profile is.
 require_once __DIR__ . '/../repositories/profile_repository.php';

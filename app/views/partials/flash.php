@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../core/direct_access_guard.php';
+
 // Displays success and error notifications.
 // Messages are set with set_flash_message('success' | 'error' | 'info', $text)
 // and are removed from the session once they are shown.

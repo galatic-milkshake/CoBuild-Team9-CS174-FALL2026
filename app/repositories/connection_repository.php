@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Contains database queries for connection requests and accepted connections.
 
 function normalize_connection_pair(int $firstUserId, int $secondUserId): array

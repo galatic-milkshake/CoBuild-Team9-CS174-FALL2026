@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Stores only hashed, single-use password-reset tokens.
 function invalidate_password_reset_tokens(PDO $pdo, int $userId): void
 {

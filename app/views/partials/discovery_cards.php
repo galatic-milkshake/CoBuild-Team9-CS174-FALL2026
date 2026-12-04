@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../../core/direct_access_guard.php';
+
 // Requires $cards, $returnPage and $returnQuery from the calling page.
 ?>
 <div class="profile-grid">

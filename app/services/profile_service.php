@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/../core/direct_access_guard.php';
+
 // Validates profile form input and decides who may see contact details.
 require_once __DIR__ . '/../repositories/profile_repository.php';
 

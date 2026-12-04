@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/direct_access_guard.php';
+
 // Provides escaping, redirects, and notification helpers.
 function e($value): string
 {

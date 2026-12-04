@@ -1,6 +1,8 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/direct_access_guard.php';
+
 // Creates the MySQL connection using PDO.
 function create_pdo(array $databaseConfig): PDO
 {
