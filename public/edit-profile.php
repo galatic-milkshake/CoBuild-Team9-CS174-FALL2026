@@ -19,11 +19,7 @@ if (is_array($oldInput) && isset($oldInput['data'])) {
 } elseif ($existingProfile !== null) {
     $form = $existingProfile;
 } else {
-    // After "Continue with LinkedIn", start from the LinkedIn name.
-    $form = [
-        'contact_visibility' => 'connections',
-        'display_name' => (string) ($_SESSION['profile_prefill']['display_name'] ?? ''),
-    ];
+    $form = ['contact_visibility' => 'connections'];
 }
 
 $value = static fn (string $field): string => (string) ($form[$field] ?? '');
@@ -44,11 +40,6 @@ require __DIR__ . '/../app/views/partials/header.php';
     <fieldset>
         <legend>About you</legend>
 
-        <?php
-        // A new LinkedIn member's imported photo is shown until their first save.
-        $linkedinPhotoPath = $existingProfile === null ? ($_SESSION['profile_prefill']['photo_path'] ?? null) : null;
-        $currentPhotoPath = $existingProfile['photo_path'] ?? $linkedinPhotoPath;
-        ?>
         <?php if (profiles_have_photo_column($pdo)): ?>
         <div class="field photo-field" data-photo-field>
             <span class="field-label">Profile photo</span>
@@ -57,22 +48,19 @@ require __DIR__ . '/../app/views/partials/header.php';
                     <?= profile_avatar_html([
                         'user_id' => $userId,
                         'display_name' => $value('display_name') !== '' ? $value('display_name') : 'You',
-                        'photo_path' => $currentPhotoPath,
+                        'photo_path' => $existingProfile['photo_path'] ?? null,
                     ], 'xl') ?>
                 </span>
                 <div class="photo-field-controls">
                     <label class="button button-secondary photo-field-choose" for="photo">
-                        <?= is_profile_photo_path($currentPhotoPath) ? 'Change photo' : 'Upload photo' ?>
+                        <?= is_profile_photo_path($existingProfile['photo_path'] ?? null) ? 'Change photo' : 'Upload photo' ?>
                     </label>
                     <input id="photo" class="visually-hidden" name="photo" type="file"
                         accept="image/jpeg,image/png,image/webp" data-photo-input
                         data-max-bytes="<?= PROFILE_PHOTO_MAX_BYTES ?>">
                     <span class="field-hint">JPG, PNG or WebP, up to 2 MB. It is cropped to a square.</span>
                     <span class="field-hint photo-field-error" data-photo-error role="alert" hidden></span>
-                    <?php if (is_profile_photo_path($linkedinPhotoPath)): ?>
-                        <span class="field-hint">This photo is from LinkedIn. It is used when you save, unless you choose another or remove it.</span>
-                    <?php endif; ?>
-                    <?php if (is_profile_photo_path($currentPhotoPath)): ?>
+                    <?php if (is_profile_photo_path($existingProfile['photo_path'] ?? null)): ?>
                         <label class="photo-field-remove">
                             <input type="checkbox" name="remove_photo" value="1"> Remove photo
                         </label>

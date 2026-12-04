@@ -668,38 +668,6 @@ textarea {
     margin: 0;
 }
 
-.auth-divider {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin: 1.25rem 0;
-    color: var(--color-muted);
-    font-size: 0.9rem;
-}
-
-.auth-divider::before,
-.auth-divider::after {
-    content: "";
-    flex: 1;
-    border-top: 1px solid var(--color-border);
-}
-
-.button-linkedin {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.6rem;
-    width: 100%;
-    border-color: #0a66c2;
-    background: #0a66c2;
-}
-
-.button-linkedin:hover,
-.button-linkedin:focus {
-    border-color: #004182;
-    background: #004182;
-}
-
 .auth-footer {
     margin: 1.5rem 0 0;
     color: var(--color-muted);

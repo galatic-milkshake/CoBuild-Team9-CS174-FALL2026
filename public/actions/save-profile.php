@@ -75,26 +75,13 @@ try {
     redirect_to('edit-profile.php');
 }
 
-// A photo imported by "Continue with LinkedIn", waiting for the first save.
-// It is used unless the member uploads another one or ticks Remove photo.
-$linkedinPhotoPath = $_SESSION['profile_prefill']['photo_path'] ?? null;
-unset($_SESSION['profile_prefill']);
-if (!is_profile_photo_path($linkedinPhotoPath) || !profiles_have_photo_column($pdo)) {
-    $linkedinPhotoPath = null;
-}
-$removePhoto = $removePhoto || (($_POST['remove_photo'] ?? '') === '1' && $linkedinPhotoPath !== null);
-
-if ($newPhotoPath !== null || $removePhoto || $linkedinPhotoPath !== null) {
-    $finalPhotoPath = $newPhotoPath ?? ($removePhoto ? null : $linkedinPhotoPath);
+if ($newPhotoPath !== null || $removePhoto) {
     try {
-        $previousPhotoPath = update_profile_photo($pdo, $userId, $finalPhotoPath);
-        if ($previousPhotoPath !== $finalPhotoPath) {
+        $previousPhotoPath = update_profile_photo($pdo, $userId, $newPhotoPath);
+        if ($previousPhotoPath !== $newPhotoPath) {
             delete_profile_photo_file($previousPhotoPath);
         }
-        if ($linkedinPhotoPath !== $finalPhotoPath) {
-            delete_profile_photo_file($linkedinPhotoPath);
-        }
-    } catch (PDOException | DomainException $exception) {
+    } catch (PDOException $exception) {
         error_log('Saving profile photo failed: ' . $exception->getMessage());
         delete_profile_photo_file($newPhotoPath);
         set_flash_message('error', 'Your profile was saved, but the photo could not be updated. Please try again.');

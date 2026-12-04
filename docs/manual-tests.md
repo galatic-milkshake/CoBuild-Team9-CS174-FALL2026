@@ -36,15 +36,6 @@ For the instructor-hosted database, `localhost` refers to the instructor's PHP s
 | AUTH-14 | Register with a password containing a null byte | Server-side validation rejects the password without calling `password_hash()`. |
 | AUTH-15 | Register with a password longer than 72 bytes | Server-side validation rejects the password instead of silently truncating it. |
 | AUTH-16 | Use an HTTP development URL with `secure_cookies` enabled, log in, and submit a profile mutation | The session cookie is usable for the current HTTP request; the user is not unexpectedly redirected to login. |
-| LI-01 | Leave the `linkedin` keys empty in `config.local.php` and open the login and register pages | No LinkedIn button is shown. Opening `actions/linkedin-login.php` directly shows "not available". |
-| LI-02 | With keys set, click **Continue with LinkedIn** as a new member and approve | A new account is created and logged in. The edit form opens with the LinkedIn name and photo, and the contact email is empty. |
-| LI-03 | Before saving, open **Discover** as another user | The new member is not listed until they save their profile. |
-| LI-04 | Click **Cancel** on LinkedIn's page | Back on the login page with "LinkedIn sign-in was cancelled." and nobody logged in. |
-| LI-05 | Sign out, then use **Continue with LinkedIn** again | The same account is logged in; no duplicate user is created. |
-| LI-06 | Register with email and password, then use **Continue with LinkedIn** with the same verified email | LinkedIn is linked to the existing account. Both login methods work afterwards. |
-| LI-07 | Open `actions/linkedin-callback.php?code=x&state=forged`, or reuse an old callback URL | "expired or was not started on this site"; nobody is logged in. |
-| LI-08 | Log in on the password form with a LinkedIn-only account's email and any password, including an empty one | "Invalid email or password." |
-| LI-09 | Disable a LinkedIn-only user (`is_active = 0`) and sign in with LinkedIn | "This account has been disabled." |
 
 ## Shared Core Smoke Tests
 

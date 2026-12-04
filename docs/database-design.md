@@ -10,8 +10,7 @@ The `users` table stores authentication and account-status data. Profile informa
 | --- | --- | --- | --- |
 | `id` | `INT UNSIGNED` | Primary key, auto-increment | Identifies the user |
 | `email` | `VARCHAR(255)` | Required, unique | Login identifier |
-| `password_hash` | `VARCHAR(255)` | Nullable | Stores a PHP password hash, never a plain-text password. `NULL` for accounts that only use LinkedIn |
-| `linkedin_id` | `VARCHAR(64)` | Nullable, unique | LinkedIn's member ID (`sub`), set when the account signs in with LinkedIn |
+| `password_hash` | `VARCHAR(255)` | Required | Stores a PHP password hash, never a plain-text password |
 | `is_active` | `TINYINT(1)` | Required, default `1` | Enables or disables the account |
 | `last_login_at` | `DATETIME` | Nullable | Stores the last successful login time |
 | `created_at` | `TIMESTAMP` | Required, current timestamp | Account creation time |
@@ -65,21 +64,6 @@ The MVP supports one-to-one conversations. `conversations` stores one row per no
 - Never store or display a plain-text password.
 - Use prepared statements for all user queries.
 - Keep `config.local.php` outside commits and deployment artifacts that are publicly served.
-
-### Continue with LinkedIn (optional)
-
-Email and password stay the main way to register and log in. The LinkedIn button appears only when `linkedin` keys are set in `config.local.php`.
-
-- The flow uses LinkedIn's OpenID Connect sign-in with the scopes `openid profile email`. Code is in `app/services/linkedin_service.php` and `public/actions/linkedin-*.php`.
-- Every sign-in gets a random one-time `state` value stored in the session. The callback rejects missing, reused, mismatched or expired (10 minutes) values. This plays the same role as the CSRF token on forms.
-- Accounts are found by `linkedin_id`, not by email, because members can change their LinkedIn email.
-- First LinkedIn sign-in:
-  - If an account already has the same email **and** LinkedIn says the email is verified, LinkedIn is linked to that account. Both login methods then work.
-  - If no account has that email, a new one is created with `password_hash = NULL`.
-  - If LinkedIn does not share a verified email, sign-in is refused, so nobody can claim another person's account by putting their email on LinkedIn.
-- Accounts without a password cannot log in through the password form: `password_verify()` fails on an empty hash.
-- A new member is sent to the edit-profile form with their LinkedIn name and photo filled in. Nothing appears in discovery until they save. The login email is **not** copied into the public contact fields.
-- The client secret lives only in `config.local.php`. Codes and tokens are never logged or stored.
 
 ## Profiles
 
