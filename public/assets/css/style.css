@@ -844,6 +844,93 @@ textarea {
     margin-top: 1.25rem;
 }
 
+/* "Discover new interests" category grid on discover.php. */
+.discover-categories {
+    margin-top: 2.5rem;
+    /* Keep the heading clear of the fixed navbar when the page jumps here. */
+    scroll-margin-top: 7.5rem;
+}
+
+.discover-categories-header h2 {
+    margin-bottom: 0.35rem;
+}
+
+.discover-category-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+    margin: 1.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.discover-category-tile {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    height: 100%;
+    padding: 1.25rem;
+    border: 1px solid var(--color-border-strong);
+    border-top: 3px solid var(--category-color, var(--color-primary));
+    border-radius: var(--radius);
+    background: linear-gradient(145deg, #fff 0%, var(--color-surface-muted) 100%);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color var(--transition), box-shadow var(--transition), transform var(--transition);
+}
+
+.discover-category-tile:hover,
+.discover-category-tile:focus-visible {
+    box-shadow: var(--shadow-xs);
+    transform: translateY(-2px);
+}
+
+.discover-category-tile[aria-current="true"] {
+    border-color: var(--category-color, var(--color-primary));
+    background: var(--color-primary-soft);
+    box-shadow: 0 0 0 2px var(--category-color, var(--color-primary));
+}
+
+.discover-category-art { --category-color: var(--color-accent); }
+.discover-category-tech { --category-color: var(--color-primary); }
+.discover-category-business { --category-color: #2ba86b; }
+.discover-category-education { --category-color: #d99a1b; }
+.discover-category-health { --category-color: #e0527a; }
+.discover-category-impact { --category-color: #1b9aaa; }
+
+.discover-category-name {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+}
+
+.discover-category-examples {
+    color: var(--color-muted);
+    font-size: 0.875rem;
+}
+
+.discover-category-count {
+    margin-top: auto;
+    padding-top: 0.5rem;
+    color: var(--color-primary-dark);
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+#discover-category-results {
+    scroll-margin-top: 7.5rem;
+}
+
+.discovery-category-results-header {
+    padding: 1.25rem;
+    border-bottom: 1px solid var(--color-border);
+    background: linear-gradient(135deg, #f5f5ff 0%, #fff 72%, #fff5ef 100%);
+}
+
+.discovery-category-results-header .discovery-interest-title {
+    margin: 0 0 0.5rem;
+}
+
 .discovery-more-actions {
     margin: 1.25rem 0 0;
 }

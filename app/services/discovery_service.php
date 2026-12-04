@@ -5,6 +5,7 @@ require_once __DIR__ . '/../repositories/discovery_repository.php';
 require_once __DIR__ . '/../repositories/user_repository.php';
 require_once __DIR__ . '/../repositories/profile_repository.php';
 require_once __DIR__ . '/compatibility_service.php';
+require_once __DIR__ . '/interest_category_service.php';
 
 function require_discovery_viewer(PDO $pdo): int
 {
@@ -453,6 +454,109 @@ function personalized_discovery_sections(
     }
 
     return $sections;
+}
+
+/**
+ * Build the "Discover new interests" grid and, when a category is chosen,
+ * the people whose Interest Map cards fall into it.
+ *
+ * Candidates are the same filtered profiles used for the interest groups,
+ * so the viewer and accepted connections are already excluded.
+ *
+ * @return array{
+ *     counts: array<string, int>,
+ *     selected: array<string, mixed>|null
+ * }
+ */
+function discovery_category_browse(
+    PDO $pdo,
+    int $viewerId,
+    array $candidates,
+    ?string $selectedCategory,
+    int $page = 1
+): array {
+    $counts = array_fill_keys(array_keys(INTEREST_CATEGORIES), 0);
+    $cardsById = [];
+    $selectedMatches = [];
+
+    foreach ($candidates as $candidate) {
+        $candidateId = (int) $candidate['user_id'];
+        $interestCards = find_profile_interest_cards($pdo, $candidateId);
+        $cardsById[$candidateId] = $interestCards;
+
+        foreach (interest_categories_for_cards($interestCards) as $categoryKey => $labels) {
+            $counts[$categoryKey]++;
+            if ($categoryKey === $selectedCategory) {
+                $selectedMatches[$candidateId] = ['candidate' => $candidate, 'labels' => $labels];
+            }
+        }
+    }
+
+    if ($selectedCategory === null || !is_interest_category($selectedCategory)) {
+        return ['counts' => $counts, 'selected' => null];
+    }
+
+    // Show the people with the most matching interests and tags first.
+    uasort($selectedMatches, static function (array $left, array $right): int {
+        $countComparison = count($right['labels']) <=> count($left['labels']);
+        if ($countComparison !== 0) {
+            return $countComparison;
+        }
+
+        return strcasecmp((string) $left['candidate']['display_name'], (string) $right['candidate']['display_name'])
+            ?: ((int) $left['candidate']['user_id'] <=> (int) $right['candidate']['user_id']);
+    });
+
+    $total = count($selectedMatches);
+    $visibleCount = DISCOVERY_PAGE_SIZE * $page;
+    $visibleMatches = array_slice($selectedMatches, 0, $visibleCount, true);
+    $cards = discovery_card_data(
+        $pdo,
+        $viewerId,
+        array_values(array_column($visibleMatches, 'candidate')),
+        $cardsById
+    );
+
+    foreach ($cards as &$card) {
+        $labels = $visibleMatches[(int) $card['user_id']]['labels'] ?? [];
+        $card['discovery_match'] = [
+            'signals' => $labels === [] ? [] : ['Into: ' . implode(', ', $labels)],
+        ];
+    }
+    unset($card);
+
+    return [
+        'counts' => $counts,
+        'selected' => [
+            'key' => $selectedCategory,
+            'label' => INTEREST_CATEGORIES[$selectedCategory]['label'],
+            'cards' => $cards,
+            'page' => $page,
+            'has_more' => $total > $visibleCount,
+            'total' => $total,
+        ],
+    ];
+}
+
+/**
+ * Read ?category= and ?category_page= from the query string.
+ *
+ * @return array{0: string|null, 1: int}
+ */
+function validate_discovery_category(array $input): array
+{
+    $category = $input['category'] ?? null;
+    if (!is_string($category) || !is_interest_category($category)) {
+        return [null, 1];
+    }
+
+    $page = filter_var(
+        $input['category_page'] ?? 1,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1, 'max_range' => 100]]
+    );
+
+    return [$category, $page === false ? 1 : $page];
 }
 
 function discovery_card_data(

@@ -147,7 +147,8 @@ Log in as two different active demo accounts from `seed.sql` when a test needs b
 
 Start with the schema and demo seed in the README. Use separate browser sessions
 for the two accounts, or sign out between checks. Run `php tests/discovery.php`
-from the repository root for filter validation and matching tests.
+and `php tests/interest_categories.php` from the repository root for filter
+validation, matching and category keyword tests.
 
 | Case | Steps | Expected |
 | --- | --- | --- |
@@ -160,6 +161,8 @@ from the repository root for filter validation and matching tests.
 | Save and remove | Save a result after applying a filter, revisit it under Saved profiles, then remove it. Resubmit the same save once before unsaving. | The original search stays applied after save. The saved list contains one entry. Removing it updates both pages. |
 | Permission checks | Open both pages signed out. In a test session, send a save without a CSRF token, try saving your own user ID, and try a target with no active profile. As a second signed-in user, submit an unsave for the first user's saved target. | Signed-out users go to login. Missing CSRF returns 403, saving oneself returns 422, and an unavailable target returns 404. The second user's request leaves the first user's bookmark intact. |
 | Connect handoff | With Thet Noe's connections module present, select Connect on a discovery card, enter a personalized message in the profile form, and submit. | The form targets the selected profile. The recipient sees the incoming request. Existing requests display their current state in the same section. |
+| Discover new interests | Sign in as Maya and scroll Discover below the interest groups. | Six category tiles appear in two columns and three rows (Art & Design, Tech & Science, Business, Education, Health & Lifestyle, Social Impact), each with a people count. This also shows for a user with no Interest Map. |
+| Browse a category | Click **Tech & Science**, then **Close category**; click a tile, apply a filter, and save a card. | The tile is highlighted and the people whose interests or tags match it appear below with an "Into: …" line. Closing hides them. The category stays selected after filtering and saving. `discover.php?category=unknown` shows the grid with no category open. |
 
 Compatibility compares free-text availability and working preferences only when
 their trimmed text matches, ignoring ASCII case. Weekly commitments match by
