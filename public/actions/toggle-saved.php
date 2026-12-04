@@ -35,6 +35,10 @@ $returnPath = 'saved.php';
 if (($_POST['return_page'] ?? null) === 'discover') {
     [$filters, $page] = validate_discovery_filters($_POST, discovery_filter_options($pdo));
     $query = $page === 1 ? $filters : $filters + ['page' => $page];
+    [$category, $categoryPage] = validate_discovery_category($_POST);
+    if ($category !== null) {
+        $query += ['category' => $category] + ($categoryPage > 1 ? ['category_page' => $categoryPage] : []);
+    }
     $returnPath = $query === [] ? 'discover.php' : 'discover.php?' . http_build_query($query);
 }
 

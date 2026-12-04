@@ -10,17 +10,25 @@ require_completed_profile($pdo, $userId);
 $options = discovery_filter_options($pdo);
 $morePages = validate_discovery_more($_GET);
 [$filters, , $errors] = validate_discovery_filters($_GET, $options);
+[$selectedCategory, $categoryPage] = validate_discovery_category($_GET);
 $sections = [];
+$categoryBrowse = null;
 
 if ($errors !== []) {
     http_response_code(422);
 } else {
     $matches = search_discovery_profiles($pdo, $userId, $filters);
     $sections = personalized_discovery_sections($pdo, $userId, $matches, $morePages);
+    $categoryBrowse = discovery_category_browse($pdo, $userId, $matches, $selectedCategory, $categoryPage);
 }
 
+// Keep the chosen category when filters, "Find more" or Save reload the page.
+$categoryQuery = $selectedCategory === null
+    ? []
+    : ['category' => $selectedCategory] + ($categoryPage > 1 ? ['category_page' => $categoryPage] : []);
+
 $returnPage = 'discover';
-$returnQuery = $filters;
+$returnQuery = $filters + $categoryQuery;
 $pageTitle = 'Discover collaborators';
 $pageScripts = ['assets/js/discovery.js'];
 require __DIR__ . '/../app/views/partials/header.php';
@@ -38,6 +46,9 @@ require __DIR__ . '/../app/views/partials/header.php';
         </summary>
         <form id="discovery-filters" class="form discovery-filter-form" method="get"
             action="<?= e(app_url('discover.php')) ?>">
+            <?php if ($selectedCategory !== null): ?>
+                <input type="hidden" name="category" value="<?= e($selectedCategory) ?>">
+            <?php endif; ?>
             <div class="field-row">
                 <?php foreach ($options as $key => [$label, $choices]): ?>
                     <div class="field">
@@ -114,7 +125,7 @@ require __DIR__ . '/../app/views/partials/header.php';
                                 <?php
                                 $nextMorePages = $morePages;
                                 $nextMorePages[$sectionIndex] = $section['page'] + 1;
-                                $nextQuery = $filters + ['more' => $nextMorePages];
+                                $nextQuery = $filters + $categoryQuery + ['more' => $nextMorePages];
                                 ?>
                                 <p class="discovery-more-actions">
                                     <a class="button button-secondary" data-find-more
@@ -129,5 +140,83 @@ require __DIR__ . '/../app/views/partials/header.php';
             <?php endforeach; ?>
         <?php endif; ?>
     </section>
+
+    <?php if ($categoryBrowse !== null): ?>
+        <section id="discover-categories" class="discover-categories" aria-labelledby="discover-categories-heading">
+            <div class="discover-categories-header">
+                <h2 id="discover-categories-heading">Discover new interests</h2>
+                <p class="muted">Browse people by the kind of interests they have, even outside your own Interest Map.</p>
+            </div>
+
+            <ul class="discover-category-grid">
+                <?php foreach (INTEREST_CATEGORIES as $categoryKey => $category): ?>
+                    <?php
+                    $isSelected = $selectedCategory === $categoryKey;
+                    $categoryCount = $categoryBrowse['counts'][$categoryKey] ?? 0;
+                    $categoryLinkQuery = $isSelected ? $filters : $filters + ['category' => $categoryKey];
+                    // Opening a category jumps to its people; closing it returns to the grid.
+                    $categoryHref = app_url('discover.php' . ($categoryLinkQuery === [] ? '' : '?' . http_build_query($categoryLinkQuery)))
+                        . ($isSelected ? '#discover-categories' : '#discover-category-results');
+                    ?>
+                    <li>
+                        <a class="discover-category-tile discover-category-<?= e($categoryKey) ?>"
+                            href="<?= e($categoryHref) ?>"
+                            <?= $isSelected ? 'aria-current="true"' : '' ?>>
+                            <span class="discover-category-name"><?= e($category['label']) ?></span>
+                            <span class="discover-category-examples"><?= e($category['examples']) ?></span>
+                            <span class="discover-category-count">
+                                <?= $categoryCount ?> <?= $categoryCount === 1 ? 'person' : 'people' ?>
+                            </span>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+
+            <?php $categorySection = $categoryBrowse['selected']; ?>
+            <?php if ($categorySection !== null): ?>
+                <div class="discovery-interest-shell" id="discover-category-results">
+                    <div class="discovery-interest-section discovery-category-results"
+                        aria-labelledby="discover-category-results-heading">
+                        <div class="discovery-category-results-header">
+                            <span class="discovery-interest-kicker">Category</span>
+                            <h3 class="discovery-interest-title" id="discover-category-results-heading">
+                                <?= e($categorySection['label']) ?>
+                            </h3>
+                            <a href="<?= e(app_url('discover.php' . ($filters === [] ? '' : '?' . http_build_query($filters))) . '#discover-categories') ?>">
+                                Close category
+                            </a>
+                        </div>
+
+                        <div class="discovery-interest-content">
+                            <?php if ($categorySection['cards'] === []): ?>
+                                <p class="muted">No one has interests in this category yet.</p>
+                            <?php else: ?>
+                                <?php
+                                $cards = $categorySection['cards'];
+                                $cardIdSuffix = 'category-' . $categorySection['key'];
+                                require __DIR__ . '/../app/views/partials/discovery_cards.php';
+                                ?>
+                            <?php endif; ?>
+
+                            <?php if ($categorySection['has_more']): ?>
+                                <?php
+                                $nextCategoryQuery = $filters + [
+                                    'category' => $categorySection['key'],
+                                    'category_page' => $categorySection['page'] + 1,
+                                ];
+                                ?>
+                                <p class="discovery-more-actions">
+                                    <a class="button button-secondary"
+                                        href="<?= e(app_url('discover.php?' . http_build_query($nextCategoryQuery)) . '#discover-category-results') ?>">
+                                        Find more in <?= e($categorySection['label']) ?>
+                                    </a>
+                                </p>
+                            <?php endif; ?>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../app/views/partials/footer.php'; ?>
